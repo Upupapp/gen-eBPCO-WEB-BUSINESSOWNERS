@@ -58,16 +58,16 @@ function bypassBrowserNavigations(req) {
 // at http://localhost:3000 if you specifically need an isolated local API for
 // one-off testing.
 //
-// HTTPS since 2026-09-19: 139-162-51-165.sslip.io is that Linode's IP as a
-// hostname (public wildcard DNS), with a Let's Encrypt certificate served by
-// the Caddy in front of the API -- the same URL the deployed portal is built
-// with (netlify.toml). Until then this pointed at http://139.162.51.165:3000,
-// plain HTTP, which sent every citizen's password across the internet in
-// clear text on every `ng serve` login; that port is being closed. `secure`
-// is true on purpose: a certificate problem must fail loudly here, not be
-// waved through. Swap to https://api.castilla-ebpco.online once that
-// domain's DNS points at the Linode (backend repo, apps/ebpco-api/deploy/).
-const API_TARGET = 'https://139-162-51-165.sslip.io';
+// The GENERIC eBPCO API: gen-ebpco.139-162-51-165.sslip.io, its own stack in
+// /opt/gen-ebpco on LGUIDS-SHARED-LINODE (gen-eBPCOBackend,
+// apps/ebpco-api/deploy/). Never 139-162-51-165.sslip.io or
+// api.castilla-ebpco.online: those are the single-LGU eBPCO's API, with that
+// LGU's real citizens and records. Until 2026-12-01 this pointed there.
+// The hostname is the Linode's IP as public wildcard DNS, with a Let's Encrypt
+// certificate from the Caddy in front of the API -- the same URL the deployed
+// portal is built with (netlify.toml). `secure` is true on purpose: a
+// certificate problem must fail loudly here, not be waved through.
+const API_TARGET = 'https://gen-ebpco.139-162-51-165.sslip.io';
 const COMMON = { target: API_TARGET, secure: true, changeOrigin: true };
 
 module.exports = {

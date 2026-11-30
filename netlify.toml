@@ -24,13 +24,15 @@
   # origin — where Netlify answered with a 404 HTML page. The API was never
   # asked.
   #
-  # Now it is the API's real origin: the Linode at 139.162.51.165, running the
-  # Compose stack in the backend repo's `apps/ebpco-api/deploy/`. The hostname
-  # is sslip.io wildcard DNS — the IP spelled with dashes — because the LGU has
-  # no domain for it yet; Let's Encrypt issues for it and Caddy on that host
-  # holds the certificate. When a real hostname exists, change it HERE, in
-  # `deploy/.env` (API_HOST) on the Linode, and in the admin portal's
-  # netlify.toml — the three must agree.
+  # Now it is the GENERIC eBPCO API: its own stack in /opt/gen-ebpco on
+  # LGUIDS-SHARED-LINODE (139.162.51.165), from gen-eBPCOBackend's
+  # `apps/ebpco-api/deploy/`. Never https://139-162-51-165.sslip.io or
+  # api.castilla-ebpco.online — those are the single-LGU eBPCO's API, with
+  # that LGU's real records; until 1 Dec 2026 this pointed there. The hostname
+  # is sslip.io wildcard DNS — the IP spelled with dashes — with a Let's
+  # Encrypt certificate from the Caddy on that host. When a real hostname
+  # exists, change it HERE, in `deploy/sites/gen-ebpco.caddy` (backend repo),
+  # and in the admin portal's netlify.toml — the three must agree.
   #
   # Kept in this file rather than Netlify's UI so the value is reviewable and
   # arrives with the code that needs it. Scheme + host, no trailing slash.
@@ -39,7 +41,7 @@
   # side (security.ts), set to https://fastidious-chimera-7a7a18.netlify.app.
   # If this site ever moves, that changes too, or every request fails in the
   # browser console with a CORS error and nothing in the API's logs.
-  EBPCO_API_BASE_URL = "https://139-162-51-165.sslip.io"
+  EBPCO_API_BASE_URL = "https://gen-ebpco.139-162-51-165.sslip.io"
 
 # ── There is a real API now, reached CROSS-ORIGIN, not through this file ──
 #
@@ -103,7 +105,7 @@
     # these, the bytes arrived and the browser refused to render them (found
     # live on the Admin Portal, same policy, 2026-09-20). A blob: URL is
     # same-origin memory this page created; it opens nothing to a third party.
-    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; frame-src 'self' blob:; object-src 'none'; font-src 'self'; connect-src 'self' https://139-162-51-165.sslip.io; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; frame-src 'self' blob:; object-src 'none'; font-src 'self'; connect-src 'self' https://gen-ebpco.139-162-51-165.sslip.io; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
     # A year, subdomains included. No `preload`: that is a one-way submission
     # to browsers' built-in preload list and a human call, not a default.
     Strict-Transport-Security = "max-age=31536000; includeSubDomains"
