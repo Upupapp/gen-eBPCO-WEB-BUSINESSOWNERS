@@ -1,6 +1,6 @@
 import { Component, computed, input } from '@angular/core';
 import { PermitRelease } from '../../core/api/citizen-api.models';
-import { MUNICIPAL_ENGINEER, MUNICIPAL_HALL_ADDRESS } from '../../core/domain/lgu-contact';
+import { MUNICIPAL_ENGINEER, municipalHallAddress } from '../../core/domain/lgu-contact';
 import { formatDate } from '../../core/utils/ids';
 
 /**
@@ -95,7 +95,9 @@ export class PermitReleaseComponent {
   readonly loading = input<boolean>(false);
 
   protected readonly engineer = MUNICIPAL_ENGINEER;
-  protected readonly hallAddress = MUNICIPAL_HALL_ADDRESS;
+  // A getter, not a field: a field would snapshot the address at
+  // construction, and the LGU document arrives after the first paint.
+  protected get hallAddress(): string { return municipalHallAddress(); }
 
   protected readonly headline = computed(() => {
     const r = this.release();

@@ -1,10 +1,22 @@
 import { addressLine, barangayIn, propertyLine, propertyRows } from './property-address';
+import { setLguBarangays } from '../lgu/lgu-state';
 
 /** The property a printed document shows: the application's own address first, the business's only when it gave none. */
 describe('property-address', () => {
+  // The barangay list is no longer compiled in — it arrives from
+  // `GET /lgu/barangays` for whichever municipality is loaded. These tests seed
+  // it the way the app does, which is also what proves the detection follows
+  // the LGU rather than a hardcoded town.
+  beforeEach(() => {
+    setLguBarangays(['San Isidro', 'Poblacion', 'Cogon', 'Oras']);
+  });
+  afterEach(() => {
+    setLguBarangays([]);
+  });
+
   const business = { street: '123 Rizal Street', barangay: 'Poblacion', city: 'Castilla', province: 'Sorsogon' };
 
-  it('finds the one Castilla barangay an address names, and guesses nothing else', () => {
+  it('finds the one barangay of the loaded LGU that an address names, and guesses nothing else', () => {
     expect(barangayIn('Purok 3, San Isidro, Castilla')).toBe('San Isidro');
     expect(barangayIn('purok 3, san isidro')).toBe('San Isidro');
     expect(barangayIn('Sitio Malapad, Castilla, Sorsogon')).toBeNull();

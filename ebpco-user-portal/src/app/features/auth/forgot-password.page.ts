@@ -1,7 +1,8 @@
 import { Component, inject, signal } from '@angular/core';
+import { LguSeal } from '../../shared/ui/lgu-seal';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { MUNICIPAL_ENGINEER, MUNICIPAL_HALL_ADDRESS } from '../../core/domain/lgu-contact';
+import { MUNICIPAL_ENGINEER, municipalHallAddress } from '../../core/domain/lgu-contact';
 import { CitizenIdentityApi } from '../../core/api/citizen-identity.api';
 import { CitizenApiClient } from '../../core/api/citizen-api.client';
 
@@ -25,12 +26,12 @@ import { CitizenApiClient } from '../../core/api/citizen-api.client';
  */
 @Component({
   selector: 'app-forgot-password',
-  imports: [RouterLink, FormsModule],
+  imports: [RouterLink, FormsModule, LguSeal],
   template: `
     <div class="auth-screen">
       <div class="card auth-card anim-pop-in">
         <div class="auth-head">
-          <img src="logo.png" alt="eBPCO" class="auth-logo" />
+          <app-lgu-seal class="auth-logo" />
           <h2>Reset your password</h2>
         </div>
 
@@ -83,7 +84,9 @@ import { CitizenApiClient } from '../../core/api/citizen-api.client';
 })
 export class ForgotPasswordPage {
   protected readonly engineer = MUNICIPAL_ENGINEER;
-  protected readonly hallAddress = MUNICIPAL_HALL_ADDRESS;
+  // A getter, not a field: a field would snapshot the address at
+  // construction, and the LGU document arrives after the first paint.
+  protected get hallAddress(): string { return municipalHallAddress(); }
   protected readonly api = inject(CitizenApiClient);
   private readonly identity = inject(CitizenIdentityApi);
 

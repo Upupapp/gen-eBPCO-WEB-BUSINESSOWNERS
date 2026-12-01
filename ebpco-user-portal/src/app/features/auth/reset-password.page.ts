@@ -1,4 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
+import { LguSeal } from '../../shared/ui/lgu-seal';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -17,11 +18,11 @@ import { firstPasswordRejectionMessage, passwordChecks } from '../../core/domain
  */
 @Component({
   selector: 'app-reset-password',
-  imports: [FormsModule, RouterLink, NgTemplateOutlet],
+  imports: [FormsModule, RouterLink, NgTemplateOutlet, LguSeal],
   template: `
     <div class="auth-screen">
       <div class="card auth-card anim-pop-in">
-        <img src="logo.png" alt="eBPCO" class="auth-logo" />
+        <app-lgu-seal class="auth-logo" />
         @if (outcome() === 'done') {
           <h2>Password set</h2>
           <p class="small" style="margin-bottom:16px;">

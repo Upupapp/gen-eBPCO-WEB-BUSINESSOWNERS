@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ApplicationStore } from '../../core/stores/application.store';
 import { DEFAULT_BANK_INFO, PaymentMethod } from '../../core/domain/payment.model';
-import { MUNICIPAL_HALL_ADDRESS, MUNICIPAL_TREASURER } from '../../core/domain/lgu-contact';
+import { municipalHallAddress, MUNICIPAL_TREASURER } from '../../core/domain/lgu-contact';
 import { AssessmentView, assessmentViewOf } from '../../core/domain/assessment-view';
 import { pesos } from '../../core/domain/assessment.model';
 import { ToastService } from '../../shared/ui/toast.service';
@@ -224,7 +224,9 @@ export class PaymentFlowPage {
 
   protected readonly bank = DEFAULT_BANK_INFO;
   protected readonly treasurer = MUNICIPAL_TREASURER;
-  protected readonly hallAddress = MUNICIPAL_HALL_ADDRESS;
+  // A getter, not a field: a field would snapshot the address at
+  // construction, and the LGU document arrives after the first paint.
+  protected get hallAddress(): string { return municipalHallAddress(); }
   /** Where to pay in person, word for word as the Order of Payment says it (design review I2). */
   protected readonly onsiteWhere =
     `Pay at the ${MUNICIPAL_TREASURER.name} (${MUNICIPAL_TREASURER.cashierLabel}), ${MUNICIPAL_TREASURER.place}. Bring your Order of Payment.`;

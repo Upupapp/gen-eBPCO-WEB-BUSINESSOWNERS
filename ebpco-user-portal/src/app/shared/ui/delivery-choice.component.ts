@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DELIVERY_FEE_NOTE, DeliveryChoiceDraft } from '../../core/domain/permit-delivery';
-import { CASTILLA_BARANGAYS, CITIES, PH_PROVINCES } from '../../core/domain/ph-reference-data';
+import { CITIES, PH_PROVINCES, lguBarangays } from '../../core/domain/ph-reference-data';
 
 /**
  * Pick up at the office, or delivery by courier to an address (server
@@ -120,7 +120,9 @@ export class DeliveryChoiceComponent {
   @Output() readonly edited = new EventEmitter<void>();
 
   protected readonly defaultFeeNote = DELIVERY_FEE_NOTE;
-  protected readonly barangays = CASTILLA_BARANGAYS;
+  // A getter, not a field: the barangays arrive from the API after the
+  // first paint, and a field would snapshot the empty list.
+  protected get barangays(): readonly string[] { return lguBarangays(); }
   protected readonly cities = CITIES;
   protected readonly provinces = PH_PROVINCES;
 }

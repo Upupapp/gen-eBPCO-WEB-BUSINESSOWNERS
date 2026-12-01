@@ -1,4 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
+import { LguSeal } from '../../shared/ui/lgu-seal';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -6,7 +7,7 @@ import { AuthService } from '../../core/session/auth.service';
 import { CitizenIdentityApi } from '../../core/api/citizen-identity.api';
 import { CivilStatus, Sex } from '../../core/domain/user.model';
 import { CapitalizeNameDirective } from '../../core/utils/capitalize-name.directive';
-import { CASTILLA_BARANGAYS, NATIONALITIES } from '../../core/domain/ph-reference-data';
+import { lguBarangays, NATIONALITIES } from '../../core/domain/ph-reference-data';
 import { firstPasswordRejectionMessage, passwordChecks } from '../../core/domain/password-policy';
 import { MUNICIPAL_ENGINEER } from '../../core/domain/lgu-contact';
 import { LegalDocument, LegalModalComponent } from '../../shared/ui/legal-modal.component';
@@ -23,12 +24,12 @@ type Step = 1 | 2 | 3 | 4;
 
 @Component({
   selector: 'app-register',
-  imports: [FormsModule, RouterLink, CapitalizeNameDirective, NgTemplateOutlet, LegalModalComponent, ValidIdFieldsComponent, StepperComponent],
+  imports: [FormsModule, RouterLink, CapitalizeNameDirective, NgTemplateOutlet, LegalModalComponent, ValidIdFieldsComponent, StepperComponent, LguSeal],
   template: `
     <div class="auth-screen">
       <div class="card auth-card anim-pop-in">
         <div class="auth-head">
-          <img src="logo.png" alt="eBPCO" class="auth-logo" />
+          <app-lgu-seal class="auth-logo" />
           <h2>Create your account</h2>
           <p class="muted small">Step {{ step() }} of 4</p>
         </div>
@@ -263,7 +264,9 @@ export class RegisterPage {
   readonly mobileError = signal<string | null>(null);
 
   readonly nationalities = NATIONALITIES;
-  readonly barangays = CASTILLA_BARANGAYS;
+  // A getter, not a field: the barangays arrive from the API after the
+  // first paint, and a field would snapshot the empty list.
+  protected get barangays(): readonly string[] { return lguBarangays(); }
 
 
   // Step 2

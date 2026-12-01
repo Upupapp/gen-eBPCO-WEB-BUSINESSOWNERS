@@ -17,7 +17,7 @@ import { formatDateTime } from '../../core/utils/ids';
 import { CapitalizeNameDirective } from '../../core/utils/capitalize-name.directive';
 import { LegalDocument, LegalModalComponent } from '../../shared/ui/legal-modal.component';
 import { ConfirmModalComponent } from '../../shared/ui/confirm-modal.component';
-import { CASTILLA_BARANGAYS } from '../../core/domain/ph-reference-data';
+import { lguBarangays } from '../../core/domain/ph-reference-data';
 import {
   AccountVerificationStatus, rejectedHeadline, verificationStatusLabel,
 } from '../../core/domain/account-verification';
@@ -98,7 +98,7 @@ export class ProfilePage {
    * the citizen happens to pick. Keeping it as an option means the screen
    * shows the truth and changing it is a deliberate act.
    */
-  readonly barangayOptions = withHeld(CASTILLA_BARANGAYS, this.barangay);
+  readonly barangayOptions = withHeld(lguBarangays(), this.barangay);
   readonly cityOptions = withHeld(['Castilla'], this.city);
   readonly provinceOptions = withHeld(['Sorsogon'], this.province);
 

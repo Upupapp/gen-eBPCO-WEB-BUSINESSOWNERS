@@ -1,4 +1,4 @@
-import { MUNICIPAL_ENGINEER, MUNICIPAL_HALL_ADDRESS } from './lgu-contact';
+import { MUNICIPAL_ENGINEER, municipalHallAddress } from './lgu-contact';
 
 /**
  * Single-sourced Terms & Conditions / Privacy Policy copy, shared by the
@@ -123,7 +123,7 @@ export const PRIVACY_POLICY_SECTIONS: readonly LegalSection[] = [
     heading: 'Who will control your data once eBPCO goes live',
     paragraphs: [
       'The personal information controller is the Local Government Unit of Castilla, Sorsogon. The Municipality states on its own permit forms that "all information we collect through this form shall be kept confidential by the Local Government Unit of Castilla and shall be used solely for legal purposes as mandated by the Data Privacy Act and other relevant laws."',
-      `You can reach the ${MUNICIPAL_ENGINEER.name} at ${MUNICIPAL_ENGINEER.mobile} or ${MUNICIPAL_ENGINEER.email}, or in person at ${MUNICIPAL_HALL_ADDRESS}.`,
+      `You can reach the ${MUNICIPAL_ENGINEER.name} at ${MUNICIPAL_ENGINEER.mobile} or ${MUNICIPAL_ENGINEER.email}, or in person at ${municipalHallAddress()}.`,
     ],
   },
   {

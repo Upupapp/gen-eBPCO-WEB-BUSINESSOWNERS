@@ -1,9 +1,18 @@
 import { TestBed } from '@angular/core/testing';
+import { clearLgu, installSampleLgu } from '../../core/lgu/lgu-settings.testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { Observable, of, throwError } from 'rxjs';
 import { VerifyPermitPage } from './verify-permit.page';
 import { CitizenApiClient } from '../../core/api/citizen-api.client';
 import { PublicPermitRecord } from '../../core/api/citizen-api.models';
+
+// The LGU's details arrive from `GET /lgu` now rather than being compiled in,
+// so the suite loads a sample municipality the way the app loads a real one.
+// At file scope, not inside one describe: several of these files hold more than
+// one top-level describe, and a seed in the first leaves the rest unbranded.
+beforeEach(() => installSampleLgu());
+afterEach(() => clearLgu());
+
 
 /**
  * The public, no-login page the permit's QR code opens.
@@ -104,8 +113,8 @@ describe('VerifyPermitPage', () => {
   it('gives the real MEO contact on every path', () => {
     for (const answer of [() => of(ISSUED), () => throwError(() => ({ status: 404 }))]) {
       const { text } = render('FP-2026-000003', answer as () => Observable<PublicPermitRecord>);
-      expect(text).toContain('09054818572');
-      expect(text).toContain('meocastilla@gmail.com');
+      expect(text).toContain('09170000001');
+      expect(text).toContain('obo@sanjose.example');
       TestBed.resetTestingModule();
     }
   });

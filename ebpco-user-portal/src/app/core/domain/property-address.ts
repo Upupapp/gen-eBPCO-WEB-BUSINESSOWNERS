@@ -1,5 +1,5 @@
 import { Business } from './business.model';
-import { CASTILLA_BARANGAYS } from './ph-reference-data';
+import { lguBarangays } from '../lgu/lgu-state';
 
 /**
  * The property an application is for, as its printed documents (the permit,
@@ -30,7 +30,7 @@ function escapeRegExp(text: string): string {
 export function barangayIn(address: string): string | null {
   const text = address.toLowerCase();
   const named = new Set<string>();
-  for (const barangay of CASTILLA_BARANGAYS) {
+  for (const barangay of lguBarangays()) {
     if (new RegExp(`(^|[^a-z])${escapeRegExp(barangay.toLowerCase())}($|[^a-z])`).test(text)) named.add(barangay);
   }
   return named.size === 1 ? [...named][0] : null;

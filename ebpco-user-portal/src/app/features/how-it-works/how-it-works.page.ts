@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { LguSeal } from '../../shared/ui/lgu-seal';
 import { RouterLink } from '@angular/router';
 import { StatusPillComponent } from '../../shared/ui/status-pill.component';
 
@@ -47,12 +48,12 @@ const STEPS: ProcessStep[] = [
 
 @Component({
   selector: 'app-how-it-works',
-  imports: [RouterLink, StatusPillComponent],
+  imports: [RouterLink, StatusPillComponent, LguSeal],
   template: `
     <div style="min-height:100vh; display:flex; flex-direction:column;">
       <header style="display:flex; align-items:center; justify-content:space-between; padding:18px 32px; background:#fff; border-bottom:1px solid var(--border-light);">
         <a routerLink="/landing" style="display:flex; align-items:center; gap:10px; text-decoration:none; color:inherit;">
-          <img src="logo.png" alt="eBPCO" style="width:34px; height:34px; object-fit:contain;" />
+          <app-lgu-seal style="width:34px; height:34px;" />
           <strong style="font-size:16px;">eBPCO Citizen Portal</strong>
         </a>
         <div style="display:flex; gap:10px;">

@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { LguSeal } from '../../shared/ui/lgu-seal';
 import { Location } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -27,11 +28,11 @@ type LookupState = 'idle' | 'loading' | 'found' | 'not-found' | 'unavailable';
  */
 @Component({
   selector: 'app-verify-permit',
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, LguSeal],
   template: `
     <div class="auth-screen" style="background:var(--bg);">
       <div class="card auth-card" style="text-align:center;">
-        <img src="logo.png" alt="" class="auth-logo" />
+        <app-lgu-seal decorative class="auth-logo" />
         <h2 style="margin-bottom:4px;">Permit verification</h2>
         <p class="muted small" style="margin-bottom:20px;">
           Municipality of Castilla, Sorsogon — Electronic Building Permit and Certificate of Occupancy

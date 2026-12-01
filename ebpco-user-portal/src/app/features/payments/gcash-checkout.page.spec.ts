@@ -85,8 +85,13 @@ describe('GcashCheckoutPage', () => {
     expect(button('Pay ₱6,820.50 (test)')).toBeDefined();
     expect(button('Simulate a failed payment')).toBeDefined();
     expect(button('Cancel')).toBeDefined();
-    // Not GCash: eBPCO's own logo is the only image.
-    expect(Array.from(el.querySelectorAll('img')).map((i) => i.getAttribute('src'))).toEqual(['logo.png']);
+    // Not GCash: the LGU's own seal is the only mark on the page. It renders as
+    // <img> once a municipality has uploaded a seal and as a drawn emblem
+    // before then, so the assertion is on the seal COMPONENT -- and on the
+    // absence of anyone else's branding, which is what this test is really for.
+    expect(el.querySelectorAll('app-lgu-seal')).toHaveLength(1);
+    const sources = Array.from(el.querySelectorAll('img')).map((i) => i.getAttribute('src') ?? '');
+    expect(sources.some((src) => /gcash|gxi|globe/i.test(src))).toBe(false);
   });
 
   it('paid: "Payment sent", with the reference and what happens next, and back to the application when signed in', async () => {

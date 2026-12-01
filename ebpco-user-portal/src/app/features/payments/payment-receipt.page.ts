@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { LguSeal } from '../../shared/ui/lgu-seal';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ApplicationStore } from '../../core/stores/application.store';
 import { BusinessStore } from '../../core/stores/business.store';
@@ -6,7 +7,7 @@ import { propertyRows } from '../../core/domain/property-address';
 import { AuthService } from '../../core/session/auth.service';
 import { CitizenApiClient } from '../../core/api/citizen-api.client';
 import { PaymentHistoryEntry, ApplicationSummary } from '../../core/api/citizen-api.models';
-import { PaymentTransaction } from '../../core/domain/payment.model';
+import { PaymentTransaction, CollectingAgency, TREASURY_AGENCY } from '../../core/domain/payment.model';
 import { agencyHeaderFor } from '../../core/domain/generated-document.helpers';
 import { fullName } from '../../core/domain/user.model';
 import { businessNameOnDocument } from '../../core/domain/application.model';
@@ -56,7 +57,7 @@ interface ReceiptAmount {
  */
 @Component({
   selector: 'app-payment-receipt',
-  imports: [RouterLink, BackLinkComponent],
+  imports: [RouterLink, BackLinkComponent, LguSeal],
   template: `
     @if (app(); as a) {
       <div class="page" style="max-width:900px;">
@@ -74,7 +75,7 @@ interface ReceiptAmount {
             <div class="doc-generated-watermark" aria-hidden="true">{{ watermarkText() }}</div>
 
             <div class="doc-generated-header">
-              <img src="logo.png" alt="" aria-hidden="true" />
+              <app-lgu-seal decorative />
               <div class="lines">
                 <span>{{ header().line1 }}</span>
                 <span>{{ header().line2 }}</span>
@@ -159,7 +160,7 @@ interface ReceiptAmount {
               <dl class="doc-generated-fields">
                 <div>
                   <dt>Collecting agency</dt>
-                  <dd>{{ tx.agency }}</dd>
+                  <dd>{{ agencyLabel(tx.agency) }}</dd>
                 </div>
                 <div>
                   <dt>Payment method</dt>
@@ -379,7 +380,7 @@ export class PaymentReceiptPage {
       id: demo.id,
       amountCentavos: demo.amountCentavos,
       method: demo.method,
-      agency: demo.agency || MUNICIPAL_TREASURER.name,
+      agency: demo.agency || TREASURY_AGENCY,
       transactionReference: demo.transactionReference,
       status: demo.status,
       submittedAt: demo.submittedAt,
@@ -430,5 +431,20 @@ export class PaymentReceiptPage {
 
   protected print(): void {
     window.print();
+  }
+
+  /**
+   * What the receipt prints for a collecting agency.
+   *
+   * `tx.agency` is a stored CODE and must stay stable across an LGU renaming
+   * its offices. What the citizen reads is the municipality's own name for it,
+   * so the two are mapped here rather than conflated in the record.
+   *
+   * Takes a plain string because the receipt's own view model widens it; the
+   * comparison is what matters, and anything that is not the treasury code is
+   * passed through unchanged.
+   */
+  protected agencyLabel(agency: string): string {
+    return agency === TREASURY_AGENCY ? MUNICIPAL_TREASURER.name : agency;
   }
 }

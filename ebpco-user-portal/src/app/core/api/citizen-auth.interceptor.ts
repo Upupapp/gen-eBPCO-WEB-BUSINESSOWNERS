@@ -3,6 +3,7 @@ import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { catchError, throwError } from 'rxjs';
 import { API_BASE_URL } from './api-config';
+import { TENANT_HEADER, TENANT_SLUG } from '../config/tenant.config';
 import { CitizenTokenStore } from './citizen-token-store';
 import { KEEP_SESSION_ON_401 } from './keep-session';
 import { AuthService } from '../session/auth.service';
@@ -41,6 +42,7 @@ import { AuthService } from '../session/auth.service';
  */
 export const citizenAuthInterceptor: HttpInterceptorFn = (req, next) => {
   const base = inject(API_BASE_URL);
+  const tenant = inject(TENANT_SLUG);
   if (base === null || !req.url.startsWith(base)) return next(req);
 
   const tokens = inject(CitizenTokenStore);
@@ -52,7 +54,15 @@ export const citizenAuthInterceptor: HttpInterceptorFn = (req, next) => {
     ? req
     : req.clone({ setHeaders: { Authorization: `Bearer ${token}` } });
 
-  return next(authorised).pipe(
+  // The municipality travels on every request, signed in or not: `GET /lgu`
+  // paints the seal and colours BEFORE anyone signs in, and that call has no
+  // token to carry the tenant for it. Omitted entirely when there is none, so
+  // a single-tenant deployment is byte-for-byte what it was.
+  const addressed = tenant === ''
+    ? authorised
+    : authorised.clone({ setHeaders: { [TENANT_HEADER]: tenant } });
+
+  return next(addressed).pipe(
     catchError((error: unknown) => {
       // `POST /auth/password/change` is the one authenticated route where a
       // 401 does not mean the bearer token is bad — auth.controller.ts's own

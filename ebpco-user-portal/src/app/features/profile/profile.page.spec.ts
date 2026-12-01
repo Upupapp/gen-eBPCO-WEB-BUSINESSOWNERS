@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { clearLgu, installSampleLgu } from '../../core/lgu/lgu-settings.testing';
 import { Router, provideRouter } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -10,6 +11,14 @@ import { API_BASE_URL } from '../../core/api/api-config';
 import { NotificationPreferencesResponse } from '../../core/api/citizen-api.models';
 import { FakeCitizenIdentityApi } from '../../core/testing/fake-citizen-identity-api';
 import { ValidIdDraft } from '../../shared/ui/valid-id-fields.component';
+
+// The LGU's details arrive from `GET /lgu` now rather than being compiled in,
+// so the suite loads a sample municipality the way the app loads a real one.
+// At file scope, not inside one describe: several of these files hold more than
+// one top-level describe, and a seed in the first leaves the rest unbranded.
+beforeEach(() => installSampleLgu());
+afterEach(() => clearLgu());
+
 
 const BASE = 'https://api.example.gov.ph';
 

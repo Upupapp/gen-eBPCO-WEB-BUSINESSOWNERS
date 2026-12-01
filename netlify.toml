@@ -43,6 +43,25 @@
   # browser console with a CORS error and nothing in the API's logs.
   EBPCO_API_BASE_URL = "https://gen-ebpco.139-162-51-165.sslip.io"
 
+  # ── Which municipality a visitor is applying to ───────────────────────────
+  #
+  # One deploy serves EVERY municipality: the same `dist/` answers
+  # castilla.ebpco.ph and naga.ebpco.ph, so the tenant cannot be built in.
+  # `public/config.js` derives it in the browser from `location.hostname`, and
+  # this is the root domain it measures against — without one, "the first label
+  # of the hostname" would be wrong on a preview URL, on an IP and on localhost.
+  #
+  # Note the API host above does NOT vary per municipality, and that is the
+  # point of one schema per tenant: a single API, a single `connect-src`, a
+  # single Netlify site.
+  #
+  # EMPTY (the default) means single-tenant: no header is sent and the API
+  # behaves exactly as it did before tenancy. Set it only once wildcard DNS and
+  # a wildcard certificate exist, and set the same value in the API's
+  # TENANT_PORTAL_DOMAINS, or the browser blocks every request from a tenant
+  # subdomain with a CORS error and nothing appears in the API's logs.
+  EBPCO_TENANT_ROOT_DOMAIN = ""
+
 # ── There is a real API now, reached CROSS-ORIGIN, not through this file ──
 #
 # This site never proxies `/auth/*`, `/me`, `/applications` and so on to the

@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { LguSeal } from '../../shared/ui/lgu-seal';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import qrcodegen from 'qrcode-generator';
 import { ApplicationStore } from '../../core/stores/application.store';
@@ -38,7 +39,7 @@ interface QrCell {
  */
 @Component({
   selector: 'app-permit-document',
-  imports: [RouterLink, BackLinkComponent],
+  imports: [RouterLink, BackLinkComponent, LguSeal],
   template: `
     @if (app(); as a) {
       <div class="page" style="max-width:900px;">
@@ -56,7 +57,7 @@ interface QrCell {
             }
 
             <div class="doc-generated-header">
-              <img src="logo.png" alt="" aria-hidden="true" />
+              <app-lgu-seal decorative />
               <div class="lines">
                 <span>{{ cfg.header.line1 }}</span>
                 <span>{{ cfg.header.line2 }}</span>

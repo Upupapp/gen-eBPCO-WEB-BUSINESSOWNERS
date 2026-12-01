@@ -1,4 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
+import { LguSeal } from '../../shared/ui/lgu-seal';
 import { firstValueFrom } from 'rxjs';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { CitizenApiClient } from '../../core/api/citizen-api.client';
@@ -37,7 +38,7 @@ type Outcome = 'paid' | 'failed' | 'cancelled';
  */
 @Component({
   selector: 'app-gcash-checkout',
-  imports: [RouterLink],
+  imports: [RouterLink, LguSeal],
   styles: [`
     /* Label / value rows: the label left, the value right, amounts in tabular figures. */
     .checkout-facts { margin: 16px 0 0; }
@@ -77,7 +78,7 @@ type Outcome = 'paid' | 'failed' | 'cancelled';
     <div class="auth-screen checkout-screen" style="background:var(--bg);">
       <div class="card auth-card">
         <div class="auth-head">
-          <img src="logo.png" alt="" class="auth-logo" />
+          <app-lgu-seal decorative class="auth-logo" />
           <h2>GCash test checkout</h2>
           <p class="small muted">eBPCO · Municipality of Castilla, Sorsogon</p>
         </div>

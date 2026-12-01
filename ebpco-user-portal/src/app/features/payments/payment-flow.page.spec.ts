@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { clearLgu, installSampleLgu } from '../../core/lgu/lgu-settings.testing';
 import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
 import { Observable, of, throwError } from 'rxjs';
 import { vi } from 'vitest';
@@ -7,6 +8,14 @@ import { CitizenApiClient } from '../../core/api/citizen-api.client';
 import { ApplicationSummary, GcashCheckoutStart, PaymentMethodOption } from '../../core/api/citizen-api.models';
 import { ApiError } from '../../core/api/problem';
 import { ApplicationStore } from '../../core/stores/application.store';
+
+// The LGU's details arrive from `GET /lgu` now rather than being compiled in,
+// so the suite loads a sample municipality the way the app loads a real one.
+// At file scope, not inside one describe: several of these files hold more than
+// one top-level describe, and a seed in the first leaves the rest unbranded.
+beforeEach(() => installSampleLgu());
+afterEach(() => clearLgu());
+
 
 /**
  * The payment page lists the methods the LGU accepts right now (`GET
@@ -148,7 +157,7 @@ describe('PaymentFlowPage — payment methods, and GCash', () => {
   it('falls back to Onsite alone when the methods cannot be read', () => {
     const { el, radios, button } = render({ methods: () => throwError(() => new Error('offline')) });
     expect(radios()).toEqual([]);
-    expect(el.textContent).toContain("Pay at the Municipal Treasurer's Office (Cashier), Castilla Town Hall. Bring your Order of Payment.");
+    expect(el.textContent).toContain("Pay at the Municipal Treasurer's Office (Cashier), San Jose Town Hall, Poblacion, San Jose, Batangas. Bring your Order of Payment.");
     expect(el.textContent).not.toContain('Office of the Municipal Engineer');
     expect(button('I Have Paid')).toBeDefined();
     expect(button('Pay with GCash')).toBeUndefined();

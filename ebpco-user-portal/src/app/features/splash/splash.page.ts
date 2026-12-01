@@ -1,4 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
+import { LguSeal } from '../../shared/ui/lgu-seal';
 import { Router } from '@angular/router';
 import { AuthService } from '../../core/session/auth.service';
 import { OnboardingService } from '../../core/session/onboarding.service';
@@ -11,6 +12,7 @@ const SPLASH_DURATION_MS = 2600;
 
 @Component({
   selector: 'app-splash',
+  imports: [LguSeal],
   template: `
     <div class="splash-shell">
       <div class="splash-glow"></div>
@@ -19,7 +21,7 @@ const SPLASH_DURATION_MS = 2600;
       </div>
 
       <div class="anim-flip-in splash-badge">
-        <img src="logo.png" alt="eBPCO" style="width:46px; height:46px; object-fit:contain;" />
+        <app-lgu-seal style="width:46px; height:46px;" />
       </div>
       <div class="anim-fade-rise" style="text-align:center; animation-delay:0.3s;">
         <h1 style="color:#fff; margin-bottom:4px; letter-spacing:0.02em;">eBPCO</h1>

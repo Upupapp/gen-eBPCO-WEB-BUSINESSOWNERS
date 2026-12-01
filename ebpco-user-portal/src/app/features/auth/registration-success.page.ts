@@ -1,14 +1,15 @@
 import { Component, computed, inject } from '@angular/core';
+import { LguSeal } from '../../shared/ui/lgu-seal';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/session/auth.service';
 
 @Component({
   selector: 'app-registration-success',
-  imports: [RouterLink],
+  imports: [RouterLink, LguSeal],
   template: `
     <div class="auth-screen">
       <div class="card auth-card anim-pop-in" style="text-align:center;">
-        <img src="logo.png" alt="eBPCO" class="auth-logo" />
+        <app-lgu-seal class="auth-logo" />
         <div class="badge badge-green anim-flip-in" style="margin-bottom:12px; animation-delay:0.15s;">Account Created</div>
         <h2>Welcome to eBPCO</h2>
         <!--

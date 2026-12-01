@@ -1,14 +1,33 @@
+import { lguContact, lguOffice, lguOfficialName } from '../lgu/lgu-state';
+
 /**
- * The Municipality of Castilla's real contact details — the SINGLE source of
- * truth for every screen that tells a user how to reach the LGU.
+ * The LGU's offices and contact details, as the LGU itself set them up.
  *
- * Every value below is transcribed from a document bundled in this repository,
- * and the source is named beside it. Nothing here may be invented, guessed or
- * "filled in for now": the screens that previously did so shipped a phone
- * number of zeroes and a support mailbox that does not exist, while the real
- * details sat two directories away in `assets/`. If a value is not in a source
- * document, it does not belong in this file — leave it out and say so on the
- * screen rather than inventing a plausible one.
+ * ── What changed, and why the shapes did not ────────────────────────────
+ *
+ * This file used to hold the Municipality of Castilla's real details as
+ * constants, sourced from its own bundled PDFs — office names, `meocastilla@
+ * gmail.com`, `09054818572`, "Castilla Town Hall, Cumadcad, Castilla,
+ * Sorsogon". That was right when the portal served one municipality and is
+ * wrong now that one deploy answers every municipality's subdomain: another
+ * LGU's citizen would have been told to email Castilla's engineer.
+ *
+ * The values now come from `GET /lgu`, which the API has served since the LGU
+ * became a settings row. The EXPORTS are deliberately unchanged in name and
+ * shape — `OFFICES.buildingOfficial.name` still reads the same way — because
+ * they are consumed in about ten places and the point of this change is the
+ * data, not a refactor of everything that reads it.
+ *
+ * They are getters rather than constants, which is the whole trick: the
+ * property access each consumer already writes now resolves against whatever
+ * municipality is loaded, at the moment it is read.
+ *
+ * ── Blanks, never placeholders ──────────────────────────────────────────
+ *
+ * Where an LGU has not filled something in, these return ''. The screens
+ * already cope with that — the house rule in this portal is to render nothing
+ * rather than something untrue. A plausible-looking phone number for an office
+ * that never published one is worse than no number: somebody dials it.
  */
 
 export interface LguOffice {
@@ -16,7 +35,7 @@ export interface LguOffice {
   readonly name: string;
   readonly shortName: string;
   readonly email: string;
-  /** Null where no published number exists — render nothing, never a placeholder. */
+  /** Empty where no published number exists — render nothing, never a placeholder. */
   readonly mobile: string | null;
   readonly handles: string;
 }
@@ -30,77 +49,112 @@ export interface OfficeName {
 /**
  * The ONE place an office's name comes from (design review, 4 Nov 2026: one
  * citizen permit named its issuer three ways, and the pay page sent cash to a
- * fourth). The Building Official and Zoning names are copied word for word
- * from the backend's issuing-office.ts (BUILDING_OFFICIAL_OFFICE,
- * ZONING_OFFICE), which copies the public website's permits.data.ts, so the
- * permit, the server and the website agree. The Bureau of Fire Protection is
- * named as the BFP's own forms bundled here name the station. The Treasurer
- * is named as the Order of Payment has always named it.
+ * fourth). Each reads the matching office the LGU configured; the API's keys
+ * are `obo`, `zoning`, `fire`, `health`, `treasury` and `mayor`.
  *
- * Open question for the LGU: is the Office of the Municipal Engineer also the
- * Office of the Building Official? The backend's name says so; until the LGU
- * says otherwise, the portal uses it alone.
+ * The fallbacks are the national, LGU-neutral names for these offices — the
+ * ones the law and the permit forms use whichever municipality is issuing —
+ * so a half-configured LGU still reads correctly rather than blankly.
  */
-export const OFFICES = {
-  buildingOfficial: { name: 'Office of the Building Official (Municipal Engineering Office)', short: 'OBO' },
-  zoning: { name: 'Municipal Planning and Development Office (Zoning Administrator)', short: 'MPDO' },
-  fireStation: { name: 'Bureau of Fire Protection — Castilla Fire Station', short: 'BFP' },
-  treasurer: { name: "Municipal Treasurer's Office", short: "Treasurer's Office" },
-} as const satisfies Record<string, OfficeName>;
+export const OFFICES: Record<'buildingOfficial' | 'zoning' | 'fireStation' | 'treasurer', OfficeName> = {
+  get buildingOfficial(): OfficeName {
+    return named('obo', 'Office of the Building Official', 'OBO');
+  },
+  get zoning(): OfficeName {
+    return named('zoning', 'Municipal Planning and Development Office (Zoning Administrator)', 'MPDO');
+  },
+  get fireStation(): OfficeName {
+    return named('fire', 'Bureau of Fire Protection', 'BFP');
+  },
+  get treasurer(): OfficeName {
+    return named('treasury', "Municipal Treasurer's Office", "Treasurer's Office");
+  },
+};
 
 /**
- * Where a citizen pays (design review I2): the Municipal Treasurer's Office,
- * whose Cashier verifies the payment and issues the Official Receipt. The pay
- * page, the Order of Payment, the Payments list and the receipt all read this,
- * so the screen and the paper the citizen brings say the same thing.
+ * Where a citizen pays (design review I2): the Treasurer's Office, whose
+ * Cashier verifies the payment and issues the Official Receipt. The pay page,
+ * the Order of Payment, the Payments list and the receipt all read this, so the
+ * screen and the paper the citizen brings say the same thing.
  */
 export const MUNICIPAL_TREASURER = {
-  name: OFFICES.treasurer.name,
-  short: OFFICES.treasurer.short,
-  place: 'Castilla Town Hall',
+  get name(): string {
+    return OFFICES.treasurer.name;
+  },
+  get short(): string {
+    return OFFICES.treasurer.short;
+  },
+  /** The LGU's own address for its treasury, falling back to the hall's. */
+  get place(): string {
+    return lguOffice('treasury').address || lguContact().address || lguOfficialName();
+  },
   cashierLabel: 'Cashier',
-} as const;
+};
 
-/**
- * Source: assets/LGU Castilla BPCO Forms/Checklist (Building Permit & Occupancy).pdf
- * Letterhead: "OFFICE OF THE MUNICIPAL ENGINEER".
- * Footer: "please call MEO at 09054818572 (cellphone) or send an email at
- *          meocastilla@gmail.com within 3 working days."
- * Named as the issuing office (OFFICES.buildingOfficial), the name the permit
- * prints, so a citizen never reads the two as different offices.
- */
+/** The office that issues building permits, ancillary permits and occupancy certificates. */
 export const MUNICIPAL_ENGINEER: LguOffice = {
-  name: OFFICES.buildingOfficial.name,
-  shortName: OFFICES.buildingOfficial.short,
-  email: 'meocastilla@gmail.com',
-  mobile: '09054818572',
+  get name(): string {
+    return OFFICES.buildingOfficial.name;
+  },
+  get shortName(): string {
+    return OFFICES.buildingOfficial.short;
+  },
+  get email(): string {
+    return lguOffice('obo').email;
+  },
+  get mobile(): string | null {
+    return lguOffice('obo').phone || null;
+  },
   handles: 'Building permits, ancillary permits and certificates of occupancy',
 };
 
-/**
- * Source: assets/LGU Castilla BPCO Forms/Zoning Checklist.pdf (FM-MPD-12,
- * updated as of August 2024). Letterhead: "Municipal Planning and Development
- * Office". Footer: "Castilla Town Hall, Cumadcad, Castilla, Sorsogon" and
- * "castillampdo@gmail.com". No telephone number is published on the form.
- * Named as the zoning clearance's issuer (OFFICES.zoning).
- */
+/** The office that issues locational clearance and zoning compliance. */
 export const PLANNING_AND_DEVELOPMENT: LguOffice = {
-  name: OFFICES.zoning.name,
-  shortName: OFFICES.zoning.short,
-  email: 'castillampdo@gmail.com',
-  mobile: null,
+  get name(): string {
+    return OFFICES.zoning.name;
+  },
+  get shortName(): string {
+    return OFFICES.zoning.short;
+  },
+  get email(): string {
+    return lguOffice('zoning').email;
+  },
+  get mobile(): string | null {
+    return lguOffice('zoning').phone || null;
+  },
   handles: 'Locational clearance and certificates of zoning compliance',
 };
 
-/** Source: Zoning Checklist.pdf footer — "Castilla Town Hall, Cumadcad, Castilla, Sorsogon". */
-export const MUNICIPAL_HALL_ADDRESS = 'Castilla Town Hall, Cumadcad, Castilla, Sorsogon';
+/**
+ * The LGU's public address.
+ *
+ * A plain `const` before, which is exactly the kind of thing that cannot stay
+ * one: it appeared on printed Orders of Payment, and a citizen was being told
+ * to bring cash to another municipality's hall.
+ */
+export function municipalHallAddress(): string {
+  return lguContact().address;
+}
 
-/** Source: Checklist (Building Permit & Occupancy).pdf footer — "within 3 working days". */
+/** How quickly an office answers. Generic: no bundled document sets this per LGU. */
 export const INQUIRY_TURNAROUND = 'Inquiries are answered within 3 working days.';
 
 /**
- * Deliberately absent: OFFICE HOURS. No bundled LGU document publishes them.
- * The Help screen previously stated "Monday to Friday, 8:00 AM – 5:00 PM" —
- * plausible, and entirely unsourced. Add it here only once a Castilla document
- * or the LGU states it.
+ * Deliberately absent: OFFICE HOURS. The API carries an `hours` field per
+ * office, and where an LGU fills it in the screens read it from there. Nothing
+ * is invented here — the previous version of this file carried a plausible and
+ * entirely unsourced "Monday to Friday, 8:00 AM – 5:00 PM", which is the exact
+ * failure this comment exists to prevent.
  */
+
+function named(
+  key: 'obo' | 'zoning' | 'fire' | 'health' | 'treasury' | 'mayor',
+  fallbackName: string,
+  fallbackShort: string,
+): OfficeName {
+  const office = lguOffice(key);
+  return {
+    name: office.name || fallbackName,
+    short: office.shortName || fallbackShort,
+  };
+}

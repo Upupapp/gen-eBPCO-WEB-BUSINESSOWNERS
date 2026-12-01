@@ -5,6 +5,7 @@ import { provideRouter, withInMemoryScrolling } from '@angular/router';
 import { routes } from './app.routes';
 import { citizenAuthInterceptor } from './core/api/citizen-auth.interceptor';
 import { AuthService } from './core/session/auth.service';
+import { LguSettings } from './core/lgu/lgu-settings';
 import { UploadLimitsService } from './core/api/upload-limits.service';
 import { NavigationHistory } from './core/utils/navigation-history';
 import { LiveRefresh } from './core/utils/live-refresh';
@@ -28,6 +29,12 @@ export const appConfig: ApplicationConfig = {
     // has been checked against the server — see AuthService.restore()'s own
     // doc comment for why this can't just happen lazily in the guard.
     provideAppInitializer(() => inject(AuthService).restore()),
+    // Which municipality this is, and what it looks like. Fire-and-forget on
+    // purpose: a slow branding call must not stand between a citizen and their
+    // permit application. The portal opens on the neutral default and re-skins
+    // when the answer lands — a brief unbranded moment is a far smaller cost
+    // than a blocked first navigation.
+    provideAppInitializer(() => void inject(LguSettings).load()),
     // Fire-and-forget, unlike the initializer above: a few seconds on the
     // old 750,000-byte default costs nothing (the server's own 413 still
     // governs regardless) — see UploadLimitsService's doc comment.

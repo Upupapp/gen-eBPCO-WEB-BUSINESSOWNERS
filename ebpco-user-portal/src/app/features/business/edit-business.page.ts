@@ -4,7 +4,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { BusinessStore } from '../../core/stores/business.store';
 import { ApplicationStore } from '../../core/stores/application.store';
 import { BUSINESS_CATEGORIES, BusinessCategory } from '../../core/domain/business.model';
-import { CASTILLA_BARANGAYS } from '../../core/domain/ph-reference-data';
+import { lguBarangays } from '../../core/domain/ph-reference-data';
 import { ToastService } from '../../shared/ui/toast.service';
 import { registrationDateProblem, registrationNumberProblem } from '../../core/domain/registration-number';
 
@@ -139,7 +139,9 @@ export class EditBusinessPage {
   private readonly toast = inject(ToastService);
 
   readonly categories = BUSINESS_CATEGORIES;
-  readonly barangays = CASTILLA_BARANGAYS;
+  // A getter, not a field: the barangays arrive from the API after the
+  // first paint, and a field would snapshot the empty list.
+  protected get barangays(): readonly string[] { return lguBarangays(); }
   readonly error = signal<string | null>(null);
 
   readonly id = this.route.snapshot.paramMap.get('id')!;

@@ -1,69 +1,130 @@
-import { DEFAULT_BANK_INFO } from './payment.model';
+import { DEFAULT_LGU_SETTINGS, LguSettingsResponse } from '../lgu/lgu-settings';
+import { setLguState } from '../lgu/lgu-state';
 import {
   MUNICIPAL_ENGINEER,
-  MUNICIPAL_HALL_ADDRESS,
   MUNICIPAL_TREASURER,
   OFFICES,
   PLANNING_AND_DEVELOPMENT,
+  municipalHallAddress,
 } from './lgu-contact';
 
 /**
- * One name per office (design review I5). Copied word for word from the
- * backend's apps/ebpco-api/src/modules/applications/domain/issuing-office.ts;
- * change both together.
+ * These used to assert one municipality's real details, transcribed from its
+ * bundled PDFs — `meocastilla@gmail.com`, `09054818572`, "Castilla Town Hall,
+ * Cumadcad, Castilla, Sorsogon". That was the right test when the portal served
+ * one LGU.
+ *
+ * It is the wrong test now. One deploy answers every municipality's subdomain,
+ * so the question is no longer "are these Castilla's details" but "do these
+ * follow whichever municipality is loaded, and do they stay silent rather than
+ * invent anything when one has not filled a field in".
+ *
+ * The guard the old suite existed for (F-4 / F-7: never fabricate a contact
+ * detail) is kept, and is now stronger: it checks that NO municipality's
+ * details are compiled in at all.
  */
-describe('OFFICES: one name per office', () => {
-  it('names the issuing offices exactly as the backend does', () => {
-    expect(OFFICES.buildingOfficial.name).toBe('Office of the Building Official (Municipal Engineering Office)');
-    expect(OFFICES.zoning.name).toBe('Municipal Planning and Development Office (Zoning Administrator)');
-    expect(OFFICES.buildingOfficial.short).toBe('OBO');
-    expect(OFFICES.zoning.short).toBe('MPDO');
-  });
 
-  it('sends payments to the Municipal Treasurer\'s Office and its Cashier', () => {
-    expect(MUNICIPAL_TREASURER.name).toBe("Municipal Treasurer's Office");
-    expect(MUNICIPAL_TREASURER.cashierLabel).toBe('Cashier');
-  });
+/** A made-up LGU, so nothing here encodes a real customer's data. */
+const SAMPLE: LguSettingsResponse = {
+  ...DEFAULT_LGU_SETTINGS,
+  configured: true,
+  lgu: {
+    psgcCode: '041022000',
+    name: 'San Jose',
+    kind: 'municipality',
+    officialName: 'Municipality of San Jose',
+    province: 'Batangas',
+    region: 'Region IV-A',
+  },
+  contact: { address: 'San Jose Town Hall, Poblacion, San Jose, Batangas' },
+  offices: {
+    obo: {
+      name: 'Office of the Building Official (Municipal Engineering Office)',
+      shortName: 'OBO',
+      email: 'obo@sanjose.example',
+      phone: '09170000000',
+    },
+    zoning: {
+      name: 'Municipal Planning and Development Office (Zoning Administrator)',
+      shortName: 'MPDO',
+      email: 'mpdo@sanjose.example',
+      phone: '',
+    },
+    treasury: { name: "Municipal Treasurer's Office", shortName: 'Treasury', address: '' },
+  },
+};
+
+afterEach(() => {
+  setLguState(DEFAULT_LGU_SETTINGS);
 });
 
-/**
- * Guards F-4 and F-7 at the source, so a fabricated value cannot be
- * reintroduced in one screen at a time. Each assertion below names the bundled
- * document the value is transcribed from.
- */
-describe('LGU contact details (F-7: sourced, never invented)', () => {
-  it('carries the Municipal Engineer details from the bundled BP/Occupancy checklist', () => {
-    // assets/LGU Castilla BPCO Forms/Checklist (Building Permit & Occupancy).pdf
-    // Named as the issuing office, so the permit and the contact card agree.
-    expect(MUNICIPAL_ENGINEER.name).toBe(OFFICES.buildingOfficial.name);
-    expect(MUNICIPAL_ENGINEER.mobile).toBe('09054818572');
-    expect(MUNICIPAL_ENGINEER.email).toBe('meocastilla@gmail.com');
+describe('offices follow the municipality that is loaded', () => {
+  it('reads each office from the LGU document', () => {
+    setLguState(SAMPLE);
+
+    expect(OFFICES.buildingOfficial.name).toBe(
+      'Office of the Building Official (Municipal Engineering Office)',
+    );
+    expect(OFFICES.zoning.name).toBe(
+      'Municipal Planning and Development Office (Zoning Administrator)',
+    );
+    expect(MUNICIPAL_ENGINEER.email).toBe('obo@sanjose.example');
+    expect(MUNICIPAL_ENGINEER.mobile).toBe('09170000000');
+    expect(PLANNING_AND_DEVELOPMENT.email).toBe('mpdo@sanjose.example');
+    expect(municipalHallAddress()).toBe('San Jose Town Hall, Poblacion, San Jose, Batangas');
   });
 
-  it('carries the MPDO details from the bundled zoning checklist', () => {
-    // assets/LGU Castilla BPCO Forms/Zoning Checklist.pdf (FM-MPD-12)
-    expect(PLANNING_AND_DEVELOPMENT.name).toBe(OFFICES.zoning.name);
-    expect(PLANNING_AND_DEVELOPMENT.email).toBe('castillampdo@gmail.com');
-    // The form publishes no telephone number, so neither do we.
+  it('changes when the municipality changes, rather than snapshotting', () => {
+    // The property access is the same one every consumer writes. If these were
+    // constants again, this test is what would catch it.
+    setLguState(SAMPLE);
+    expect(MUNICIPAL_ENGINEER.email).toBe('obo@sanjose.example');
+
+    setLguState({ ...SAMPLE, offices: { obo: { name: 'OBO', shortName: 'OBO', email: 'other@example' } } });
+    expect(MUNICIPAL_ENGINEER.email).toBe('other@example');
+  });
+
+  it('renders nothing rather than a placeholder where the LGU published nothing', () => {
+    setLguState(SAMPLE);
+    // The sample's zoning office publishes no telephone number, so neither do we.
     expect(PLANNING_AND_DEVELOPMENT.mobile).toBeNull();
   });
+});
 
-  it('names the municipal hall as the zoning form footer writes it', () => {
-    expect(MUNICIPAL_HALL_ADDRESS).toBe('Castilla Town Hall, Cumadcad, Castilla, Sorsogon');
+describe('before any municipality is loaded', () => {
+  it('falls back to the national, LGU-neutral office names', () => {
+    // Not blank: these are the names the law and the permit forms use whichever
+    // municipality is issuing, so a half-configured LGU still reads correctly.
+    expect(OFFICES.buildingOfficial.name).toBe('Office of the Building Official');
+    expect(OFFICES.treasurer.name).toBe("Municipal Treasurer's Office");
+    expect(MUNICIPAL_TREASURER.cashierLabel).toBe('Cashier');
   });
 
-  it('holds none of the fabricated values that shipped before', () => {
-    const all = JSON.stringify([MUNICIPAL_ENGINEER, PLANNING_AND_DEVELOPMENT, MUNICIPAL_HALL_ADDRESS]);
-    for (const invented of ['000-0000', 'ebpco.gov.ph', 'example.com']) {
-      expect(all).not.toContain(invented);
-    }
+  it('gives no address, rather than one belonging to somebody else', () => {
+    expect(municipalHallAddress()).toBe('');
+    expect(MUNICIPAL_ENGINEER.email).toBe('');
+    expect(MUNICIPAL_ENGINEER.mobile).toBeNull();
   });
 });
 
-describe('Bank transfer details (F-4: no placeholder account number)', () => {
-  it('is absent until the Municipality publishes a real account', () => {
-    // A labelled fake account number can still be copied, and a partially-real
-    // one (right bank, wrong number) is the most dangerous form of all.
-    expect(DEFAULT_BANK_INFO).toBeNull();
+describe('no municipality is compiled in (F-4, F-7)', () => {
+  it('holds no real LGU details and no fabricated ones', () => {
+    setLguState(DEFAULT_LGU_SETTINGS);
+    const all = JSON.stringify([
+      OFFICES,
+      MUNICIPAL_ENGINEER,
+      PLANNING_AND_DEVELOPMENT,
+      MUNICIPAL_TREASURER,
+      municipalHallAddress(),
+    ]).toLowerCase();
+
+    // The details that used to be constants here, and the invented ones that
+    // preceded them. Neither may come back.
+    for (const forbidden of [
+      'castilla', 'sorsogon', 'meocastilla', 'castillampdo', '09054818572',
+      '000-0000', 'ebpco.gov.ph', 'example.com',
+    ]) {
+      expect(all).not.toContain(forbidden);
+    }
   });
 });

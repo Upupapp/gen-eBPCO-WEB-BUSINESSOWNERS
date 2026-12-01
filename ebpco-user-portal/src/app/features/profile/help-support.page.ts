@@ -2,7 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import {
   INQUIRY_TURNAROUND,
   MUNICIPAL_ENGINEER,
-  MUNICIPAL_HALL_ADDRESS,
+  municipalHallAddress,
   PLANNING_AND_DEVELOPMENT,
 } from '../../core/domain/lgu-contact';
 import { PRIVACY_POLICY_TEXT } from '../../core/domain/legal-copy';
@@ -74,7 +74,9 @@ export class HelpSupportPage {
   readonly open = signal<string | null>(null);
   protected readonly offices = [MUNICIPAL_ENGINEER, PLANNING_AND_DEVELOPMENT];
   protected readonly engineer = MUNICIPAL_ENGINEER;
-  protected readonly hallAddress = MUNICIPAL_HALL_ADDRESS;
+  // A getter, not a field: a field would snapshot the address at
+  // construction, and the LGU document arrives after the first paint.
+  protected get hallAddress(): string { return municipalHallAddress(); }
   protected readonly turnaround = INQUIRY_TURNAROUND;
   readonly faqs: Faq[] = [
     { q: 'How do I apply for a permit?', a: 'Go to Permit Services, choose the permit type for your project, review the required documents, then start the application wizard.' },

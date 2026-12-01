@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { LguSeal } from '../../shared/ui/lgu-seal';
 import { Router } from '@angular/router';
 import { OnboardingService } from '../../core/session/onboarding.service';
 
@@ -12,6 +13,7 @@ interface OnboardingSlide {
 
 @Component({
   selector: 'app-onboarding',
+  imports: [LguSeal],
   templateUrl: './onboarding.page.html',
   styleUrl: './onboarding.page.scss',
 })

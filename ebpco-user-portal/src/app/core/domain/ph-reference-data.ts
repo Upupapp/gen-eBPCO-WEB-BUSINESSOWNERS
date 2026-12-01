@@ -11,12 +11,12 @@
 //
 // This comment used to say Barangay stays free text on a citizen's own
 // personal address, since they could live anywhere in the Philippines, and
-// that `CASTILLA_BARANGAYS` was the exception to that, for a business's
+// that the barangay list was the exception to that, for a business's
 // address specifically. That was never actually true of `register.page.ts`:
 // its City/Municipality and Province fields are each a single hardcoded
 // option ("Castilla"/"Sorsogon"), not `CITIES`/`PH_PROVINCES` — so a citizen
 // registering here could never have entered an out-of-Castilla address
-// regardless of what Barangay allowed, and `CASTILLA_BARANGAYS` there is
+// regardless of what Barangay allowed, and the barangay list there is
 // consistent with the other two fields, not an exception to a promise the
 // form never kept. Corrected 2026-09-25 rather than left to mislead the next
 // reader the way it did a research pass this session. Whether personal
@@ -326,43 +326,15 @@ export const CITIES: readonly string[] = [
   'Tuguegarao City',
 ];
 
-/** All 34 barangays of Castilla, Sorsogon (PSGC) — real and current, not invented, for the
- *  same reason CITIES is. For `register-business.page.ts`'s Barangay dropdown, where a
- *  business's location is locked to Castilla specifically (unlike a citizen's own personal
- *  address, which stays free text since it can be anywhere). */
-export const CASTILLA_BARANGAYS: readonly string[] = [
-  'Amomonting',
-  'Bagalayag',
-  'Bagong Sirang',
-  'Bonga',
-  'Buenavista',
-  'Burabod',
-  'Caburacan',
-  'Canjela',
-  'Cogon',
-  'Cumadcad',
-  'Dangcalan',
-  'Dinapa',
-  'La Union',
-  'Libtong',
-  'Loreto',
-  'Macalaya',
-  'Maracabac',
-  'Mayon',
-  'Maypangi',
-  'Milagrosa',
-  'Miluya',
-  'Monte Carmelo',
-  'Oras',
-  'Pandan',
-  'Poblacion',
-  'Quirapi',
-  'Saclayan',
-  'Salvacion',
-  'San Isidro',
-  'San Rafael',
-  'San Roque',
-  'San Vicente',
-  'Sogoy',
-  'Tomalaytay',
-];
+/**
+ * The municipality's barangays.
+ *
+ * Was a hardcoded list of one LGU's 34 barangays. It is now read from the LGU
+ * document, which the API derives from the configured PSGC code against the
+ * national list it ships — one source for all 42,046 barangays rather than a
+ * copy per tenant, and no chance of offering a business another town's.
+ *
+ * Re-exported from here so the five call sites keep importing barangays from
+ * the reference-data module, where they have always looked for them.
+ */
+export { lguBarangays } from '../lgu/lgu-state';

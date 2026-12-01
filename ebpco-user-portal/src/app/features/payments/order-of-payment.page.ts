@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { LguSeal } from '../../shared/ui/lgu-seal';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ApplicationStore } from '../../core/stores/application.store';
 import { BusinessStore } from '../../core/stores/business.store';
@@ -35,7 +36,7 @@ const FEE_LINES: ReadonlyArray<{ code: keyof Order['fees']; name: string }> = [
  */
 @Component({
   selector: 'app-order-of-payment',
-  imports: [RouterLink, BackLinkComponent],
+  imports: [RouterLink, BackLinkComponent, LguSeal],
   template: `
     @if (app(); as a) {
       <div class="page" style="max-width:900px;">
@@ -51,7 +52,7 @@ const FEE_LINES: ReadonlyArray<{ code: keyof Order['fees']; name: string }> = [
           <div class="doc-scroll">
           <article class="doc-generated-page">
             <div class="doc-generated-header">
-              <img src="logo.png" alt="" aria-hidden="true" />
+              <app-lgu-seal decorative />
               <div class="lines">
                 <span>{{ header().line1 }}</span>
                 <span>{{ header().line2 }}</span>

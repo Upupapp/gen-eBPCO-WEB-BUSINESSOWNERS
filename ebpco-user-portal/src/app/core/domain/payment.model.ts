@@ -11,6 +11,20 @@ export type PaymentTransactionStatus = 'Pending Verification' | 'Verified' | 'Re
 export type CollectingAgency = "Municipal Treasurer's Office" | 'BFP';
 
 /**
+ * The treasury as a CODE, not as a name on a screen.
+ *
+ * These two were the same string until the offices became per-municipality,
+ * and conflating them was only safe while there was one LGU. `agency` is
+ * stored on a payment and compared against; an LGU renaming its treasury
+ * office must not change the meaning of records already written, nor split one
+ * agency into two values that no longer match.
+ *
+ * What a citizen READS is `MUNICIPAL_TREASURER.name`, which does follow the
+ * LGU. Use this for the stored value and that for the label.
+ */
+export const TREASURY_AGENCY: CollectingAgency = "Municipal Treasurer's Office";
+
+/**
  * While `orNumber` is null, any receipt referencing this transaction must
  * display "Payment Acknowledgment", never "Official Receipt" — an OR
  * number is only ever entered by the collecting office's cashier, never

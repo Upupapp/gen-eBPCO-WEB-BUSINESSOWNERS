@@ -1,16 +1,17 @@
 import { Component, inject, signal } from '@angular/core';
+import { LguSeal } from '../../shared/ui/lgu-seal';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/session/auth.service';
 
 @Component({
   selector: 'app-login',
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, LguSeal],
   template: `
     <div class="auth-screen">
       <div class="card auth-card anim-pop-in">
         <div class="auth-head">
-          <img src="logo.png" alt="eBPCO" class="auth-logo" />
+          <app-lgu-seal class="auth-logo" />
           <h2>Log in</h2>
           <p class="muted small">Sign in to your eBPCO account</p>
         </div>

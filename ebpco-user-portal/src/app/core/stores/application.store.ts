@@ -15,7 +15,7 @@ import {
 } from '../domain/status.model';
 import { ApplicationDocument, DocumentStatus, SavedDocumentFileType } from '../domain/document.model';
 import { Assessment, AssessmentLineItem, ILLUSTRATIVE_FEE_BASIS } from '../domain/assessment.model';
-import { PaymentMethod, PaymentTransaction } from '../domain/payment.model';
+import { PaymentMethod, PaymentTransaction, TREASURY_AGENCY } from '../domain/payment.model';
 import {
   GENERIC_APPLICATION_DOCUMENTS, RequirementDocument, documentsFor, requirementFromApi, requirementsFor,
 } from '../domain/requirements-catalog';
@@ -374,7 +374,7 @@ export class ApplicationStore {
           applicationId: app2.id,
           amountCentavos: 85000,
           method: 'Onsite',
-          agency: MUNICIPAL_TREASURER.name,
+          agency: TREASURY_AGENCY,
           transactionReference: 'ONSITE-20260727-0231',
           proofFileName: null,
           status: 'Verified',
@@ -1051,7 +1051,7 @@ export class ApplicationStore {
       applicationId,
       amountCentavos: assessment.balanceCentavos,
       method,
-      agency: MUNICIPAL_TREASURER.name,
+      agency: TREASURY_AGENCY,
       transactionReference: referenceOrProof,
       proofFileName: method === 'Bank Transfer' ? referenceOrProof : null,
       status: 'Pending Verification',
@@ -1143,7 +1143,7 @@ export class ApplicationStore {
             applicationId,
             amountCentavos: assessment.totalCentavos,
             method: 'Onsite',
-            agency: MUNICIPAL_TREASURER.name,
+            agency: TREASURY_AGENCY,
             transactionReference: `DEMO-${nextId('').replace('-', '')}`,
             proofFileName: null,
             status: 'Verified',
