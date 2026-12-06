@@ -178,7 +178,7 @@ describe('EarlierPermitsComponent: Find my earlier permits', () => {
     expect(el.querySelector('.earlier-claim__error')?.textContent).toContain('Give the date issued or the OR number — at least one.');
   });
 
-  it('sends the claim, says so in the same words whatever the register holds, and lists it as Waiting', async () => {
+  it('sends the claim, says so in the same words whatever the register holds, and lists it as Pending (the status map, standards round)', async () => {
     const { fixture, el, sent } = await openForm();
     type(el, '#earlier-claim-permit-number', '  CO 2020/0033 ');
     type(el, '#earlier-claim-or-number', 'OR 7781234');
@@ -190,7 +190,7 @@ describe('EarlierPermitsComponent: Find my earlier permits', () => {
       .toContain('Sent. The Municipality will check its register and tell you.');
     const request = el.querySelector('.earlier-request') as HTMLElement;
     expect(request.textContent).toContain('CO 2020/0033');
-    expect(request.querySelector('.earlier-request__status')?.textContent).toContain('Waiting');
+    expect(request.querySelector('.earlier-request__status')?.textContent).toContain('Pending');
     expect((el.querySelector('#earlier-claim-permit-number') as HTMLInputElement).value).toBe('');
   });
 
@@ -233,7 +233,7 @@ describe('EarlierPermitsComponent: Find my earlier permits', () => {
       .toContain('Give the permit number and either the date it was issued or the OR number.');
   });
 
-  it('lists "Your requests" with Waiting, Confirmed and Not confirmed, and the officer\'s note', async () => {
+  it('lists "Your requests" with Pending, Confirmed and Rejected (the status map), and the officer\'s note', async () => {
     const { el } = await render({
       claims: [
         claim({ id: 'a', permitNumber: 'BP-2018-0007', status: 'pending' }),
@@ -243,7 +243,7 @@ describe('EarlierPermitsComponent: Find my earlier permits', () => {
     });
     expect(el.querySelector('.earlier-requests .card-title')?.textContent).toContain('Your requests');
     const chips = Array.from(el.querySelectorAll('.earlier-request__status')).map((c) => c.textContent?.trim());
-    expect(chips).toEqual(['Waiting', 'Confirmed', 'Not confirmed']);
+    expect(chips).toEqual(['Pending', 'Confirmed', 'Rejected']);
     const rows = Array.from(el.querySelectorAll('.earlier-request')) as HTMLElement[];
     expect(rows[1].textContent).toContain('OR 5512');
     expect(rows[2].querySelector('.earlier-request__note')?.textContent)

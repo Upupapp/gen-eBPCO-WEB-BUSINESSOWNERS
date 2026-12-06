@@ -129,7 +129,7 @@ describe('PermitDeliveryComponent — Receiving your permit (migration 070)', ()
     fixture.detectChanges();
     expect(calls.put).toEqual([]);
     expect(el(fixture).querySelector('#delivery-address-problem')?.textContent)
-      .toContain('Give a mobile number the courier can call (09XXXXXXXXX).');
+      .toContain('Give a mobile number the courier can call, like 0917 123 4567.');
   });
 
   it('shows the server’s refusal when the permit has already left', async () => {

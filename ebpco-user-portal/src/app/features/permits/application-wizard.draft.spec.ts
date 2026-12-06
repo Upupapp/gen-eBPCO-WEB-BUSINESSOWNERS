@@ -207,7 +207,7 @@ describe('ApplicationWizardPage — save as draft', () => {
 
     appReq.flush(summaryFor({
       permitType: 'Fencing Permit', applicationAction: 'Renewal', renewsPermitNumber: 'BP-2020-000001',
-      location: '45 Bonifacio Ave', form: { scopeOfWork: 'Replace boundary fence', prcNumber: '0012345' },
+      location: '45 Bonifacio Ave, Barangay Poblacion, San Jose, Batangas', form: { scopeOfWork: 'Replace boundary fence', prcNumber: '0012345' },
     }));
     const attachedDoc: ApplicationDocumentResponse = {
       id: 'doc-1', label: 'Lot Plan', fileName: 'lot-plan.pdf', contentType: 'application/pdf',
@@ -235,7 +235,7 @@ describe('ApplicationWizardPage — save as draft', () => {
     expect(page.permitType).toBe('Fencing Permit');
     expect(page.applicationAction).toBe('Renewal');
     expect(page.relatedPermitNumber).toBe('BP-2020-000001');
-    expect(page.projectAddress).toBe('45 Bonifacio Ave');
+    expect(page.projectAddress).toBe('45 Bonifacio Ave, Barangay Poblacion, San Jose, Batangas');
     expect(page.scopeOfWork).toBe('Replace boundary fence');
     expect(page.prcNumber).toBe('0012345');
 
@@ -270,7 +270,7 @@ describe('ApplicationWizardPage — save as draft', () => {
 
     // The business and details are saved; no document is attached yet.
     appReq.flush(summaryFor({
-      permitType: 'Fencing Permit', location: '45 Bonifacio Ave', form: { scopeOfWork: 'Replace boundary fence' },
+      permitType: 'Fencing Permit', location: '45 Bonifacio Ave, Barangay Poblacion, San Jose, Batangas', form: { scopeOfWork: 'Replace boundary fence' },
     }));
     docsReq.flush([]);
     const requirementsReq = await waitForRequest(http);
@@ -282,6 +282,42 @@ describe('ApplicationWizardPage — save as draft', () => {
 
     await waitUntil(() => page.step() === 3);
     http.expectOne(`${BASE}/applications/draft-1/delivery`).flush(PICKUP);
+  });
+
+  it('a draft saved before the barangay select reopens on step 2 for the barangay, its street kept (standards round)', async () => {
+    TestBed.configureTestingModule({
+      imports: [ApplicationWizardPage],
+      providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: API_BASE_URL, useValue: BASE },
+        { provide: ActivatedRoute, useValue: {
+            snapshot: { queryParamMap: convertToParamMap({ draft: 'draft-1' }) } } },
+      ],
+    });
+    http = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(ApplicationWizardPage);
+    const appReq = http.expectOne(`${BASE}/applications/draft-1`);
+    const docsReq = http.expectOne(`${BASE}/applications/draft-1/documents`);
+    http.expectOne(`${BASE}/documents/me`).flush([]);
+
+    // The business and details are saved; no document is attached yet.
+    appReq.flush(summaryFor({
+      permitType: 'Fencing Permit', location: '45 Bonifacio Ave', form: { scopeOfWork: 'Replace boundary fence' },
+    }));
+    docsReq.flush([]);
+    const requirementsReq = await waitForRequest(http);
+    requirementsReq.flush({
+      documents: [{ code: 'lot-plan', label: 'Lot Plan', description: '', required: true }],
+    });
+    fixture.detectChanges();
+    const page = testable(fixture.componentInstance);
+
+    await waitUntil(() => page.step() === 2);
+    expect((page as unknown as { siteBarangay: string | null }).siteBarangay).toBeFalsy();
+    expect((page as unknown as { siteStreet: string }).siteStreet).toBe('45 Bonifacio Ave');
+    for (const req of http.match(`${BASE}/applications/draft-1/delivery`)) req.flush(PICKUP);
   });
 
   it('resuming a Residential draft restores "Applying as" and the property owner, with no business', async () => {
@@ -304,7 +340,7 @@ describe('ApplicationWizardPage — save as draft', () => {
 
     appReq.flush(summaryFor({
       businessId: null, businessName: null, applyingAs: 'residential',
-      permitType: 'Fencing Permit', location: '45 Bonifacio Ave',
+      permitType: 'Fencing Permit', location: '45 Bonifacio Ave, Barangay Poblacion, San Jose, Batangas',
       form: {
         scopeOfWork: 'Replace boundary fence', applyingAs: 'residential',
         propertyOwner: { isApplicant: false, name: 'Maria Santos', relationship: 'mother' },
@@ -435,8 +471,8 @@ describe('ApplicationWizardPage — save as draft', () => {
 
       await page.submit();
 
-      expect(page.deliveryProblem()).toBe('Give a mobile number the courier can call (09XXXXXXXXX).');
-      expect(page.error()).toContain('09XXXXXXXXX');
+      expect(page.deliveryProblem()).toBe('Give a mobile number the courier can call, like 0917 123 4567.');
+      expect(page.error()).toContain('0917 123 4567');
       expect(http.match(() => true)).toEqual([]);
     });
 
@@ -474,7 +510,7 @@ describe('ApplicationWizardPage — save as draft', () => {
       const appReq = http.expectOne(`${BASE}/applications/draft-1`);
       const docsReq = http.expectOne(`${BASE}/applications/draft-1/documents`);
       http.expectOne(`${BASE}/documents/me`).flush([]);
-      appReq.flush(summaryFor({ permitType: 'Fencing Permit', location: '45 Bonifacio Ave', form: { scopeOfWork: 'Fence' } }));
+      appReq.flush(summaryFor({ permitType: 'Fencing Permit', location: '45 Bonifacio Ave, Barangay Poblacion, San Jose, Batangas', form: { scopeOfWork: 'Fence' } }));
       docsReq.flush([]);
       (await waitForRequest(http)).flush({ documents: [] });
       fixture.detectChanges();
