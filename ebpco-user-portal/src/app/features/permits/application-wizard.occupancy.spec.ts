@@ -8,6 +8,7 @@ import { API_BASE_URL } from '../../core/api/api-config';
 import { ApplicationSummary, SubmitApplicationRequest } from '../../core/api/citizen-api.models';
 import { DELIVERY_FEE_NOTE, PermitDeliveryState } from '../../core/domain/permit-delivery';
 import { OCCUPANCY_GROUPS, occupancyForm, occupancyLabelOf, occupancyProblem } from '../../core/domain/occupancy';
+import { clearLgu, installSampleLgu } from '../../core/lgu/lgu-settings.testing';
 
 /**
  * The LGU's initial findings (4 Nov 2026), on the wizard:
@@ -89,6 +90,13 @@ async function waitUntil(predicate: () => boolean): Promise<void> {
   }
   throw new Error('condition never became true');
 }
+
+// The site's barangay is one of the LGU's (standards round, ED-12), read from
+// `GET /lgu/barangays`: the suite loads the sample municipality's list, so a
+// reopened draft's "Barangay Poblacion" is a barangay. At file scope, so every
+// describe in the file has it.
+beforeEach(() => installSampleLgu());
+afterEach(() => clearLgu());
 
 describe('ApplicationWizardPage — use or character of occupancy, if-applicable documents and hard copies', () => {
   let http: HttpTestingController;

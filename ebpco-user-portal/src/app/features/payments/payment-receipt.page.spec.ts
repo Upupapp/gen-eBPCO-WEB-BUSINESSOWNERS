@@ -183,7 +183,7 @@ describe('PaymentReceiptPage — Property is where the project is', () => {
   });
 
   it("names the Municipal Treasurer's Office as issuer and collecting agency, and never prints an internal id", () => {
-    const el = render({ businessId: null, businessName: null, applyingAs: 'residential', location: 'Bonga' });
+    const el = render({ businessId: null, businessName: null, applyingAs: 'residential', location: 'Poblacion' });
     expect(el.querySelector('.doc-generated-header .office-line')?.textContent?.trim()).toBe("Municipal Treasurer's Office");
     expect(rows(el, 'Payment Details')).toContainEqual(['Collecting agency', "Municipal Treasurer's Office"]);
     expect(el.querySelector('.sig-name')?.textContent?.trim()).toBe('Cashier');
@@ -196,7 +196,7 @@ describe('PaymentReceiptPage — Property is where the project is', () => {
 
   it('prints the long paper date, like the permit (standards round, EV-21); screens keep "Nov 4, 2026"', () => {
     // 8 PM UTC on 3 November is 4 AM on 4 November in Manila.
-    const el = render({ businessId: null, businessName: null, applyingAs: 'residential', location: 'Bonga',
+    const el = render({ businessId: null, businessName: null, applyingAs: 'residential', location: 'Poblacion',
       applicationAction: 'New', dateSubmitted: '2026-11-03T20:00:00.000Z' });
     const applied = Array.from(el.querySelectorAll('.doc-generated-fields > div'))
       .find((row) => row.querySelector('dt')?.textContent?.trim() === 'Date applied');

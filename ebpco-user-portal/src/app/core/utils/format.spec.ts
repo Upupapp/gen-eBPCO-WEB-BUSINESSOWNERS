@@ -19,7 +19,7 @@ describe('Formatters', () => {
   it('shows "—" for an empty value', () => {
     expect(orDash(null)).toBe('—');
     expect(orDash('  ')).toBe('—');
-    expect(orDash(' Bonga ')).toBe('Bonga');
+    expect(orDash(' Poblacion ')).toBe('Poblacion');
   });
 
   it('counts with one plural helper', () => {
