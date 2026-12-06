@@ -21,7 +21,7 @@ globalThis.EBPCO_API_BASE_URL = "";
  * bar.
  *
  * One deploy serves every municipality — the same `dist/` answers
- * castilla.ebpco.ph and naga.ebpco.ph — so this is the only place the tenant
+ * sanjose.ebpco.ph and riverside.ebpco.ph — so this is the only place the tenant
  * can come from. It reaches the API as a header, which the API treats as a
  * hint for two safe things: which branding to paint before sign-in, and which
  * schema to look an account up in. From sign-in onwards the access token

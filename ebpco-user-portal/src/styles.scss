@@ -1,16 +1,13 @@
 // Global stylesheet for the eBPCO Citizen Portal.
 //
-// Design tokens are now aligned with castilla-lgu-portal's system
-// (castilla-lgu-portal/src/app/shared/styles/_tokens.scss) rather than the
-// blue "Approved" doc palette this app started on — resolving the
-// documented blue-vs-red conflict (master command Section 12.2, Open
-// Decision #2) in favor of red, per direct instruction. Brand red is
+// Design tokens were first copied from the single-LGU portal's own token file
+// rather than the blue "Approved" doc palette this app started on —
+// resolving the documented blue-vs-red conflict (master command Section 12.2,
+// Open Decision #2) in favor of red, per direct instruction. Brand red was
 // inherited from the Admin Portal's own _tokens.scss (shared institutional
-// identity); the gold accent is castilla's own addition, drawn from the
-// municipal seal, reused here sparingly as this portal's distinguishing
-// warm accent. Values below are copied verbatim from castilla's token
-// file — nothing here is invented. This is a visual-only pass: no
-// component logic, data, or copy changed.
+// identity), with a gold accent drawn from that municipality's seal. They are
+// now only the defaults: LguSettings (core/lgu/lgu-settings.ts) repaints the
+// primary and accent colours from the loaded LGU's own settings.
 :root {
   --primary-50: #fdf6f6;
   --primary-100: #fdeceb;

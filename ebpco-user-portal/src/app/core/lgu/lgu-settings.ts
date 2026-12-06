@@ -16,8 +16,8 @@ export * from './lgu-settings.model';
  * ── Why this exists ─────────────────────────────────────────────────────
  *
  * Until now the citizen portal was one municipality's: `public/logo.png` was
- * Castilla's seal, referenced literally in eleven components with alt text
- * reading "Municipality of Castilla seal", and the brand red lived as hex
+ * its seal, referenced literally in eleven components with alt text naming
+ * that municipality, and the brand red lived as hex
  * literals in `styles.scss`. That is fine for one LGU and impossible for many,
  * because one Netlify deploy now answers every municipality's subdomain.
  *
@@ -51,11 +51,11 @@ export class LguSettings {
   readonly photoUrl = computed(() => this.settings().photo?.url ?? null);
   readonly lgu = computed(() => this.settings().lgu);
 
-  /** "Municipality of Castilla", or the system name when no LGU is set. */
+  /** "Municipality of San Jose", or the system name when no LGU is set. */
   readonly officialName = computed(
     () => this.settings().lgu?.officialName ?? this.settings().systemName,
   );
-  /** "Castilla, Sorsogon" — for an address line; empty when unconfigured. */
+  /** "San Jose, Batangas" — for an address line; empty when unconfigured. */
   readonly addressTail = computed(() => {
     const lgu = this.settings().lgu;
     return lgu === null ? '' : `${lgu.name}, ${lgu.province}`;

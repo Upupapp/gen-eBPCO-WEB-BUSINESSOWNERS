@@ -7,7 +7,7 @@ import type { PermitType } from './permit.model';
  * By law none of the permit types is business-only or residential-only: PD
  * 1096 Sec. 301 and its IRR say "any person, firm or corporation". So every
  * type is open to both by default, the portal says who USUALLY applies, and
- * the Municipality can restrict a type where a Castilla ordinance does; the
+ * the Municipality can restrict a type where its own ordinance does; the
  * server enforces that at filing. The same wording is used in every app.
  */
 export const BOTH_APPLICANT_KINDS: readonly ApplyingAs[] = ['residential', 'business'];

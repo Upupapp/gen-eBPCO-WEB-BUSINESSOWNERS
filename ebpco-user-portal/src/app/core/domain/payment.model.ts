@@ -66,7 +66,7 @@ export interface BankTransferInfo {
  * "not yet available" state rather than anything an applicant could copy.
  *
  * This was previously a fabricated literal — a real bank ("Land Bank of the
- * Philippines"), a real branch ("Castilla, Sorsogon Branch") and an invented
+ * Philippines"), a real branch named for one municipality, and an invented
  * account number ("1234-5678-90"), unmarked, presented as the account to send
  * permit fees to. Every other invented value in this build is either seeded
  * demo data behind a login or explicitly labelled; that one was an instruction

@@ -5,12 +5,12 @@ import { lguContact, lguOffice, lguOfficialName } from '../lgu/lgu-state';
  *
  * ── What changed, and why the shapes did not ────────────────────────────
  *
- * This file used to hold the Municipality of Castilla's real details as
- * constants, sourced from its own bundled PDFs — office names, `meocastilla@
- * gmail.com`, `09054818572`, "Castilla Town Hall, Cumadcad, Castilla,
- * Sorsogon". That was right when the portal served one municipality and is
- * wrong now that one deploy answers every municipality's subdomain: another
- * LGU's citizen would have been told to email Castilla's engineer.
+ * This file used to hold one municipality's real details as constants,
+ * sourced from its own bundled PDFs — office names, its engineer's email and
+ * mobile number, its town hall's address. That was right when the portal
+ * served one municipality and is wrong now that one deploy answers every
+ * municipality's subdomain: another LGU's citizen would have been told to
+ * email the first municipality's engineer.
  *
  * The values now come from `GET /lgu`, which the API has served since the LGU
  * became a settings row. The EXPORTS are deliberately unchanged in name and

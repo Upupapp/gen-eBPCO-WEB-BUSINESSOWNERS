@@ -6,8 +6,8 @@ import { LguSettings } from '../../core/lgu/lgu-settings';
  * The municipality's seal, wherever a seal belongs.
  *
  * Replaces the hardcoded `logo.png` image, which appeared in twelve places and was
- * always one particular municipality's — a 603 KB Castilla seal, with alt text
- * in two of those places reading "Municipality of Castilla seal". On a portal
+ * always one particular municipality's — a 603 KB seal, with alt text in two
+ * of those places naming that municipality. On a portal
  * where one deploy answers every municipality's subdomain, that is not a small
  * cosmetic problem: it is the wrong LGU's crest on another LGU's permit.
  *

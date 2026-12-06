@@ -26,8 +26,8 @@
   #
   # Now it is the GENERIC eBPCO API: its own stack in /opt/gen-ebpco on
   # LGUIDS-SHARED-LINODE (139.162.51.165), from gen-eBPCOBackend's
-  # `apps/ebpco-api/deploy/`. Never https://139-162-51-165.sslip.io or
-  # api.castilla-ebpco.online — those are the single-LGU eBPCO's API, with
+  # `apps/ebpco-api/deploy/`. Never https://139-162-51-165.sslip.io or the
+  # single-LGU eBPCO's own api. host — those are the single-LGU eBPCO's API, with
   # that LGU's real records; until 1 Dec 2026 this pointed there. The hostname
   # is sslip.io wildcard DNS — the IP spelled with dashes — with a Let's
   # Encrypt certificate from the Caddy on that host. When a real hostname
@@ -46,7 +46,7 @@
   # ── Which municipality a visitor is applying to ───────────────────────────
   #
   # One deploy serves EVERY municipality: the same `dist/` answers
-  # castilla.ebpco.ph and naga.ebpco.ph, so the tenant cannot be built in.
+  # sanjose.ebpco.ph and riverside.ebpco.ph, so the tenant cannot be built in.
   # `public/config.js` derives it in the browser from `location.hostname`, and
   # this is the root domain it measures against — without one, "the first label
   # of the hostname" would be wrong on a preview URL, on an IP and on localhost.

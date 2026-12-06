@@ -6,7 +6,7 @@ import { OnboardingService } from '../../core/session/onboarding.service';
 interface OnboardingSlide {
   /** First heading line (dark ink). Concatenated with titleAccent this is the same copy the page always had — split in two only for typographic emphasis. */
   titleLine1: string;
-  /** Second heading line (Castilla-red accent). */
+  /** Second heading line (brand accent colour). */
   titleAccent: string;
   body: string;
 }

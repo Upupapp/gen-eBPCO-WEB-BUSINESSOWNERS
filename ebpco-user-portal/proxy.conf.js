@@ -60,8 +60,8 @@ function bypassBrowserNavigations(req) {
 //
 // The GENERIC eBPCO API: gen-ebpco.139-162-51-165.sslip.io, its own stack in
 // /opt/gen-ebpco on LGUIDS-SHARED-LINODE (gen-eBPCOBackend,
-// apps/ebpco-api/deploy/). Never 139-162-51-165.sslip.io or
-// api.castilla-ebpco.online: those are the single-LGU eBPCO's API, with that
+// apps/ebpco-api/deploy/). Never 139-162-51-165.sslip.io or the single-LGU
+// eBPCO's own api. host: those are the single-LGU eBPCO's API, with that
 // LGU's real citizens and records. Until 2026-12-01 this pointed there.
 // The hostname is the Linode's IP as public wildcard DNS, with a Let's Encrypt
 // certificate from the Caddy in front of the API -- the same URL the deployed

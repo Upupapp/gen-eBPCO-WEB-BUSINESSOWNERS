@@ -135,7 +135,7 @@ export type PermitProvenance = 'demo' | 'issued';
  * A verification surface can only relay what the office says. So this is the
  * office's answer, and `null` means the office has not given one.
  *
- * The values are what this PAGE can render, not a claim about Castilla's
+ * The values are what this PAGE can render, not a claim about the LGU's
  * lifecycle — that belongs to the backend and has not been settled (see
  * SWEEP-2026-08-31.md, L-2). `isPermitStanding()` fails closed on anything
  * else, so a state we have not been told about renders as Unverified rather

@@ -5,13 +5,17 @@
   <title>eBPCO Citizen Portal</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <!-- The Municipality of Castilla, Sorsogon seal, as real icons generated from
-       logo.png (which is 603 KB and 778x721 — too heavy to be the tab icon
-       itself). favicon.ico was the Angular CLI placeholder until 19 Sep 2026;
-       browsers that fall back to /favicon.ico showed the Angular logo. -->
-  <link rel="icon" href="/favicon.ico?v=2" sizes="48x48">
-  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <!-- The eBPCO logo (a municipal hall under sun rays, in a seal ring; no
+       LGU's seal), the same files as the Admin Portal's, in every slot so a
+       browser has nothing different to pick between: the SVG, and
+       favicon.ico (48 px) / the two PNGs rendered from it. Once the LGU
+       settings load, LguSettings points the first rel=icon link at the
+       configured LGU's seal. `?v=3` defeats a cached copy of the earlier
+       single-LGU seal icon. -->
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3">
+  <link rel="icon" href="/favicon.ico?v=3" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=3">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
   <!--
     F-8: no third-party font host. Gothic A1 is bundled in src/fonts.scss and
     served from this origin. Do not reintroduce a fonts.googleapis.com or

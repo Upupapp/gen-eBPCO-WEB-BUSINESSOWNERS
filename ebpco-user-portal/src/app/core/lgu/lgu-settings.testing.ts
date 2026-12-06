@@ -5,7 +5,7 @@ import { setLguBarangays, setLguState } from './lgu-state';
  * A made-up municipality for the tests.
  *
  * Deliberately not a real LGU. The specs used to assert one municipality's
- * actual contact details — `09054818572`, `meocastilla@gmail.com` — which was
+ * actual contact details — its engineer's phone number and email — which was
  * reasonable when the portal served that municipality and is not now: a test
  * suite that pins a real customer's phone number is a test suite that fails the
  * day that customer changes it, and encodes one tenant's data in a codebase

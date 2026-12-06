@@ -65,7 +65,7 @@ export const NATIONALITIES: readonly string[] = [
   'Other',
 ];
 
-/** The 82 PH provinces (PSGC) plus Metro Manila (NCR is region-level, not a province, but every PH address form offers it here since a Metro Manila resident has no province of their own to pick), alphabetical so "Sorsogon" sits at its own S position rather than being pulled out of order — the default shown on load is set separately, in `register.page.ts`'s `province` field, and doesn't depend on list order. */
+/** The 82 PH provinces (PSGC) plus Metro Manila (NCR is region-level, not a province, but every PH address form offers it here since a Metro Manila resident has no province of their own to pick), alphabetical, with no province pulled out of order — the LGU's own province is offered first separately (delivery-choice.component.ts), and sign-up takes the LGU's own (register.page.ts), so neither depends on list order. */
 export const PH_PROVINCES: readonly string[] = [
   'Abra',
   'Agusan del Norte',
