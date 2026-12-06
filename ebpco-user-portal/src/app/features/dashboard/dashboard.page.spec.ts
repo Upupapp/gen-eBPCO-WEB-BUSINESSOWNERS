@@ -58,7 +58,7 @@ describe('DashboardPage', () => {
     const returned = { ...row('r', 'Revision Required'), requiresApplicantAction: true } as ApplicationRecord;
     const dashboard = page([draft, submitted, returned]);
     expect(dashboard.awaitingAction()).toBe(2);
-    expect(dashboard.attention().map((i) => [i.id, i.action])).toEqual([['d', 'Continue'], ['r', 'Fix now']]);
+    expect(dashboard.attention().map((i) => [i.id, i.action])).toEqual([['d', 'Continue'], ['r', 'Fix Now']]);
   });
 
   it('sends a draft back into the form, and anything else to its page', () => {

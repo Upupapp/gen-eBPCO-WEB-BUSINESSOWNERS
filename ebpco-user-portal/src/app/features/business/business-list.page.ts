@@ -110,7 +110,7 @@ const ICONS = {
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                       @for (d of icons.calendarDays; track d) { <path [attr.d]="d" /> }
                     </svg>
-                    <span class="small muted">Reg. No. {{ b.registrationNumber }} <span class="meta-separator">&bull;</span> Registered {{ formatDate(b.dateRegistered) }}</span>
+                    <span class="small muted">Reg. no. {{ b.registrationNumber }} <span class="meta-separator">&bull;</span> Registered {{ formatDate(b.dateRegistered) }}</span>
                   </div>
                 </div>
               </article>

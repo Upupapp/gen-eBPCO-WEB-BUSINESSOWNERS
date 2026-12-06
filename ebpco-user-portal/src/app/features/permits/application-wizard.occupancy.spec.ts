@@ -156,7 +156,7 @@ describe('ApplicationWizardPage — use or character of occupancy, if-applicable
 
   it('names the permit type in the title', () => {
     const { el } = configure('Building Permit');
-    expect(el.querySelector('h1')?.textContent?.trim()).toBe('New Building Permit application');
+    expect(el.querySelector('h1')?.textContent?.trim()).toBe('New Building Permit Application');
   });
 
   it('names the application type in the title, not always "New" (design review I17)', () => {
@@ -166,7 +166,7 @@ describe('ApplicationWizardPage — use or character of occupancy, if-applicable
     type.selectedIndex = Array.from(type.options).findIndex((o) => o.textContent?.trim() === 'Renewal');
     type.dispatchEvent(new Event('change'));
     fixture.detectChanges();
-    expect(el.querySelector('h1')?.textContent?.trim()).toBe('Renewal Building Permit application');
+    expect(el.querySelector('h1')?.textContent?.trim()).toBe('Renewal Building Permit Application');
     expect(Array.from(el.querySelectorAll('#application-wizard-application-type-2 option')).map((o) => o.textContent?.trim()))
       .toEqual(['New', 'Renewal', 'Amendment']);
     // The Renewal checklist it asks for on the change.
@@ -190,7 +190,7 @@ describe('ApplicationWizardPage — use or character of occupancy, if-applicable
   it('asks it of a Certificate of Occupancy too', () => {
     const { el } = configure('Certificate of Occupancy');
     expect(occupancySelect(el)).not.toBeNull();
-    expect(el.querySelector('h1')?.textContent?.trim()).toBe('New Certificate of Occupancy application');
+    expect(el.querySelector('h1')?.textContent?.trim()).toBe('New Certificate of Occupancy Application');
   });
 
   it('asks it of no other permit type, and sends none', async () => {

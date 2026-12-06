@@ -29,7 +29,7 @@ import { REGISTERED_BEFORE_EBPCO_LABEL } from '../../core/domain/earlier-records
                       title="Registered in the Municipality's registry before eBPCO">{{ beforeEbpco }}</span>
               }
             </div>
-            <div class="subtitle">{{ b.category }} · Reg. No. {{ b.registrationNumber }} · Registered {{ formatDate(b.dateRegistered) }}</div>
+            <div class="subtitle">{{ b.category }} · Reg. no. {{ b.registrationNumber }} · Registered {{ formatDate(b.dateRegistered) }}</div>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <a [routerLink]="['/businesses', b.id, 'edit']" class="btn btn-secondary">Edit Business</a>
@@ -69,7 +69,7 @@ import { REGISTERED_BEFORE_EBPCO_LABEL } from '../../core/domain/earlier-records
         </div>
 
         <div class="card">
-          <div class="card-title">Applications for this Business</div>
+          <div class="card-title">Applications for this business</div>
           @if (appsForBusiness().length === 0) {
             <div class="empty-state empty-state--file">
               <span class="empty-state-title">No applications yet</span>

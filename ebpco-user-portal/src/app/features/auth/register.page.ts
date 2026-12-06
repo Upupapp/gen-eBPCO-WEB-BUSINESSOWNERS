@@ -34,7 +34,7 @@ type Step = 1 | 2 | 3 | 4;
       <div class="card auth-card anim-pop-in">
         <div class="auth-head">
           <app-lgu-seal class="auth-logo" />
-          <h2>Create your account</h2>
+          <h2>Create Your Account</h2>
           <p class="muted small">Step {{ step() }} of 4</p>
         </div>
         <app-stepper [steps]="signUpSteps" [current]="step() - 1" label="Sign-up steps" />

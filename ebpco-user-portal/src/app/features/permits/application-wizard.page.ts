@@ -264,7 +264,7 @@ function fileTypeFromName(name: string): SavedDocumentFileType {
       <div class="page-header">
         <div>
           <!-- "<Application type> <permit type> application" (LGU, 4 Nov 2026; design review I17: it read "New" on a renewal). -->
-          <h1>{{ applicationAction }} {{ !isGeneric && permitType ? permitType : 'permit' }} application</h1>
+          <h1>{{ applicationAction }} {{ !isGeneric && permitType ? permitType : 'Permit' }} Application</h1>
           <div class="subtitle">{{ isGeneric ? 'Generic application flow' : reviewingOffice() }}</div>
         </div>
         @if (api.configured && step() < 4) {
@@ -558,7 +558,7 @@ function fileTypeFromName(name: string): SavedDocumentFileType {
 
       @if (step() === 2) {
         <div class="card">
-          <div class="card-title">Project / Application Details</div>
+          <div class="card-title">Project / application details</div>
           <!-- The site: one of this LGU's barangays from the list, plus the street or purok (standards round, ED-12). -->
           <div class="form-row">
             <div class="field">

@@ -128,11 +128,11 @@ export class DashboardPage {
       if (a.lifecycleStatus === 'Draft') {
         items.push({ ...base, applicationNumber: '', reason: 'not submitted yet', action: 'Continue', link: ['/permits/apply'], query: { draft: a.id } });
       } else if (a.lifecycleStatus === 'Revision Required') {
-        items.push({ ...base, reason: 'the office returned it for changes', action: 'Fix now', link: ['/applications', a.id] });
+        items.push({ ...base, reason: 'the office returned it for changes', action: 'Fix Now', link: ['/applications', a.id] });
       } else if (a.lifecycleStatus === 'Assessed' && (a.paymentStatus === 'Not Yet Available' || a.paymentStatus === 'Overdue')) {
         items.push({ ...base, reason: a.paymentStatus === 'Overdue' ? 'payment is overdue' : 'ready for payment', action: 'Pay', link: ['/payments', a.id] });
       } else if (a.lifecycleStatus === 'Out for Delivery') {
-        items.push({ ...base, reason: 'your permit is on its way by courier', action: 'Confirm receipt', link: ['/applications', a.id] });
+        items.push({ ...base, reason: 'your permit is on its way by courier', action: 'Confirm Receipt', link: ['/applications', a.id] });
       }
     }
     return items.slice(0, 5);
