@@ -2,10 +2,11 @@ import { Component, inject, signal } from '@angular/core';
 import {
   INQUIRY_TURNAROUND,
   MUNICIPAL_ENGINEER,
+  MUNICIPAL_TREASURER,
   municipalHallAddress,
   PLANNING_AND_DEVELOPMENT,
 } from '../../core/domain/lgu-contact';
-import { PRIVACY_POLICY_TEXT } from '../../core/domain/legal-copy';
+import { privacyPolicyText } from '../../core/domain/legal-copy';
 import { ToastService } from '../../shared/ui/toast.service';
 
 interface Faq {
@@ -78,14 +79,19 @@ export class HelpSupportPage {
   // construction, and the LGU document arrives after the first paint.
   protected get hallAddress(): string { return municipalHallAddress(); }
   protected readonly turnaround = INQUIRY_TURNAROUND;
-  readonly faqs: Faq[] = [
-    { q: 'How do I apply for a permit?', a: 'Go to Permit Services, choose the permit type for your project, review the required documents, then start the application wizard.' },
-    { q: 'How long does processing take?', a: 'Processing time varies by permit type and depends on document completeness and evaluation by the reviewing offices (the Office of the Building Official, Zoning, or Fire Safety). Your application only goes through the offices its documents need.' },
-    { q: 'Where do I get the FSEC or FSIC?', a: 'From the Bureau of Fire Protection, not from the Municipality. Apply online at BFP-FSIS (fsis.e-bfp.com) or at the Castilla Fire Station. Upload the FSEC with your Building Permit application, or the FSIC with your Certificate of Occupancy application, and our Fire Safety officer will verify it.' },
-    { q: 'Can I edit my application after submission?', a: 'Once submitted, you cannot edit an application directly, but if the reviewing office marks it "Revision Required," you can resubmit the requested documents.' },
-    { q: 'What payment methods are accepted?', a: "Onsite payment at the Municipal Treasurer's Office (Cashier), Castilla Town Hall. Bank transfer is not available yet — the Municipality has not published a deposit account, so do not transfer permit fees to any account you have not confirmed with the Municipality directly." },
-    { q: 'Is my data secure?', a: `${PRIVACY_POLICY_TEXT} Your data is never shared with another citizen's account. See the Privacy Policy for the full detail, including what the Municipality has not yet published.` },
-  ];
+  // A getter: two answers name the LGU's own offices, which arrive after the first paint.
+  get faqs(): Faq[] {
+    const treasurer = MUNICIPAL_TREASURER.name || "Municipal Treasurer's Office";
+    const hall = municipalHallAddress();
+    return [
+      { q: 'How do I apply for a permit?', a: 'Go to Permit Services, choose the permit type for your project, review the required documents, then start the application wizard.' },
+      { q: 'How long does processing take?', a: 'Processing time varies by permit type and depends on document completeness and evaluation by the reviewing offices (the Office of the Building Official, Zoning, or Fire Safety). Your application only goes through the offices its documents need.' },
+      { q: 'Where do I get the FSEC or FSIC?', a: 'From the Bureau of Fire Protection, not from the Municipality. Apply online at BFP-FSIS (fsis.e-bfp.com) or at your local BFP fire station. Upload the FSEC with your Building Permit application, or the FSIC with your Certificate of Occupancy application, and our Fire Safety officer will verify it.' },
+      { q: 'Can I edit my application after submission?', a: 'Once submitted, you cannot edit an application directly, but if the reviewing office marks it "Revision Required," you can resubmit the requested documents.' },
+      { q: 'What payment methods are accepted?', a: `Onsite payment at the ${treasurer} (Cashier)${hall ? `, ${hall}` : ''}. Bank transfer is not available yet — the Municipality has not published a deposit account, so do not transfer permit fees to any account you have not confirmed with the Municipality directly.` },
+      { q: 'Is my data secure?', a: `${privacyPolicyText()} Your data is never shared with another citizen's account. See the Privacy Policy for the full detail, including what the Municipality has not yet published.` },
+    ];
+  }
 
   toggle(q: string): void {
     this.open.set(this.open() === q ? null : q);

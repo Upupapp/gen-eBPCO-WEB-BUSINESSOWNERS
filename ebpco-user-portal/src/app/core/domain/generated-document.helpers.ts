@@ -1,5 +1,6 @@
 import { PermitType, PublishedPermitType } from './permit.model';
 import { OFFICES } from './lgu-contact';
+import { lguPlace, lguTitle } from '../lgu/lgu-state';
 import { requirementsFor } from './requirements-catalog';
 
 /**
@@ -45,8 +46,9 @@ export function agencyHeaderFor(reviewingOffice: string): AgencyHeaderInfo {
   }
   return {
     line1: 'Republic of the Philippines',
-    line2: 'Province of Sorsogon',
-    line3: 'Municipality of Castilla',
+    // The LGU's own (GET /lgu); no province line for a city in no province.
+    line2: lguPlace().province ? `Province of ${lguPlace().province}` : '',
+    line3: lguTitle(),
     officeLine: reviewingOffice,
     isBfp: false,
   };

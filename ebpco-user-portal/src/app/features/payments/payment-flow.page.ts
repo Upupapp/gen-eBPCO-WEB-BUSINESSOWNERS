@@ -159,7 +159,7 @@ function defaultMethod(offered: readonly PaymentMethodOption[]): PaymentMethod {
                 <div class="callout callout-warning">
                   <strong class="callout-title">Bank transfer is not available yet</strong>
                   <p>
-                    The Municipality of Castilla has not published a deposit account for permit fees,
+                    The Municipality has not published a deposit account for permit fees,
                     so this portal has no account details to show you.
                     <strong>Do not transfer permit fees to any account you have not confirmed with the
                     Municipality directly.</strong>

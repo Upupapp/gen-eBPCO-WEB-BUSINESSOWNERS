@@ -55,9 +55,9 @@ export { pesos } from '../utils/format';
  * The amounts stay, because the assessment and payment flow needs numbers to
  * demonstrate anything at all. The false attribution does not.
  *
- * Checked before filing as blocked: no bundled LGU document carries Castilla's
+ * Checked before filing as blocked: no bundled LGU document carries the LGU's
  * fee schedule. The peso figures under docs/ are formatting examples in a
  * microcopy style guide, not rates. Replace this with the real basis — the
  * ordinance title and number — when the Municipality supplies the schedule.
  */
-export const ILLUSTRATIVE_FEE_BASIS = 'Illustrative amount — not a Castilla rate';
+export const ILLUSTRATIVE_FEE_BASIS = 'Illustrative amount — not the Municipality\'s rate';

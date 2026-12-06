@@ -1,5 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { LguSeal } from '../../shared/ui/lgu-seal';
+import { lguTitleWithProvince } from '../../core/lgu/lgu-state';
 import { firstValueFrom } from 'rxjs';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { CitizenApiClient } from '../../core/api/citizen-api.client';
@@ -80,7 +81,7 @@ type Outcome = 'paid' | 'failed' | 'cancelled';
         <div class="auth-head">
           <app-lgu-seal decorative class="auth-logo" />
           <h2>GCash test checkout</h2>
-          <p class="small muted">eBPCO · Municipality of Castilla, Sorsogon</p>
+          <p class="small muted">eBPCO · {{ issuer }}</p>
         </div>
 
         <div class="callout callout-warning" role="note">
@@ -191,6 +192,8 @@ type Outcome = 'paid' | 'failed' | 'cancelled';
   `,
 })
 export class GcashCheckoutPage {
+  /** The LGU this portal serves, from GET /lgu; "Municipality" before it loads. */
+  protected get issuer(): string { return lguTitleWithProvince(); }
   private readonly route = inject(ActivatedRoute);
   private readonly api = inject(CitizenApiClient);
   private readonly auth = inject(AuthService);

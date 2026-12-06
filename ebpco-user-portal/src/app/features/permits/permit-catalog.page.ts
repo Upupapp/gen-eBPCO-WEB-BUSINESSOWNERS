@@ -46,7 +46,7 @@ import { VerificationBannerComponent } from '../../shared/ui/verification-banner
       <div class="callout callout-info bfp-notice">
         <p>
           <strong>Fire Safety clearances (FSEC, FSIC) come from the BFP, not the Municipality.</strong>
-          Apply on BFP-FSIS (fsis.e-bfp.com) or at the Castilla Fire Station.
+          Apply on BFP-FSIS (fsis.e-bfp.com) or at your local BFP fire station.
         </p>
         <div class="callout-actions">
           <a class="btn btn-secondary btn-sm" [href]="bfpFsisUrl" target="_blank" rel="noopener noreferrer"

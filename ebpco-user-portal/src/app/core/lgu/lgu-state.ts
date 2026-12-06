@@ -1,6 +1,7 @@
 import { signal } from '@angular/core';
 
 import { DEFAULT_LGU_SETTINGS, LguSettingsResponse } from './lgu-settings.model';
+import { configuredApiBaseUrl } from '../api/api-config';
 
 /**
  * The LGU document, reachable without dependency injection.
@@ -111,9 +112,39 @@ export function lguAddressTail(): string {
 }
 
 /**
+ * The LGU's official name as it reads after "the": "Municipality of San Jose"
+ * ("City of …" for a city); "Municipality" before an LGU loads, so a sentence
+ * written "issued by the …" still reads.
+ */
+export function lguTitle(): string {
+  return lguState().lgu?.officialName?.trim() || 'Municipality';
+}
+
+/** lguTitle() and the LGU's province, when it has one: "Municipality of San Jose, Batangas". */
+export function lguTitleWithProvince(): string {
+  const province = lguState().lgu === null ? '' : lguPlace().province;
+  return province === '' ? lguTitle() : `${lguTitle()}, ${province}`;
+}
+
+/**
  * The LGU's ZIP code from its contact settings, or '' when it set none: the
  * default for an address in the LGU, never a guess.
  */
+/**
+ * The absolute URL of a blank form the LGU uploaded (GET /lgu `forms`, keyed by
+ * the API's form keys: a permit type's name, or `checklist`), or null when it
+ * uploaded none or no API is configured. The API sends its own path
+ * (`/lgu/forms/Building%20Permit?v=…`), so it is put on the API's host.
+ */
+export function lguFormUrl(key: string): string | null {
+  const ref: unknown = lguState().forms[key];
+  const url = ref !== null && typeof ref === 'object' ? (ref as { url?: unknown }).url : undefined;
+  if (typeof url !== 'string' || url === '') return null;
+  if (/^https?:\/\//i.test(url)) return url;
+  const base = configuredApiBaseUrl();
+  return base === null ? null : `${base}${url}`;
+}
+
 export function lguZipCode(): string {
   const zip = text((lguState().contact as Record<string, unknown>)['zipCode']);
   return /^\d{4}$/.test(zip) ? zip : '';

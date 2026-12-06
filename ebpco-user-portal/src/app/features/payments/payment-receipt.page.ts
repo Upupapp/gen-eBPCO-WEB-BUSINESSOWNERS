@@ -1,5 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { LguSeal } from '../../shared/ui/lgu-seal';
+import { lguTitle, lguTitleWithProvince } from '../../core/lgu/lgu-state';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ApplicationStore } from '../../core/stores/application.store';
 import { BusinessStore } from '../../core/stores/business.store';
@@ -246,19 +247,19 @@ interface ReceiptAmount {
               @if (gateCleared() && tx.method === 'GCash') {
                 <!-- A GCash payer gets no stamped paper receipt to call the original (whether the Treasurer issues one is a question for the LGU). -->
                 <p>
-                  This is an electronic copy of an Official Receipt recorded by the Municipality of Castilla, Sorsogon.
+                  This is an electronic copy of an Official Receipt recorded by the {{ issuer }}.
                   Paid online through GCash, ref {{ tx.transactionReference }}; OR no. {{ tx.orNumber }}
                   recorded by the {{ treasurer.cashierLabel }}.
                 </p>
               } @else if (gateCleared()) {
                 <p>
-                  This is an electronic copy of an Official Receipt recorded by the Municipality of Castilla,
-                  Sorsogon. The stamped paper receipt from the {{ treasurer.name }} is the original.
+                  This is an electronic copy of an Official Receipt recorded by the {{ issuer }}.
+                  The stamped paper receipt from the {{ treasurer.name }} is the original.
                 </p>
               } @else {
                 <p>
                   This is a system-generated <strong>preview</strong> produced by the eBPCO portal. It is not an
-                  issued Official Receipt and has no legal effect. Only the Municipality of Castilla's Treasurer's
+                  issued Official Receipt and has no legal effect. Only the {{ issuerName }}'s Treasurer's
                   Office issues an Official Receipt, upon verifying a payment it actually received.
                 </p>
               }
@@ -281,6 +282,9 @@ interface ReceiptAmount {
   `,
 })
 export class PaymentReceiptPage {
+  /** The LGU that issues this paper, from GET /lgu: "Municipality of San Jose, Batangas"; "Municipality" before it loads. */
+  protected get issuer(): string { return lguTitleWithProvince(); }
+  protected get issuerName(): string { return lguTitle(); }
   private readonly route = inject(ActivatedRoute);
   private readonly store = inject(ApplicationStore);
   private readonly businessStore = inject(BusinessStore);

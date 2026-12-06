@@ -22,11 +22,14 @@ import { InjectionToken } from '@angular/core';
  */
 export const API_BASE_URL = new InjectionToken<string | null>('API_BASE_URL', {
   providedIn: 'root',
-  factory: () => {
-    const configured = (globalThis as { EBPCO_API_BASE_URL?: unknown }).EBPCO_API_BASE_URL;
-    return typeof configured === 'string' ? configured.replace(/\/$/, '') : null;
-  },
+  factory: configuredApiBaseUrl,
 });
+
+/** The same value without an injector, for plain domain code (the LGU's blank-form links, lgu-state.ts). */
+export function configuredApiBaseUrl(): string | null {
+  const configured = (globalThis as { EBPCO_API_BASE_URL?: unknown }).EBPCO_API_BASE_URL;
+  return typeof configured === 'string' ? configured.replace(/\/$/, '') : null;
+}
 
 /** Thrown rather than returned: an unconfigured API is a deployment fault, not a citizen-facing state. */
 export class ApiNotConfiguredError extends Error {

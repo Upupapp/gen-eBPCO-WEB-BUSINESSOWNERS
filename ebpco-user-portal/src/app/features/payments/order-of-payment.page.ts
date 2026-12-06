@@ -1,5 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { LguSeal } from '../../shared/ui/lgu-seal';
+import { lguTitleWithProvince } from '../../core/lgu/lgu-state';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ApplicationStore } from '../../core/stores/application.store';
 import { BusinessStore } from '../../core/stores/business.store';
@@ -116,7 +117,7 @@ const FEE_LINES: ReadonlyArray<{ code: keyof Order['fees']; name: string }> = [
 
             <footer class="doc-generated-footer">
               <p>
-                A copy of the Order of Payment issued through eBPCO by the Municipality of Castilla, Sorsogon.
+                A copy of the Order of Payment issued through eBPCO by the {{ issuer }}.
                 Present it at the {{ treasurer.name }} when you pay.
               </p>
               <p>Document Ref. {{ o.number }} &middot; Generated {{ generatedOn }} &middot; Page 1 of 1</p>
@@ -140,6 +141,8 @@ const FEE_LINES: ReadonlyArray<{ code: keyof Order['fees']; name: string }> = [
   `,
 })
 export class OrderOfPaymentPage {
+  /** The LGU that issues this paper, from GET /lgu; "Municipality" before it loads. */
+  protected get issuer(): string { return lguTitleWithProvince(); }
   private readonly route = inject(ActivatedRoute);
   private readonly store = inject(ApplicationStore);
   private readonly businessStore = inject(BusinessStore);

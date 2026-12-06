@@ -17,6 +17,6 @@ describe('Fee basis (F-19: no invented amount may cite a legal authority)', () =
 
   it('says on its face that the amount is not a real rate', () => {
     expect(ILLUSTRATIVE_FEE_BASIS.toLowerCase()).toContain('illustrative');
-    expect(ILLUSTRATIVE_FEE_BASIS.toLowerCase()).toContain('not a castilla rate');
+    expect(ILLUSTRATIVE_FEE_BASIS.toLowerCase()).toContain("not the municipality's rate");
   });
 });

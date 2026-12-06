@@ -2,7 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../../core/session/auth.service';
-import { TERMS_CONDITIONS_TEXT, PRIVACY_POLICY_TEXT } from '../../core/domain/legal-copy';
+import { TERMS_CONDITIONS_TEXT, privacyPolicyText } from '../../core/domain/legal-copy';
 import { ToastService } from '../../shared/ui/toast.service';
 import { MUNICIPAL_ENGINEER } from '../../core/domain/lgu-contact';
 import { CitizenApiClient } from '../../core/api/citizen-api.client';
@@ -49,7 +49,7 @@ export class ProfilePage {
   readonly tab = signal<Tab>('profile');
   readonly passwordError = signal<string | null>(null);
   readonly termsText = TERMS_CONDITIONS_TEXT;
-  readonly privacyText = PRIVACY_POLICY_TEXT;
+  get privacyText(): string { return privacyPolicyText(); }
   /**
    * The Legal tab's "Read full …" links open the same overlay the sign-up
    * form uses, rather than navigating to /terms or /privacy. Those pages'

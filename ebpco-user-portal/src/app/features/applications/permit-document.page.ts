@@ -1,5 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { LguSeal } from '../../shared/ui/lgu-seal';
+import { lguTitle, lguTitleWithProvince } from '../../core/lgu/lgu-state';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import qrcodegen from 'qrcode-generator';
 import { ApplicationStore } from '../../core/stores/application.store';
@@ -258,12 +259,12 @@ interface QrCell {
 
             <footer class="doc-generated-footer">
               @if (gateCleared()) {
-                <p>This is a system-generated document issued by the Municipality of Castilla, Sorsogon.</p>
+                <p>This is a system-generated document issued by the {{ issuer }}.</p>
               } @else {
                 <p>
                   This is a system-generated <strong>preview</strong> produced by the eBPCO portal. It is
-                  not an issued permit and has no legal effect. Only the Municipality of Castilla,
-                  Sorsogon issues permits.
+                  not an issued permit and has no legal effect. Only the {{ issuer }} issues
+                  permits.
                 </p>
               }
               <!-- The application's reference number, never its internal id. -->
@@ -285,6 +286,9 @@ interface QrCell {
   `,
 })
 export class PermitDocumentPage {
+  /** The LGU that issues this paper, from GET /lgu: "Municipality of San Jose, Batangas"; "Municipality" before it loads. */
+  protected get issuer(): string { return lguTitleWithProvince(); }
+  protected get issuerName(): string { return lguTitle(); }
   private readonly route = inject(ActivatedRoute);
   private readonly store = inject(ApplicationStore);
   private readonly businessStore = inject(BusinessStore);
@@ -316,7 +320,7 @@ export class PermitDocumentPage {
   /** The business's name on a business application; null (no row) on a private individual's (migration 067, design review I6). */
   protected readonly businessName = businessNameOnDocument;
   protected readonly generatedOn = formatDateTime(new Date().toISOString());
-  /** The host the QR's caption names, e.g. citizen.castilla-ebpco.online. */
+  /** The host the QR's caption names: this portal's own. */
   protected readonly verifyHost = window.location.host;
 
   private id(): string {
@@ -395,7 +399,7 @@ export class PermitDocumentPage {
 
   // Every stage gets the SAME watermark rather than a "DRAFT" / "FOR REVIEW"
   // progression that reads as if the document itself were becoming more real
-  // as it moves along. Castilla is live now, so whether an issued permit
+  // as it moves along. eBPCO is live now, so whether an issued permit
   // keeps "SAMPLE" (and its footer's "issued by the Municipality") is the
   // owner's decision, pending since the design review of 4 Nov 2026 (I12).
   //

@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { BackLinkComponent } from '../../shared/ui/back-link.component';
-import { TERMS_SECTIONS } from '../../core/domain/legal-copy';
+import { termsSections } from '../../core/domain/legal-copy';
 
 @Component({
   selector: 'app-terms',
@@ -25,5 +25,5 @@ import { TERMS_SECTIONS } from '../../core/domain/legal-copy';
   `,
 })
 export class TermsPage {
-  protected readonly sections = TERMS_SECTIONS;
+  protected get sections() { return termsSections(); }
 }

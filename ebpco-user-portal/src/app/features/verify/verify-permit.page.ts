@@ -1,5 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { LguSeal } from '../../shared/ui/lgu-seal';
+import { lguTitleWithProvince } from '../../core/lgu/lgu-state';
 import { Location } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -35,7 +36,7 @@ type LookupState = 'idle' | 'loading' | 'found' | 'not-found' | 'unavailable';
         <app-lgu-seal decorative class="auth-logo" />
         <h2 style="margin-bottom:4px;">Permit verification</h2>
         <p class="muted small" style="margin-bottom:20px;">
-          Municipality of Castilla, Sorsogon — Electronic Building Permit and Certificate of Occupancy
+          {{ issuer }} — Electronic Building Permit and Certificate of Occupancy
         </p>
 
         <!--
@@ -139,6 +140,8 @@ type LookupState = 'idle' | 'loading' | 'found' | 'not-found' | 'unavailable';
   `,
 })
 export class VerifyPermitPage {
+  /** The LGU this portal serves, from GET /lgu; "Municipality" before it loads. */
+  protected get issuer(): string { return lguTitleWithProvince(); }
   private readonly route = inject(ActivatedRoute);
   private readonly api = inject(CitizenApiClient);
 
@@ -154,7 +157,7 @@ export class VerifyPermitPage {
   protected readonly issuingOffice = computed(() => {
     const type = this.record()?.permitType;
     if (type && type in REQUIREMENTS_CATALOG) return requirementsFor(type as PermitType).reviewingOffice;
-    return 'Municipality of Castilla, Sorsogon';
+    return lguTitleWithProvince();
   });
 
   constructor() {

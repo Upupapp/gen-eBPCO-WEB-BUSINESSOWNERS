@@ -1,6 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import { AfterViewInit, Component, ElementRef, OnDestroy, computed, inject, input, output } from '@angular/core';
-import { PRIVACY_POLICY_SECTIONS, TERMS_SECTIONS } from '../../core/domain/legal-copy';
+import { privacyPolicySections, termsSections } from '../../core/domain/legal-copy';
 
 export type LegalDocument = 'terms' | 'privacy';
 
@@ -89,8 +89,9 @@ export class LegalModalComponent implements AfterViewInit, OnDestroy {
 
   readonly title = computed(() => (this.document() === 'terms' ? 'Terms & Conditions' : 'Privacy Notice'));
 
-  readonly termsSections = TERMS_SECTIONS;
-  readonly sections = PRIVACY_POLICY_SECTIONS;
+  // Read when shown: the copy names the LGU, which arrives after the first paint.
+  get termsSections() { return termsSections(); }
+  get sections() { return privacyPolicySections(); }
 
   private readonly elementRef = inject(ElementRef<HTMLElement>);
   private readonly domDocument = inject(DOCUMENT);

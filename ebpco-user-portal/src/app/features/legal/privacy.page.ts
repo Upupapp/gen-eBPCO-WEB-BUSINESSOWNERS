@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { BackLinkComponent } from '../../shared/ui/back-link.component';
-import { PRIVACY_POLICY_SECTIONS } from '../../core/domain/legal-copy';
+import { privacyPolicySections } from '../../core/domain/legal-copy';
 
 @Component({
   selector: 'app-privacy',
@@ -23,5 +23,5 @@ import { PRIVACY_POLICY_SECTIONS } from '../../core/domain/legal-copy';
   `,
 })
 export class PrivacyPage {
-  protected readonly sections = PRIVACY_POLICY_SECTIONS;
+  protected get sections() { return privacyPolicySections(); }
 }
