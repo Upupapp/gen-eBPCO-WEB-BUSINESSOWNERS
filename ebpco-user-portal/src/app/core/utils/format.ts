@@ -34,6 +34,11 @@ export function parsePesos(text: string | null | undefined): number | null {
   return Number(whole) * 100 + Number(fraction.padEnd(2, '0'));
 }
 
+/** A date or an amount inside running text, kept on one line: its spaces become no-break spaces. */
+export function noBreak(text: string): string {
+  return text.replace(/ /g, '\u00a0');
+}
+
 /** "1 file", "2 files"; pass the plural when it is not the word plus "s" ("1 business", "2 businesses"). */
 export function plural(count: number, one: string, many: string = `${one}s`): string {
   return `${count.toLocaleString('en-US')} ${count === 1 ? one : many}`;

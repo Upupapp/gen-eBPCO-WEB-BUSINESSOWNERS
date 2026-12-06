@@ -173,7 +173,7 @@ export function rectificationProblem(patch: ProfileRectification): string | null
   if (patch.postalCode != null && !POSTAL_CODE.test(patch.postalCode)) {
     // "An address the office cannot post to is worse than none, because it
     // gets acted on."
-    return 'A Philippine postal code is four digits.';
+    return 'A Philippine ZIP code is four digits.';
   }
   if (patch.mobileNumber != null && normaliseMobile(patch.mobileNumber) === null) {
     return MOBILE_PROBLEM;

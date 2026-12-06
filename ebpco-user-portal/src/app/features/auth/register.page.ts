@@ -166,7 +166,7 @@ type Step = 1 | 2 | 3 | 4;
               </select>
             </div>
             <div class="field">
-              <label for="register-postal-code-14">Postal code<span class="required">*</span></label>
+              <label for="register-postal-code-14">ZIP code<span class="required">*</span></label>
               <input #postalInput id="register-postal-code-14" class="input" type="text" inputmode="numeric" maxlength="4"
                 placeholder="0000" [ngModel]="postalCode" (ngModelChange)="onPostalCodeInput($event, postalInput)" />
             </div>
@@ -500,7 +500,7 @@ export class RegisterPage {
       [!this.barangay, 'Barangay'],
       [!this.city, 'City / municipality'],
       [!this.province, 'Province'],
-      [!this.postalCode, 'Postal code'],
+      [!this.postalCode, 'ZIP code'],
     ];
     const firstMissing = missing.find(([isMissing]) => isMissing);
     if (firstMissing) {
@@ -516,7 +516,7 @@ export class RegisterPage {
       return;
     }
     if (!/^\d{4}$/.test(this.postalCode)) {
-      this.error.set('Postal code must be exactly 4 digits.');
+      this.error.set('A Philippine ZIP code is four digits.');
       return;
     }
     // Owner decision, 2026-09-27: every account starts with a confirmed email.

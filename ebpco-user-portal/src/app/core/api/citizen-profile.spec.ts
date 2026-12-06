@@ -70,7 +70,7 @@ describe('Building a rectification', () => {
 });
 
 describe("The server's own rules, checked before the round trip", () => {
-  it('a Philippine postal code is four digits', () => {
+  it('a Philippine ZIP code is four digits', () => {
     // "An address the office cannot post to is worse than none, because it
     // gets acted on."
     expect(rectificationProblem({ postalCode: '4713' })).toBeNull();

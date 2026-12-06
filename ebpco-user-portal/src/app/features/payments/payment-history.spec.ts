@@ -55,4 +55,11 @@ describe('paymentAttemptView', () => {
     const paid = paymentAttemptView(entry({ status: 'Paid', displayStatus: 'Paid', officialReceiptNumber: 'OR-9', verifiedAt: null }));
     expect(paid.detail).toBe('OR no. OR-9');
   });
+
+  it('keeps a confirmed date on one line inside the text (no break inside "Oct 1, 2026")', () => {
+    const view = paymentAttemptView(entry({
+      status: 'Paid', officialReceiptNumber: 'OR-1', verifiedAt: '2026-10-01T05:00:00.000Z',
+    }));
+    expect(view.detail).toBe('OR no. OR-1 · confirmed Oct\u00a01,\u00a02026');
+  });
 });

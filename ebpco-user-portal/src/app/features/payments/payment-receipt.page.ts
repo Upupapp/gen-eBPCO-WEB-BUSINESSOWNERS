@@ -14,7 +14,7 @@ import { businessNameOnDocument } from '../../core/domain/application.model';
 import { pesos } from '../../core/domain/assessment.model';
 import { BALANCE, feeLinesOf } from '../../core/domain/assessment-view';
 import { MUNICIPAL_TREASURER } from '../../core/domain/lgu-contact';
-import { formatDate, formatDateTime } from '../../core/utils/manila-date';
+import { formatDateTime, paperDate } from '../../core/utils/manila-date';
 import { BackLinkComponent } from '../../shared/ui/back-link.component';
 import { statusEntry } from '../../core/domain/status-map';
 
@@ -105,8 +105,8 @@ interface ReceiptAmount {
               </div>
               <div class="num-dates">
                 <span>Application no.: <strong>{{ a.applicationNumber }}</strong></span>
-                <span>Date submitted: <strong>{{ formatDate(tx.submittedAt) }}</strong></span>
-                <span>Date verified: <strong>{{ tx.orDate ? formatDate(tx.orDate) : 'Pending' }}</strong></span>
+                <span>Date submitted: <strong>{{ paperDate(tx.submittedAt) }}</strong></span>
+                <span>Date verified: <strong>{{ tx.orDate ? paperDate(tx.orDate) : 'Pending' }}</strong></span>
               </div>
             </div>
 
@@ -155,7 +155,7 @@ interface ReceiptAmount {
                 </div>
                 <div>
                   <dt>Date applied</dt>
-                  <dd>{{ a.dateSubmitted ? formatDate(a.dateSubmitted) : 'Pending' }}</dd>
+                  <dd>{{ a.dateSubmitted ? paperDate(a.dateSubmitted) : 'Pending' }}</dd>
                 </div>
               </dl>
             </section>
@@ -184,7 +184,7 @@ interface ReceiptAmount {
                 @if (tx.paidOn) {
                   <div>
                     <dt>Date paid</dt>
-                    <dd>{{ formatDate(tx.paidOn) }}</dd>
+                    <dd>{{ paperDate(tx.paidOn) }}</dd>
                   </div>
                 }
                 <div>
@@ -287,7 +287,8 @@ export class PaymentReceiptPage {
   private readonly auth = inject(AuthService);
   private readonly api = inject(CitizenApiClient);
 
-  protected readonly formatDate = formatDate;
+  // Printed papers use the long date, like permits (standards round, EV-21).
+  protected readonly paperDate = paperDate;
   protected readonly methodLabel = paymentMethodLabel;
   protected readonly formatDateTime = formatDateTime;
   protected readonly pesos = pesos;

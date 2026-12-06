@@ -13,7 +13,7 @@ import { businessNameOnDocument } from '../../core/domain/application.model';
 import { pesos } from '../../core/domain/assessment.model';
 import { TOTAL_AMOUNT_DUE } from '../../core/domain/assessment-view';
 import { MUNICIPAL_TREASURER } from '../../core/domain/lgu-contact';
-import { formatDate, formatDateTime } from '../../core/utils/manila-date';
+import { formatDateTime, paperDate } from '../../core/utils/manila-date';
 import { BackLinkComponent } from '../../shared/ui/back-link.component';
 
 type Order = NonNullable<ApplicationSummary['payment']['orderOfPayment']>;
@@ -75,8 +75,8 @@ const FEE_LINES: ReadonlyArray<{ code: keyof Order['fees']; name: string }> = [
               </div>
               <div class="num-dates">
                 <span>Application no.: <strong>{{ a.applicationNumber }}</strong></span>
-                <span>Date issued: <strong>{{ formatDate(o.assessedAt) }}</strong></span>
-                <span>Pay on or before: <strong>{{ o.dueDate ? formatDate(o.dueDate) : 'Not set by the office' }}</strong></span>
+                <span>Date issued: <strong>{{ paperDate(o.assessedAt) }}</strong></span>
+                <span>Pay on or before: <strong>{{ o.dueDate ? paperDate(o.dueDate) : 'Not set by the office' }}</strong></span>
               </div>
             </div>
 
@@ -146,7 +146,8 @@ export class OrderOfPaymentPage {
   private readonly auth = inject(AuthService);
   private readonly api = inject(CitizenApiClient);
 
-  protected readonly formatDate = formatDate;
+  // Printed papers use the long date, like permits (standards round, EV-21).
+  protected readonly paperDate = paperDate;
   protected readonly pesos = pesos;
   /** The business's name on a business application; null (no row) on a private individual's. */
   protected readonly businessName = businessNameOnDocument;

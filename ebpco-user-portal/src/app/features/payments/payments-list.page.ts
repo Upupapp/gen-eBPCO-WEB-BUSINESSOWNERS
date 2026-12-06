@@ -7,7 +7,7 @@ import { CitizenApiClient } from '../../core/api/citizen-api.client';
 import { PaymentHistoryEntry } from '../../core/api/citizen-api.models';
 import { pesos } from '../../core/domain/assessment.model';
 import { paymentMethodLabel } from '../../core/domain/payment.model';
-import { plural } from '../../core/utils/format';
+import { noBreak, plural } from '../../core/utils/format';
 import { PaymentStatus, applicantStatusEntry } from '../../core/domain/status.model';
 import { StatusColour, StatusEntry, statusEntry } from '../../core/domain/status-map';
 import { formatDate } from '../../core/utils/manila-date';
@@ -70,7 +70,7 @@ export function paymentAttemptView(p: PaymentHistoryEntry): PaymentAttemptView {
     case 'Paid':
       return view([
         p.officialReceiptNumber ? `OR no. ${p.officialReceiptNumber}` : null,
-        p.verifiedAt ? `confirmed ${formatDate(p.verifiedAt)}` : null,
+        p.verifiedAt ? `confirmed ${noBreak(formatDate(p.verifiedAt))}` : null,
       ].filter((part): part is string => part !== null).join(' · ') || `Confirmed by the ${MUNICIPAL_TREASURER.short}.`);
     case 'Voided':
     case 'Reversed':
@@ -247,7 +247,7 @@ const HISTORY_FILTERS: ReadonlyArray<{ id: HistoryFilter; label: string }> = [
               </span>
               To pay
             </div>
-            <div class="pay-tile-amount">{{ pesos(totalOf(stateRows('awaiting', 'rejected'))) }}</div>
+            <div class="pay-tile-amount nowrap">{{ pesos(totalOf(stateRows('awaiting', 'rejected'))) }}</div>
             <div class="pay-tile-note">{{ countLabel(stateRows('awaiting', 'rejected').length, 'Order of Payment', 'Orders of Payment') }} waiting for payment</div>
           </div>
           <div class="pay-tile pay-tile--verifying">
@@ -257,7 +257,7 @@ const HISTORY_FILTERS: ReadonlyArray<{ id: HistoryFilter; label: string }> = [
               </span>
               Pending verification
             </div>
-            <div class="pay-tile-amount">{{ pesos(totalOf(stateRows('verifying'))) }}</div>
+            <div class="pay-tile-amount nowrap">{{ pesos(totalOf(stateRows('verifying'))) }}</div>
             <div class="pay-tile-note">{{ countLabel(stateRows('verifying').length, 'payment') }} with the {{ treasurer.short }}</div>
           </div>
           <div class="pay-tile pay-tile--paid">
@@ -267,7 +267,7 @@ const HISTORY_FILTERS: ReadonlyArray<{ id: HistoryFilter; label: string }> = [
               </span>
               Paid
             </div>
-            <div class="pay-tile-amount">{{ pesos(totalOf(stateRows('paid'))) }}</div>
+            <div class="pay-tile-amount nowrap">{{ pesos(totalOf(stateRows('paid'))) }}</div>
             <div class="pay-tile-note">{{ countLabel(stateRows('paid').length, 'Order of Payment', 'Orders of Payment') }} settled</div>
           </div>
         </div>
@@ -334,8 +334,8 @@ const HISTORY_FILTERS: ReadonlyArray<{ id: HistoryFilter; label: string }> = [
                     <div class="order-meta">
                       <span class="nowrap">{{ row.applicationNumber }}</span>
                       @if (row.orderNumber) { · <span class="nowrap">Order No. {{ row.orderNumber }}</span> }
-                      @if (row.issuedOn) { · Issued {{ formatDate(row.issuedOn) }} }
-                      @if (row.dueOn && row.canPay) { · Due {{ formatDate(row.dueOn) }} }
+                      @if (row.issuedOn) { · Issued <span class="nowrap">{{ formatDate(row.issuedOn) }}</span> }
+                      @if (row.dueOn && row.canPay) { · Due <span class="nowrap">{{ formatDate(row.dueOn) }}</span> }
                     </div>
                     @if (lastPayment(row.applicationId); as last) {
                       @if (last.view.key === 'Paid') {
@@ -348,14 +348,14 @@ const HISTORY_FILTERS: ReadonlyArray<{ id: HistoryFilter; label: string }> = [
                           @if (last.view.key === 'Rejected') {
                             <span><strong>Your last payment was rejected.</strong> {{ last.view.detail }}</span>
                           } @else {
-                            <span>Payment sent {{ formatDate(last.entry.submittedAt) }} (Ref. {{ last.entry.referenceNumber }}). {{ last.view.detail }}</span>
+                            <span>Payment sent <span class="nowrap">{{ formatDate(last.entry.submittedAt) }}</span> (Ref. {{ last.entry.referenceNumber }}). {{ last.view.detail }}</span>
                           }
                         </div>
                       }
                     }
                   </div>
                   <div class="order-side">
-                    <div class="order-amount">{{ pesos(row.totalCentavos) }}</div>
+                    <div class="order-amount nowrap">{{ pesos(row.totalCentavos) }}</div>
                     <div class="order-actions">
                       @if (row.canPay) {
                         <a [routerLink]="['/payments', row.applicationId]" class="btn btn-primary btn-sm">
@@ -414,7 +414,7 @@ const HISTORY_FILTERS: ReadonlyArray<{ id: HistoryFilter; label: string }> = [
                       {{ methodLabel(item.entry.method) }} ·
                       <span class="nowrap">Ref. {{ item.entry.referenceNumber }}</span>
                       @if (item.entry.bankReference) { · <span class="nowrap">Bank reference no. {{ item.entry.bankReference }}</span> }
-                      @if (item.entry.paidOn) { · Paid on {{ formatDate(item.entry.paidOn) }} }
+                      @if (item.entry.paidOn) { · <span class="nowrap">Paid on {{ formatDate(item.entry.paidOn) }}</span> }
                     </div>
                     @if (item.view.detail) {
                       <div class="history-detail" [class.history-detail--red]="item.view.tone === 'red'">
@@ -423,7 +423,7 @@ const HISTORY_FILTERS: ReadonlyArray<{ id: HistoryFilter; label: string }> = [
                     }
                   </div>
                   <div class="history-side">
-                    <span class="history-amount">{{ pesos(item.entry.amountCentavos) }}</span>
+                    <span class="history-amount nowrap">{{ pesos(item.entry.amountCentavos) }}</span>
                     <a [routerLink]="['/payments', item.applicationId, 'receipt']" class="small">View</a>
                   </div>
                 </li>

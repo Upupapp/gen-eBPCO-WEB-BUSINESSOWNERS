@@ -193,4 +193,13 @@ describe('PaymentReceiptPage — Property is where the project is', () => {
     expect(footer).not.toContain('p1');
     expect(el.textContent).not.toContain('OBO/LGU');
   });
+
+  it('prints the long paper date, like the permit (standards round, EV-21); screens keep "Nov 4, 2026"', () => {
+    // 8 PM UTC on 3 November is 4 AM on 4 November in Manila.
+    const el = render({ businessId: null, businessName: null, applyingAs: 'residential', location: 'Bonga',
+      applicationAction: 'New', dateSubmitted: '2026-11-03T20:00:00.000Z' });
+    const applied = Array.from(el.querySelectorAll('.doc-generated-fields > div'))
+      .find((row) => row.querySelector('dt')?.textContent?.trim() === 'Date applied');
+    expect(applied?.querySelector('dd')?.textContent?.trim()).toBe('November 4, 2026');
+  });
 });
