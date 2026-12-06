@@ -111,6 +111,15 @@ export function lguAddressTail(): string {
 }
 
 /**
+ * The LGU's ZIP code from its contact settings, or '' when it set none: the
+ * default for an address in the LGU, never a guess.
+ */
+export function lguZipCode(): string {
+  const zip = text((lguState().contact as Record<string, unknown>)['zipCode']);
+  return /^\d{4}$/.test(zip) ? zip : '';
+}
+
+/**
  * The LGU's own municipality (or city) and province, as an address names
  * them; blanks before an LGU is chosen. "Inside the municipality" means this
  * one. `GET /lgu` sends the province as `{ code, name }`; a plain string (the

@@ -7,6 +7,7 @@ import { CitizenApiClient } from '../api/citizen-api.client';
 import { BusinessSummary, SubmitBusinessRequest } from '../api/citizen-api.models';
 import { ApiError } from '../api/problem';
 import { collapseSpaces } from '../api/citizen-profile';
+import { lguPlace } from '../lgu/lgu-state';
 
 /**
  * What a citizen may change about their own business.
@@ -114,6 +115,8 @@ export class BusinessStore {
   }
 
   private seed(): void {
+    // The demo's businesses are in whichever LGU is loaded ('' before one is).
+    const { municipality: city, province } = lguPlace();
     this.businesses.set([
       {
         id: 'biz-1',
@@ -122,8 +125,8 @@ export class BusinessStore {
         ownerApplicantId: 'user-demo',
         street: '123 Rizal Street',
         barangay: 'Poblacion',
-        city: 'Castilla',
-        province: 'Sorsogon',
+        city,
+        province,
         registrationNumber: 'REG-2025-041',
         dateRegistered: '2025-03-10T00:00:00.000Z',
         status: 'Active',
@@ -135,8 +138,8 @@ export class BusinessStore {
         ownerApplicantId: 'user-demo',
         street: '45 National Highway',
         barangay: 'San Isidro',
-        city: 'Castilla',
-        province: 'Sorsogon',
+        city,
+        province,
         registrationNumber: 'REG-2025-088',
         dateRegistered: '2025-07-22T00:00:00.000Z',
         status: 'Active',

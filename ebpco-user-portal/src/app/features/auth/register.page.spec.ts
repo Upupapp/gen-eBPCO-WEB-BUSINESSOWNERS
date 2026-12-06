@@ -6,6 +6,12 @@ import { vi } from 'vitest';
 import { RegisterPage } from './register.page';
 import { CitizenIdentityApi } from '../../core/api/citizen-identity.api';
 import { AuthService } from '../../core/session/auth.service';
+import { clearLgu, installSampleLgu } from '../../core/lgu/lgu-settings.testing';
+
+// The city, province and ZIP code are the LGU's own (GET /lgu): the suite
+// loads the sample LGU, at file scope so every describe has it.
+beforeEach(() => installSampleLgu());
+afterEach(() => clearLgu());
 
 /**
  * Registration wizard's own email verification (Step 2, Contact): the citizen enters
@@ -64,10 +70,18 @@ describe('RegisterPage — Step 2 email verification', () => {
     page.mobileNumber = '09171234567';
     page.street = 'Purok 3';
     page.barangay = 'Poblacion';
-    page.city = 'Castilla';
-    page.province = 'Sorsogon';
-    page.postalCode = '4713';
+    page.postalCode = '4227';
   }
+
+  it("names no city before the LGU's details load, and says so rather than going on", () => {
+    clearLgu();
+    const page = render().componentInstance;
+    fillStep2Contact(page);
+    page.toValidId();
+    expect(page.city).toBe('');
+    expect(page.step()).toBe(2);
+    expect(page.error()).toContain('have not loaded');
+  });
 
   it('holds Continue back when a code was sent and never confirmed', async () => {
     const fixture = render();
@@ -295,6 +309,18 @@ describe('RegisterPage — applicant type, valid ID, and Create Account', () => 
     expect(sent.back).toBeNull();
     expect(s.navigate).toHaveBeenCalledWith(['/registration-success']);
     expect(page.error()).toBeNull();
+  });
+
+  it("sends the LGU's own city and province, with its ZIP code as the default (GET /lgu)", async () => {
+    const page = render();
+    const s = spies();
+    TestBed.tick();
+    expect(page.postalCode).toBe('4227');
+    await readyToCreate(page);
+
+    await page.submit();
+
+    expect(s.register.mock.calls[0][1]).toMatchObject({ city: 'San Jose', province: 'Batangas', postalCode: '4227' });
   });
 
   it('still shows success when the automatic sign-in fails, and sends no ID', async () => {

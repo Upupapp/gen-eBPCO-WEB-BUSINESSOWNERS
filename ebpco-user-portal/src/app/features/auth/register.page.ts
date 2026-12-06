@@ -1,6 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { LguSeal } from '../../shared/ui/lgu-seal';
-import { Component, inject, signal } from '@angular/core';
+import { Component, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/session/auth.service';
@@ -12,6 +12,7 @@ import { collapseSpaces } from '../../core/api/citizen-profile';
 import { MOBILE_HINT, MOBILE_PROBLEM, normaliseMobile } from '../../core/utils/format';
 import { isRealDay, manilaToday } from '../../core/utils/manila-date';
 import { lguBarangays, NATIONALITIES } from '../../core/domain/ph-reference-data';
+import { lguPlace, lguZipCode } from '../../core/lgu/lgu-state';
 import { firstPasswordRejectionMessage, passwordChecks } from '../../core/domain/password-policy';
 import { MUNICIPAL_ENGINEER } from '../../core/domain/lgu-contact';
 import { LegalDocument, LegalModalComponent } from '../../shared/ui/legal-modal.component';
@@ -153,18 +154,22 @@ type Step = 1 | 2 | 3 | 4;
             </div>
             <div class="field">
               <label for="register-city-municipality-12">City / municipality<span class="required">*</span></label>
-              <select id="register-city-municipality-12" class="input" [(ngModel)]="city">
-                <option value="Castilla">Castilla</option>
+              <!-- The LGU's own (GET /lgu): the API takes no other city here. -->
+              <select id="register-city-municipality-12" class="input" [ngModel]="city">
+                @if (city) { <option [value]="city">{{ city }}</option> }
               </select>
             </div>
           </div>
           <div class="form-row">
-            <div class="field">
-              <label for="register-province-13">Province<span class="required">*</span></label>
-              <select id="register-province-13" class="input" [(ngModel)]="province">
-                <option value="Sorsogon">Sorsogon</option>
-              </select>
-            </div>
+            <!-- The LGU's own province; a city in no province has none to show. -->
+            @if (province) {
+              <div class="field">
+                <label for="register-province-13">Province<span class="required">*</span></label>
+                <select id="register-province-13" class="input" [ngModel]="province">
+                  <option [value]="province">{{ province }}</option>
+                </select>
+              </div>
+            }
             <div class="field">
               <label for="register-postal-code-14">ZIP code<span class="required">*</span></label>
               <input #postalInput id="register-postal-code-14" class="input" type="text" inputmode="numeric" maxlength="4"
@@ -306,10 +311,20 @@ export class RegisterPage {
   mobileNumber = '';
   street = '';
   barangay = '';
-  city = 'Castilla';
-  province = 'Sorsogon';
-  /** Castilla, Sorsogon's own postal code — the correct default for virtually every citizen registering here, still editable for the rare address that genuinely differs. */
-  postalCode = '4713';
+  /**
+   * The city and province are the LGU's own (GET /lgu), not choices: the API
+   * checks both against the LGU this portal serves (the same name, case and
+   * spacing aside) and refuses any other. Getters, because the LGU arrives
+   * after the first paint.
+   */
+  get city(): string { return lguPlace().municipality; }
+  get province(): string { return lguPlace().province; }
+  /** The LGU's own ZIP code once it loads (its contact settings), still editable; '' when it set none. */
+  postalCode = '';
+  private readonly zipDefault = effect(() => {
+    const zip = lguZipCode();
+    if (zip !== '' && this.postalCode === '') this.postalCode = zip;
+  });
 
   onEmailInput(value: string): void {
     this.email = value;
@@ -498,13 +513,16 @@ export class RegisterPage {
       [!this.mobileNumber, 'Mobile number'],
       [!this.street, 'House number / street'],
       [!this.barangay, 'Barangay'],
-      [!this.city, 'City / municipality'],
-      [!this.province, 'Province'],
       [!this.postalCode, 'ZIP code'],
     ];
     const firstMissing = missing.find(([isMissing]) => isMissing);
     if (firstMissing) {
       this.error.set(`${firstMissing[1]} is required.`);
+      return;
+    }
+    // The city comes from the LGU's settings; without them there is nothing to register in.
+    if (!this.city) {
+      this.error.set("The Municipality's details have not loaded yet. Check your connection and try again.");
       return;
     }
     if (!RegisterPage.EMAIL_PATTERN.test(this.email.trim())) {

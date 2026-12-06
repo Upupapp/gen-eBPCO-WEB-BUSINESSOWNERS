@@ -20,6 +20,7 @@ import { StatusMapService } from '../../core/api/status-map.service';
 import { LegalDocument, LegalModalComponent } from '../../shared/ui/legal-modal.component';
 import { ConfirmModalComponent } from '../../shared/ui/confirm-modal.component';
 import { lguBarangays } from '../../core/domain/ph-reference-data';
+import { lguPlace } from '../../core/lgu/lgu-state';
 import {
   AccountVerificationStatus, rejectedHeadline, verificationStatusEntry, verificationStatusLabel,
 } from '../../core/domain/account-verification';
@@ -110,9 +111,11 @@ export class ProfilePage {
    * the citizen happens to pick. Keeping it as an option means the screen
    * shows the truth and changing it is a deliberate act.
    */
-  readonly barangayOptions = withHeld(lguBarangays(), this.barangay);
-  readonly cityOptions = withHeld(['Castilla'], this.city);
-  readonly provinceOptions = withHeld(['Sorsogon'], this.province);
+  // The LGU's own barangays, city and province (GET /lgu), the only ones the
+  // API accepts. Getters, because the LGU arrives after the first paint.
+  get barangayOptions(): readonly string[] { return withHeld(lguBarangays(), this.barangay); }
+  get cityOptions(): readonly string[] { return withHeld(present(lguPlace().municipality), this.city); }
+  get provinceOptions(): readonly string[] { return withHeld(present(lguPlace().province), this.province); }
 
   readonly initials = signal(this.computeInitials());
 
@@ -652,4 +655,9 @@ function fileToBase64(file: File): Promise<string> {
 /** `list`, with `held` prepended when it is set and not already there. */
 function withHeld(list: readonly string[], held: string | null | undefined): readonly string[] {
   return held && !list.includes(held) ? [held, ...list] : list;
+}
+
+/** A one-item list, or none before the LGU loads. */
+function present(value: string): readonly string[] {
+  return value === '' ? [] : [value];
 }

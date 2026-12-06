@@ -164,7 +164,8 @@ export class AuthService {
         street: contact.street,
         barangay: contact.barangay,
         city: contact.city,
-        province: contact.province,
+        // Left out for a city in no province (the LGU's own is ''): the API refuses an empty one.
+        ...(contact.province ? { province: contact.province } : {}),
         postalCode: contact.postalCode,
       });
       // The server does not return an id (202, no body) and does not say

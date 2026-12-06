@@ -4,6 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { BusinessStore } from '../../core/stores/business.store';
 import { BUSINESS_CATEGORIES, BusinessCategory } from '../../core/domain/business.model';
 import { lguBarangays } from '../../core/domain/ph-reference-data';
+import { lguPlace } from '../../core/lgu/lgu-state';
 import { ToastService } from '../../shared/ui/toast.service';
 import { CitizenApiClient } from '../../core/api/citizen-api.client';
 import { registrationDateProblem, registrationNumberProblem } from '../../core/domain/registration-number';
@@ -40,17 +41,19 @@ import { manilaToday } from '../../core/utils/manila-date';
           </div>
           <div class="field">
             <label for="register-business-city-municipality-5">City / municipality<span class="required">*</span></label>
-            <select id="register-business-city-municipality-5" class="input" [(ngModel)]="city">
-              <option value="Castilla">Castilla</option>
+            <select id="register-business-city-municipality-5" class="input" [ngModel]="city">
+              @if (city) { <option [value]="city">{{ city }}</option> }
             </select>
           </div>
         </div>
-        <div class="field">
-          <label for="register-business-province-6">Province<span class="required">*</span></label>
-          <select id="register-business-province-6" class="input" [(ngModel)]="province">
-            <option value="Sorsogon">Sorsogon</option>
-          </select>
-        </div>
+        @if (province) {
+          <div class="field">
+            <label for="register-business-province-6">Province<span class="required">*</span></label>
+            <select id="register-business-province-6" class="input" [ngModel]="province">
+              <option [value]="province">{{ province }}</option>
+            </select>
+          </div>
+        }
         @if (api.configured) {
           <div class="form-row">
             <div class="field">
@@ -94,19 +97,19 @@ export class RegisterBusinessPage {
   category: BusinessCategory = 'Retail';
   street = '';
   barangay = '';
-  /** eBPCO only serves businesses within this LGU, so both fields are locked
-   *  to it rather than left as free text — unlike the citizen's own personal
-   *  address (register.page.ts), which can legitimately be anywhere in the
-   *  Philippines, a business filed here must be located in Castilla, Sorsogon. */
-  city = 'Castilla';
-  province = 'Sorsogon';
+  /** eBPCO only serves businesses within this LGU, so both fields are the
+   *  LGU's own (GET /lgu) rather than choices: the API stores every business
+   *  with its LGU's city and province whatever is sent. Getters, because the
+   *  LGU arrives after the first paint. */
+  get city(): string { return lguPlace().municipality; }
+  get province(): string { return lguPlace().province; }
   /** Required only for a real submission — see class doc and the server's `businessShape`. */
   registrationNumber = '';
   dateRegistered = '';
   protected readonly today = manilaToday();
 
   async submit(): Promise<void> {
-    if (!this.name || !this.street || !this.barangay || !this.city || !this.province) {
+    if (!this.name || !this.street || !this.barangay) {
       this.error.set('Please complete all required fields.');
       return;
     }

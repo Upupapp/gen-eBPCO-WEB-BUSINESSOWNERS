@@ -13,9 +13,9 @@
 // personal address, since they could live anywhere in the Philippines, and
 // that the barangay list was the exception to that, for a business's
 // address specifically. That was never actually true of `register.page.ts`:
-// its City/Municipality and Province fields are each a single hardcoded
-// option ("Castilla"/"Sorsogon"), not `CITIES`/`PH_PROVINCES` — so a citizen
-// registering here could never have entered an out-of-Castilla address
+// its City/Municipality and Province fields are each a single option, the
+// LGU's own (GET /lgu), not `CITIES`/`PH_PROVINCES` — so a citizen
+// registering here could never have entered an address outside the LGU
 // regardless of what Barangay allowed, and the barangay list there is
 // consistent with the other two fields, not an exception to a promise the
 // form never kept. Corrected 2026-09-25 rather than left to mislead the next
@@ -153,9 +153,9 @@ export const PH_PROVINCES: readonly string[] = [
 ];
 
 /**
- * Every chartered city in the Philippines (PSGC `type: "City"`), plus every municipality
- * of Sorsogon specifically — this LGU's own province, where a citizen is far more likely
- * to live outside a city proper than in any other province. A flat list rather than the
+ * Every chartered city in the Philippines (PSGC `type: "City"`). It used to add every
+ * municipality of one LGU's own province; the LGU's own municipality is now offered
+ * beside this list from its settings (delivery-choice.component.ts). A flat list rather than the
  * cascading-by-province design tried earlier: four names are shared by two distinct real
  * cities in different provinces (San Fernando: La Union/Pampanga; San Carlos: Pangasinan/
  * Negros Occidental; Naga: Camarines Sur/Cebu; Talisay: Negros Occidental/Cebu) and a flat
@@ -166,12 +166,7 @@ export const PH_PROVINCES: readonly string[] = [
  * data (nationalities, provinces) is held to.
  */
 export const CITIES: readonly string[] = [
-  'Barcelona',
   'Batangas City',
-  'Bulan',
-  'Bulusan',
-  'Casiguran',
-  'Castilla',
   'City of Alaminos',
   'City of Angeles',
   'City of Antipolo',
@@ -307,21 +302,12 @@ export const CITIES: readonly string[] = [
   'City of Vigan',
   'City of Zamboanga',
   'Danao City',
-  'Donsol',
-  'Gubat',
-  'Irosin',
   'Island Garden City of Samal',
-  'Juban',
   'Mabalacat City',
-  'Magallanes',
-  'Matnog',
   'Ormoc City',
   'Pasay City',
-  'Pilar',
-  'Prieto Diaz',
   'Quezon City',
   'San Jose City',
-  'Santa Magdalena',
   'Science City of Muñoz',
   'Tuguegarao City',
 ];

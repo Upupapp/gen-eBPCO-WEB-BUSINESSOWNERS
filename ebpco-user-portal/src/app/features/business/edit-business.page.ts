@@ -5,6 +5,7 @@ import { BusinessStore } from '../../core/stores/business.store';
 import { ApplicationStore } from '../../core/stores/application.store';
 import { BUSINESS_CATEGORIES, BusinessCategory } from '../../core/domain/business.model';
 import { lguBarangays } from '../../core/domain/ph-reference-data';
+import { lguPlace } from '../../core/lgu/lgu-state';
 import { ToastService } from '../../shared/ui/toast.service';
 import { registrationDateProblem, registrationNumberProblem } from '../../core/domain/registration-number';
 import { plural } from '../../core/utils/format';
@@ -62,17 +63,19 @@ import { plural } from '../../core/utils/format';
             </div>
             <div class="field">
               <label for="edit-business-city">City / municipality<span class="required">*</span></label>
-              <select id="edit-business-city" class="input" [(ngModel)]="city">
-                <option value="Castilla">Castilla</option>
+              <select id="edit-business-city" class="input" [ngModel]="city">
+                @if (city) { <option [value]="city">{{ city }}</option> }
               </select>
             </div>
           </div>
-          <div class="field">
-            <label for="edit-business-province">Province<span class="required">*</span></label>
-            <select id="edit-business-province" class="input" [(ngModel)]="province">
-              <option value="Sorsogon">Sorsogon</option>
-            </select>
-          </div>
+          @if (province) {
+            <div class="field">
+              <label for="edit-business-province">Province<span class="required">*</span></label>
+              <select id="edit-business-province" class="input" [ngModel]="province">
+                <option [value]="province">{{ province }}</option>
+              </select>
+            </div>
+          }
 
           @if (store.usingReal()) {
             @if (registrationLocked()) {
@@ -151,8 +154,9 @@ export class EditBusinessPage {
   category: BusinessCategory = 'Retail';
   street = '';
   barangay = '';
-  city = '';
-  province = '';
+  /** The LGU's own (GET /lgu): the API stores every business with them, whatever is sent. */
+  get city(): string { return lguPlace().municipality; }
+  get province(): string { return lguPlace().province; }
   registrationNumber = '';
   dateRegistered = '';
   private originalRegistration = { registrationNumber: '', dateRegistered: '' };
@@ -166,8 +170,6 @@ export class EditBusinessPage {
       this.category = b.category;
       this.street = b.street;
       this.barangay = b.barangay;
-      this.city = b.city;
-      this.province = b.province;
       this.registrationNumber = b.registrationNumber;
       this.dateRegistered = (b.dateRegistered ?? '').slice(0, 10);
       this.originalRegistration = { registrationNumber: this.registrationNumber, dateRegistered: this.dateRegistered };
@@ -194,7 +196,7 @@ export class EditBusinessPage {
   protected readonly saving = signal(false);
 
   async save(): Promise<void> {
-    if (!this.name.trim() || !this.street.trim() || !this.barangay.trim() || !this.city.trim() || !this.province.trim()) {
+    if (!this.name.trim() || !this.street.trim() || !this.barangay.trim()) {
       this.error.set('Please complete every required field.');
       return;
     }

@@ -2,6 +2,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DELIVERY_FEE_NOTE, DeliveryChoiceDraft } from '../../core/domain/permit-delivery';
 import { CITIES, PH_PROVINCES, lguBarangays } from '../../core/domain/ph-reference-data';
+import { lguPlace } from '../../core/lgu/lgu-state';
 import { choiceLabel } from '../../core/domain/status-map';
 import { MOBILE_HINT } from '../../core/utils/format';
 
@@ -128,6 +129,12 @@ export class DeliveryChoiceComponent {
   // A getter, not a field: the barangays arrive from the API after the
   // first paint, and a field would snapshot the empty list.
   protected get barangays(): readonly string[] { return lguBarangays(); }
-  protected readonly cities = CITIES;
-  protected readonly provinces = PH_PROVINCES;
+  /** The LGU's own municipality first (GET /lgu), then every chartered city. */
+  protected get cities(): readonly string[] { return withFirst(lguPlace().municipality, CITIES); }
+  protected get provinces(): readonly string[] { return withFirst(lguPlace().province, PH_PROVINCES); }
+}
+
+/** `first` ahead of the list, once; the list as it is when `first` is empty. */
+function withFirst(first: string, list: readonly string[]): readonly string[] {
+  return first === '' ? list : [first, ...list.filter((entry) => entry !== first)];
 }
