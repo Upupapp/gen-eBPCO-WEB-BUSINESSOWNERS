@@ -127,7 +127,7 @@ describe('PaymentFlowPage — payment methods, and GCash', () => {
   });
 
   it('GCash: a checkout on another origin is opened with a full page load', async () => {
-    const elsewhere = 'https://citizen.castilla.example/pay/gcash/chk-1?t=secret';
+    const elsewhere = 'https://citizen.sanjose.example/pay/gcash/chk-1?t=secret';
     const { fixture, page, choose, button, navigateByUrl } = render({
       methods: () => of([GCASH, ONSITE]),
       startGcash: () => of(start(elsewhere)),

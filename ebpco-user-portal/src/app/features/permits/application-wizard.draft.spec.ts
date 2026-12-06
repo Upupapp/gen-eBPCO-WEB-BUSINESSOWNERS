@@ -404,7 +404,7 @@ describe('ApplicationWizardPage — save as draft', () => {
   describe('how the permit is received', () => {
     const ADDRESS = {
       recipientName: 'Juan Dela Cruz', recipientMobile: '0917 123 4567', addressLine: 'Purok 3, Rizal St.',
-      barangay: 'Poblacion', city: 'Castilla', province: 'Sorsogon', postalCode: '4713', landmark: '',
+      barangay: 'Poblacion', city: 'San Jose', province: 'Batangas', postalCode: '4227', landmark: '',
     };
 
     async function draftAtReview(): Promise<Testable> {
@@ -452,7 +452,7 @@ describe('ApplicationWizardPage — save as draft', () => {
         receiveBy: 'delivery',
         address: {
           recipientName: 'Juan Dela Cruz', recipientMobile: '09171234567', addressLine: 'Purok 3, Rizal St.',
-          barangay: 'Poblacion', city: 'Castilla', province: 'Sorsogon', postalCode: '4713', landmark: null,
+          barangay: 'Poblacion', city: 'San Jose', province: 'Batangas', postalCode: '4227', landmark: null,
         },
       });
       chosen.flush({ ...PICKUP, receiveBy: 'delivery', delivery: { status: 'requested' } });
@@ -522,7 +522,7 @@ describe('ApplicationWizardPage — save as draft', () => {
         ...PICKUP, receiveBy: 'delivery',
         delivery: {
           status: 'requested', recipientName: 'Juan Dela Cruz', recipientMobile: '09171234567', addressLine: 'Rizal St.',
-          barangay: 'Poblacion', city: 'Castilla', province: 'Sorsogon', postalCode: null, landmark: 'Green gate',
+          barangay: 'Poblacion', city: 'San Jose', province: 'Batangas', postalCode: null, landmark: 'Green gate',
         },
       });
 
@@ -530,7 +530,7 @@ describe('ApplicationWizardPage — save as draft', () => {
         receiveBy: 'delivery',
         address: {
           recipientName: 'Juan Dela Cruz', recipientMobile: '09171234567', addressLine: 'Rizal St.', barangay: 'Poblacion',
-          city: 'Castilla', province: 'Sorsogon', postalCode: '', landmark: 'Green gate',
+          city: 'San Jose', province: 'Batangas', postalCode: '', landmark: 'Green gate',
         },
       });
     });

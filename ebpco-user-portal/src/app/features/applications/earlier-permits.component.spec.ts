@@ -31,7 +31,7 @@ const RETIRED: EarlierPermit = {
 };
 const IMPORTED_BUSINESS: BusinessSummary = {
   id: 'biz-old', name: 'Dela Cruz Hardware', category: 'Retail', street: 'Rizal St.', barangay: 'Poblacion',
-  city: 'Castilla', province: 'Sorsogon', registrationNumber: 'BN-2015-11', dateRegistered: '2015-01-05',
+  city: 'San Jose', province: 'Batangas', registrationNumber: 'BN-2015-11', dateRegistered: '2015-01-05',
   status: 'Active', importedBeforeEbpco: true,
 };
 
@@ -273,7 +273,7 @@ describe('Records before eBPCO: helpers', () => {
     expect(earlierPermitStanding(null, '2026-10-23')).toBeNull();
   });
 
-  it('takes today in Castilla, not on the device', () => {
+  it('takes today in Philippine time, not on the device', () => {
     // 01:30 on 23 Oct in Manila is still 22 Oct in UTC.
     expect(manilaToday(new Date('2026-10-22T17:30:00.000Z'))).toBe('2026-10-23');
   });

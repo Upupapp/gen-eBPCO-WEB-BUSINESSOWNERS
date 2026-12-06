@@ -20,7 +20,7 @@ describe('LoginPage (Enter signs in; "Signing in" lasts until the dashboard)', (
       providers: [provideRouter([]), { provide: AuthService, useValue: { login } }],
     });
     const fixture = TestBed.createComponent(LoginPage);
-    fixture.componentInstance.identifier = 'citizen@castilla.test';
+    fixture.componentInstance.identifier = 'citizen@example.test';
     fixture.componentInstance.password = 'a password';
     fixture.detectChanges();
     return fixture;
@@ -36,16 +36,16 @@ describe('LoginPage (Enter signs in; "Signing in" lasts until the dashboard)', (
     const password = (fixture.nativeElement as HTMLElement).querySelector('#login-password-2') as HTMLInputElement;
     password.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
     await fixture.whenStable();
-    expect(login).toHaveBeenCalledWith('citizen@castilla.test', 'a password');
+    expect(login).toHaveBeenCalledWith('citizen@example.test', 'a password');
     arrive(true);
   });
 
   it('sends an email pasted with spaces around it without them', async () => {
     const fixture = render();
     vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
-    fixture.componentInstance.identifier = '  citizen@castilla.test ';
+    fixture.componentInstance.identifier = '  citizen@example.test ';
     await fixture.componentInstance.submit();
-    expect(login).toHaveBeenCalledWith('citizen@castilla.test', 'a password');
+    expect(login).toHaveBeenCalledWith('citizen@example.test', 'a password');
   });
 
   it('keeps "Signing in" until the dashboard has opened', async () => {

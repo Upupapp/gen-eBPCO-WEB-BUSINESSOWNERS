@@ -8,8 +8,8 @@ import { CONTRACT_SAMPLES } from './contract-samples.fixture';
 const held: CitizenProfile = {
   firstName: 'Juan', middleName: 'Santos', lastName: 'Dela Cruz',
   mobileNumber: '09171234567',
-  street: 'Purok 3, Zone 2', barangay: 'Poblacion', city: 'Castilla',
-  province: 'Sorsogon', postalCode: '4713',
+  street: 'Purok 3, Zone 2', barangay: 'Poblacion', city: 'San Jose',
+  province: 'Batangas', postalCode: '4227',
   dateOfBirth: '1990-05-12', sex: 'Male', civilStatus: 'Married', nationality: 'Filipino',
 };
 
@@ -35,7 +35,7 @@ describe('Building a rectification', () => {
   });
 
   it('sends ONLY the field that changed', () => {
-    expect(buildRectification(held, form({ city: 'Sorsogon City' }))).toEqual({ city: 'Sorsogon City' });
+    expect(buildRectification(held, form({ city: 'Batangas City' }))).toEqual({ city: 'Batangas City' });
   });
 
   it('CLEARS an emptied optional field with null, never by omitting it', () => {
@@ -65,7 +65,7 @@ describe('Building a rectification', () => {
   });
 
   it('trims, so a stray space is not mistaken for a change', () => {
-    expect(buildRectification(held, form({ city: '  Castilla  ' }))).toEqual({});
+    expect(buildRectification(held, form({ city: '  San Jose  ' }))).toEqual({});
   });
 });
 
@@ -73,7 +73,7 @@ describe("The server's own rules, checked before the round trip", () => {
   it('a Philippine ZIP code is four digits', () => {
     // "An address the office cannot post to is worse than none, because it
     // gets acted on."
-    expect(rectificationProblem({ postalCode: '4713' })).toBeNull();
+    expect(rectificationProblem({ postalCode: '4227' })).toBeNull();
     expect(rectificationProblem({ postalCode: '471' })).toMatch(/four digits/i);
     expect(rectificationProblem({ postalCode: '47134' })).toMatch(/four digits/i);
     expect(rectificationProblem({ postalCode: '47a3' })).toMatch(/four digits/i);
@@ -146,7 +146,7 @@ describe('The recorded /me bytes', () => {
 
   it('uses the server field names — street, not address; postalCode, not zipCode', () => {
     expect(meRectify.street).toBe('12 Rizal Street');
-    expect(meRectify.postalCode).toBe('4718');
+    expect(meRectify.postalCode).toBe('4228');
     expect('address' in meRectify).toBe(false);
     expect('zipCode' in meRectify).toBe(false);
   });
@@ -163,7 +163,7 @@ describe('The recorded /me bytes', () => {
     const patch = buildRectification(meRectify, {
       firstName: 'Maria Cristina', middleName: '', lastName: 'Santos',
       mobileNumber: '', street: '12 Rizal Street', barangay: 'Poblacion Uno',
-      city: 'Castilla', province: 'Sorsogon', postalCode: '4718',
+      city: 'San Jose', province: 'Batangas', postalCode: '4228',
     });
     // middleName was already null — clearing nothing is not a correction.
     expect(patch).toEqual({});

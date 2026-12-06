@@ -35,9 +35,9 @@ export const CONTRACT_SAMPLES = {
       "mobileNumber": null,
       "street": "12 Rizal Street",
       "barangay": "Poblacion Uno",
-      "city": "Castilla",
-      "province": "Sorsogon",
-      "postalCode": "4718",
+      "city": "San Jose",
+      "province": "Batangas",
+      "postalCode": "4228",
       "mobileVerifiedAt": null,
       "mobileVerificationCleared": false
     }

@@ -19,7 +19,7 @@ const GOOD: DeliveryAddressForm = {
 function delivery(over: Partial<DeliveryView> = {}): DeliveryView {
   return {
     status: 'requested', recipientName: 'Juan Dela Cruz', recipientMobile: '09171234567', addressLine: 'Purok 3, Rizal St.',
-    barangay: 'Poblacion', city: 'San Jose', province: 'Batangas', postalCode: '4713', landmark: 'Beside the chapel',
+    barangay: 'Poblacion', city: 'San Jose', province: 'Batangas', postalCode: '4227', landmark: 'Beside the chapel',
     requestedAt: '2026-11-03T01:00:00.000Z', courier: null, trackingNumber: null, sentOn: null, deliveredOn: null,
     proofReference: null, receivedAt: null, closedAt: null, closeNote: null, returnedAt: null, returnReason: null,
     closableFrom: null, ...over,
@@ -45,7 +45,7 @@ describe('deliveryAddressProblem — the server’s own rules', () => {
       expect(deliveryAddressProblem({ ...GOOD, [key]: '  ' })).toBe('Give the barangay, city or municipality, and province.');
     }
     expect(deliveryAddressProblem({ ...GOOD, postalCode: '471' })).toBe('A Philippine ZIP code is four digits.');
-    expect(deliveryAddressProblem({ ...GOOD, postalCode: '4713' })).toBeNull();
+    expect(deliveryAddressProblem({ ...GOOD, postalCode: '4227' })).toBeNull();
     // Inside the LGU the barangay is one of its list (ED-15); its case does not matter.
     expect(deliveryAddressProblem({ ...GOOD, barangay: 'Nowhere' })).toBe("Choose the barangay from the list of San Jose's barangays.");
     expect(deliveryAddressProblem({ ...GOOD, barangay: 'poblacion' })).toBeNull();
@@ -69,11 +69,11 @@ describe('the delivery address form', () => {
   it('is prefilled from the profile: their name, the account mobile, and their address', () => {
     const user = {
       firstName: 'Maria', middleName: 'Reyes', lastName: 'Santos', mobileNumber: '09181234567',
-      street: 'Purok 5', barangay: 'San Rafael', city: 'San Jose', province: 'Batangas', postalCode: '4713',
+      street: 'Purok 5', barangay: 'Bagong Silang', city: 'San Jose', province: 'Batangas', postalCode: '4227',
     } as UserAccount;
     expect(addressFromProfile(user)).toEqual({
       recipientName: 'Maria Reyes Santos', recipientMobile: '09181234567', addressLine: 'Purok 5',
-      barangay: 'San Rafael', city: 'San Jose', province: 'Batangas', postalCode: '4713', landmark: '',
+      barangay: 'Bagong Silang', city: 'San Jose', province: 'Batangas', postalCode: '4227', landmark: '',
     });
     expect(addressFromProfile(null)).toEqual(blankDeliveryAddress());
   });
@@ -97,7 +97,7 @@ describe('the delivery address form', () => {
   });
 
   it('writes the address on one line', () => {
-    expect(deliveryAddressLine(delivery())).toBe('Purok 3, Rizal St., Brgy. Poblacion, San Jose, Batangas, 4713');
+    expect(deliveryAddressLine(delivery())).toBe('Purok 3, Rizal St., Brgy. Poblacion, San Jose, Batangas, 4227');
   });
 });
 

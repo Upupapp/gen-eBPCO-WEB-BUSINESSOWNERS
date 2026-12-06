@@ -193,7 +193,7 @@ describe('ApplicationDetailsPage — receiving the permit', () => {
     receiveBy: 'delivery', canChange: false, canConfirmReceipt: true, feeNote: DELIVERY_FEE_NOTE,
     delivery: {
       status: 'out-for-delivery', recipientName: 'Juan Dela Cruz', recipientMobile: '09171234567', addressLine: 'Rizal St.',
-      barangay: 'Poblacion', city: 'Castilla', province: 'Sorsogon', postalCode: null, landmark: null,
+      barangay: 'Poblacion', city: 'San Jose', province: 'Batangas', postalCode: null, landmark: null,
       requestedAt: '2026-11-01T00:00:00.000Z', courier: 'LBC Express', trackingNumber: 'LBC123', sentOn: '2026-11-03',
       deliveredOn: null, proofReference: null, receivedAt: null, closedAt: null, closeNote: null, returnedAt: null,
       returnReason: null, closableFrom: null,

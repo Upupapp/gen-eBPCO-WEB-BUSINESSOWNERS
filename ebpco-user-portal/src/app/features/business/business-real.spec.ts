@@ -18,7 +18,7 @@ import { BusinessListPage } from './business-list.page';
 describe('BusinessStore — real edit/deactivate/reactivate', () => {
   const SUMMARY: BusinessSummary = {
     id: 'biz-real-1', name: 'Cafe', category: 'Food Service',
-    street: '1 Rizal Street', barangay: 'Mayon', city: 'Castilla', province: 'Sorsogon',
+    street: '1 Rizal Street', barangay: 'Bagong Silang', city: 'San Jose', province: 'Batangas',
     registrationNumber: 'a2323', dateRegistered: '2020-09-09', status: 'Active',
   };
 
@@ -41,7 +41,7 @@ describe('BusinessStore — real edit/deactivate/reactivate', () => {
 
     const result = await store.updateReal('biz-real-1', {
       name: 'Cafe Renamed', category: 'Food Service',
-      street: '1 Rizal Street', barangay: 'Mayon', city: 'Castilla', province: 'Sorsogon',
+      street: '1 Rizal Street', barangay: 'Bagong Silang', city: 'San Jose', province: 'Batangas',
     });
 
     expect(result.ok).toBe(true);
@@ -49,7 +49,7 @@ describe('BusinessStore — real edit/deactivate/reactivate', () => {
       id: 'biz-real-1',
       body: {
         name: 'Cafe Renamed', category: 'Food Service',
-        street: '1 Rizal Street', barangay: 'Mayon', city: 'Castilla', province: 'Sorsogon',
+        street: '1 Rizal Street', barangay: 'Bagong Silang', city: 'San Jose', province: 'Batangas',
       },
     });
     expect(store.businessById('biz-real-1')?.name).toBe('Cafe Renamed');
@@ -159,7 +159,7 @@ describe('BusinessStore — real edit/deactivate/reactivate', () => {
 describe('My Businesses: Issued before eBPCO', () => {
   const OLD: BusinessSummary = {
     id: 'biz-old', name: 'Dela Cruz Hardware', category: 'Retail',
-    street: 'Rizal St.', barangay: 'Poblacion', city: 'Castilla', province: 'Sorsogon',
+    street: 'Rizal St.', barangay: 'Poblacion', city: 'San Jose', province: 'Batangas',
     registrationNumber: 'BN-2015-11', dateRegistered: '2015-01-05', status: 'Active', importedBeforeEbpco: true,
   };
   const NEW: BusinessSummary = { ...OLD, id: 'biz-new', name: 'Cafe', importedBeforeEbpco: false };

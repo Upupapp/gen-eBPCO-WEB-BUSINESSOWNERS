@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { PermitDocumentPage } from './permit-document.page';
+import { clearLgu, installSampleLgu } from '../../core/lgu/lgu-settings.testing';
 import { ApplicationStore } from '../../core/stores/application.store';
 import { AuthService } from '../../core/session/auth.service';
 
@@ -87,7 +88,12 @@ describe('PermitDocumentPage (F-2: demo permits cannot print clean)', () => {
  * Barangay, City, Street and Province (4 Nov 2026).
  */
 describe('PermitDocumentPage (Property is where the project is)', () => {
-  afterEach(() => TestBed.resetTestingModule());
+  // The demo businesses are in the loaded LGU's own municipality (GET /lgu): the sample LGU.
+  beforeEach(() => installSampleLgu());
+  afterEach(() => {
+    TestBed.resetTestingModule();
+    clearLgu();
+  });
 
   /** The Property section's rows, as [label, value]. */
   const propertyRows = (el: HTMLElement) =>
@@ -103,20 +109,20 @@ describe('PermitDocumentPage (Property is where the project is)', () => {
       applications: { update(f: (list: Record<string, unknown>[]) => Record<string, unknown>[]): void };
     };
     store.applications.update((list) => list.map((a) => (a['id'] === 'app-seed-2'
-      ? { ...a, businessId: null, businessName: null, applyingAs: 'residential', location: '12 Rizal St., Poblacion, Castilla' }
+      ? { ...a, businessId: null, businessName: null, applyingAs: 'residential', location: '12 Rizal St., Poblacion, San Jose' }
       : a)));
     fixture.detectChanges();
 
     // The address as filed, printed once: no Barangay row repeating it (design review I3).
     expect(propertyRows(fixture.nativeElement as HTMLElement)).toEqual([
-      ['Location', '12 Rizal St., Poblacion, Castilla'],
+      ['Location', '12 Rizal St., Poblacion, San Jose'],
     ]);
   });
 
   it("falls back to the business's whole address, on one line, when the application has no location", () => {
     // app-seed-2 is Juan's Eatery (biz-2, 45 National Highway, San Isidro) and carries no location.
     expect(propertyRows(renderFor('app-seed-2').nativeElement as HTMLElement)).toEqual([
-      ['Location', '45 National Highway, San Isidro, Castilla, Sorsogon'],
+      ['Location', '45 National Highway, San Isidro, San Jose, Batangas'],
     ]);
   });
 });
@@ -213,7 +219,7 @@ describe('PermitDocumentPage (one field map)', () => {
       applications: { update(f: (list: Record<string, unknown>[]) => Record<string, unknown>[]): void };
     };
     store.applications.update((list) => list.map((a) => (a['id'] === 'app-seed-2'
-      ? { ...a, businessId: null, businessName: null, applyingAs: 'residential', location: 'Bonga, Castilla' }
+      ? { ...a, businessId: null, businessName: null, applyingAs: 'residential', location: 'Cogon, San Jose' }
       : a)));
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
@@ -254,7 +260,7 @@ describe('PermitDocumentPage (the owner as the permit was issued)', () => {
     const fixture = renderFor('app-seed-2');
     (TestBed.inject(AuthService) as unknown as { _profile: { set(u: unknown): void } })._profile.set({
       firstName: 'Ana', middleName: null, lastName: 'Cruz', mobileNumber: '09998887777',
-      street: '3 Mabini St.', barangay: 'Burabod', city: 'Castilla', province: 'Sorsogon',
+      street: '3 Mabini St.', barangay: 'Oras', city: 'San Jose', province: 'Batangas',
     });
     (TestBed.inject(ApplicationStore) as unknown as { realPermitResponses: { set(m: Record<string, unknown>): void } })
       .realPermitResponses.set({
@@ -269,12 +275,12 @@ describe('PermitDocumentPage (the owner as the permit was issued)', () => {
 
   it('prints the name, contact and address kept on the permit, not the profile as edited since', () => {
     const el = renderIssued({
-      ownerName: 'Maria Reyes Santos', ownerAddress: '12 Rizal St., Bonga, Castilla, Sorsogon', ownerContact: '09171234567',
+      ownerName: 'Maria Reyes Santos', ownerAddress: '12 Rizal St., Cogon, San Jose, Batangas', ownerContact: '09171234567',
     });
     expect(ownerRows(el).filter(([label]) => label !== 'Business name')).toEqual([
       ['Owner / Permittee name', 'Maria Reyes Santos'],
       ['Contact number', '09171234567'],
-      ['Address', '12 Rizal St., Bonga, Castilla, Sorsogon'],
+      ['Address', '12 Rizal St., Cogon, San Jose, Batangas'],
     ]);
     expect(el.textContent).not.toContain('Ana Cruz');
   });
@@ -293,7 +299,7 @@ describe('PermitDocumentPage (the owner as the permit was issued)', () => {
     expect(ownerRows(el).filter(([label]) => label !== 'Business name')).toEqual([
       ['Owner / Permittee name', 'Ana Cruz'],
       ['Contact number', '09998887777'],
-      ['Address', '3 Mabini St., Burabod, Castilla, Sorsogon'],
+      ['Address', '3 Mabini St., Oras, San Jose, Batangas'],
     ]);
   });
 });

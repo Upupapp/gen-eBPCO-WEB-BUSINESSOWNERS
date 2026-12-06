@@ -12,13 +12,13 @@ import { UserAccount } from '../../core/domain/user.model';
 
 const USER = {
   id: 'u1', firstName: 'Maria', middleName: null, lastName: 'Santos', mobileNumber: '09181234567',
-  street: 'Purok 5', barangay: 'San Rafael', city: 'Castilla', province: 'Sorsogon', postalCode: '4713',
+  street: 'Purok 5', barangay: 'Bagong Silang', city: 'San Jose', province: 'Batangas', postalCode: '4227',
 } as unknown as UserAccount;
 
 function delivery(over: Partial<DeliveryView> = {}): DeliveryView {
   return {
     status: 'requested', recipientName: 'Juan Dela Cruz', recipientMobile: '09171234567', addressLine: 'Rizal St.',
-    barangay: 'Poblacion', city: 'Castilla', province: 'Sorsogon', postalCode: null, landmark: 'Green gate',
+    barangay: 'Poblacion', city: 'San Jose', province: 'Batangas', postalCode: null, landmark: 'Green gate',
     requestedAt: '2026-11-03T01:00:00.000Z', courier: null, trackingNumber: null, sentOn: null, deliveredOn: null,
     proofReference: null, receivedAt: null, closedAt: null, closeNote: null, returnedAt: null, returnReason: null,
     closableFrom: null, ...over,
@@ -89,7 +89,7 @@ describe('PermitDeliveryComponent — Receiving your permit (migration 070)', ()
   afterEach(() => TestBed.resetTestingModule());
 
   it('a pick-up says so, and Change switches it to delivery to the citizen’s own address', async () => {
-    const next = state({ receiveBy: 'delivery', delivery: delivery({ recipientName: 'Maria Santos', city: 'Castilla' }) });
+    const next = state({ receiveBy: 'delivery', delivery: delivery({ recipientName: 'Maria Santos', city: 'San Jose' }) });
     const { fixture, calls, emitted, page } = render(state(), { setDelivery: () => of(next) });
     expect(el(fixture).querySelector('#delivery-choice')?.textContent).toContain('Pick up at the office');
 
@@ -110,8 +110,8 @@ describe('PermitDeliveryComponent — Receiving your permit (migration 070)', ()
       body: {
         receiveBy: 'delivery',
         address: {
-          recipientName: 'Maria Santos', recipientMobile: '09181234567', addressLine: 'Purok 5', barangay: 'San Rafael',
-          city: 'Castilla', province: 'Sorsogon', postalCode: '4713', landmark: null,
+          recipientName: 'Maria Santos', recipientMobile: '09181234567', addressLine: 'Purok 5', barangay: 'Bagong Silang',
+          city: 'San Jose', province: 'Batangas', postalCode: '4227', landmark: null,
         },
       },
     }]);
@@ -208,7 +208,7 @@ describe('PermitDeliveryComponent — Receiving your permit (migration 070)', ()
       receiveBy: 'delivery',
       address: {
         recipientName: 'Juan Dela Cruz', recipientMobile: '09171234567', addressLine: 'Rizal St.', barangay: 'Poblacion',
-        city: 'Castilla', province: 'Sorsogon', postalCode: '', landmark: 'Green gate',
+        city: 'San Jose', province: 'Batangas', postalCode: '', landmark: 'Green gate',
       },
     });
   });

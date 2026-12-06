@@ -17,12 +17,12 @@ describe('property-address', () => {
     setLguBarangays([]);
   });
 
-  const business = { street: '123 Rizal Street', barangay: 'Poblacion', city: 'Castilla', province: 'Sorsogon' };
+  const business = { street: '123 Rizal Street', barangay: 'Poblacion', city: 'San Jose', province: 'Batangas' };
 
   it('finds the one barangay of the loaded LGU that an address names, and guesses nothing else', () => {
-    expect(barangayIn('Purok 3, San Isidro, Castilla')).toBe('San Isidro');
+    expect(barangayIn('Purok 3, San Isidro, San Jose')).toBe('San Isidro');
     expect(barangayIn('purok 3, san isidro')).toBe('San Isidro');
-    expect(barangayIn('Sitio Malapad, Castilla, Sorsogon')).toBeNull();
+    expect(barangayIn('Sitio Malapad, San Jose, Batangas')).toBeNull();
     // Two named: not guessed.
     expect(barangayIn('Cogon Road, Poblacion')).toBeNull();
     // Part of a longer word is not a barangay.
@@ -31,8 +31,8 @@ describe('property-address', () => {
 
   it("prints the application's address once, as one Location row, over the business's", () => {
     // No Barangay row beside it: the address already names the barangay (design review I3).
-    expect(propertyRows(' 12 Rizal St., Poblacion, Castilla ', business)).toEqual([
-      { label: 'Location', value: '12 Rizal St., Poblacion, Castilla', wide: true },
+    expect(propertyRows(' 12 Rizal St., Poblacion, San Jose ', business)).toEqual([
+      { label: 'Location', value: '12 Rizal St., Poblacion, San Jose', wide: true },
     ]);
     expect(propertyRows('Lot 4, Sitio Malapad', undefined)).toEqual([
       { label: 'Location', value: 'Lot 4, Sitio Malapad', wide: true },
@@ -42,15 +42,15 @@ describe('property-address', () => {
 
   it("falls back to the business's whole address on one line, else 'Not on file'", () => {
     expect(propertyRows(null, business).map((r) => [r.label, r.value])).toEqual([
-      ['Location', '123 Rizal Street, Poblacion, Castilla, Sorsogon'],
+      ['Location', '123 Rizal Street, Poblacion, San Jose, Batangas'],
     ]);
     expect(propertyRows('   ', undefined).every((r) => r.value === 'Not on file')).toBe(true);
-    expect(propertyLine(undefined, business)).toBe('123 Rizal Street, Poblacion, Castilla, Sorsogon');
+    expect(propertyLine(undefined, business)).toBe('123 Rizal Street, Poblacion, San Jose, Batangas');
     expect(propertyLine(null, undefined)).toBe('Not on file');
   });
 
   it('joins only the parts of an address that are filled in', () => {
-    expect(addressLine(['10 Rizal Street', 'Bonga', ' ', null, 'Sorsogon'])).toBe('10 Rizal Street, Bonga, Sorsogon');
+    expect(addressLine(['10 Rizal Street', 'Cogon', ' ', null, 'Batangas'])).toBe('10 Rizal Street, Cogon, Batangas');
     expect(addressLine([undefined, ''])).toBe('');
   });
 });

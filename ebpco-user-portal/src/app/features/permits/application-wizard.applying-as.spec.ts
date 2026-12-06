@@ -118,7 +118,7 @@ describe('ApplicationWizardPage — Applying as, and an account not verified yet
   async function businessesLoaded(rows: { id: string; name: string; status: string }[]) {
     const loading = TestBed.inject(BusinessStore).refreshMine();
     http.expectOne(`${BASE}/businesses`).flush({
-      data: rows.map((r) => ({ category: 'Retail', street: 'Rizal St.', barangay: 'Poblacion', city: 'Castilla', province: 'Sorsogon',
+      data: rows.map((r) => ({ category: 'Retail', street: 'Rizal St.', barangay: 'Poblacion', city: 'San Jose', province: 'Batangas',
         registrationNumber: null, dateRegistered: null, ...r })),
       nextCursor: null,
     });

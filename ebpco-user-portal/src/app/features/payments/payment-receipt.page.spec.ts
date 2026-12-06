@@ -4,6 +4,7 @@ import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { PaymentReceiptPage } from './payment-receipt.page';
+import { clearLgu, installSampleLgu } from '../../core/lgu/lgu-settings.testing';
 import { ApplicationStore } from '../../core/stores/application.store';
 import { AuthService } from '../../core/session/auth.service';
 import { CitizenIdentityApi } from '../../core/api/citizen-identity.api';
@@ -137,6 +138,10 @@ describe('PaymentReceiptPage (task 11: cleared is earned, not inherited)', () =>
  * Province (4 Nov 2026). The business's address only when there is no location.
  */
 describe('PaymentReceiptPage — Property is where the project is', () => {
+  // The demo businesses are in the loaded LGU's own municipality (GET /lgu): the sample LGU.
+  beforeEach(() => installSampleLgu());
+  afterEach(() => clearLgu());
+
   function render(app: Record<string, unknown>) {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
@@ -169,8 +174,8 @@ describe('PaymentReceiptPage — Property is where the project is', () => {
   afterEach(() => TestBed.resetTestingModule());
 
   it("a private individual's application: the address the applicant gave, once", () => {
-    const el = render({ businessId: null, businessName: null, applyingAs: 'residential', location: '12 Rizal St., Poblacion, Castilla' });
-    expect(rows(el, 'Property')).toEqual([['Location', '12 Rizal St., Poblacion, Castilla']]);
+    const el = render({ businessId: null, businessName: null, applyingAs: 'residential', location: '12 Rizal St., Poblacion, San Jose' });
+    expect(rows(el, 'Property')).toEqual([['Location', '12 Rizal St., Poblacion, San Jose']]);
     // No "Business / Project: Residential" beside the occupancy (design review I6).
     expect(rows(el, 'Payor').map(([label]) => label)).toEqual(['Name']);
   });
@@ -178,7 +183,7 @@ describe('PaymentReceiptPage — Property is where the project is', () => {
   it("no location on the application: the business's whole address on one line, and its name", () => {
     // biz-1 is the seeded Dela Cruz Hardware & Construction Supply.
     const el = render({ businessId: 'biz-1', businessName: 'Dela Cruz Hardware', applyingAs: 'business', location: null });
-    expect(rows(el, 'Property')).toEqual([['Location', '123 Rizal Street, Poblacion, Castilla, Sorsogon']]);
+    expect(rows(el, 'Property')).toEqual([['Location', '123 Rizal Street, Poblacion, San Jose, Batangas']]);
     expect(rows(el, 'Payor')).toContainEqual(['Business name', 'Dela Cruz Hardware']);
   });
 

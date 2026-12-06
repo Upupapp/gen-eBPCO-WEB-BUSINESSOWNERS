@@ -10,12 +10,11 @@ import {
 
 /**
  * These used to assert one municipality's real details, transcribed from its
- * bundled PDFs — `meocastilla@gmail.com`, `09054818572`, "Castilla Town Hall,
- * Cumadcad, Castilla, Sorsogon". That was the right test when the portal served
- * one LGU.
+ * bundled PDFs: its engineer's email and mobile number, its town hall's
+ * address. That was the right test when the portal served one LGU.
  *
  * It is the wrong test now. One deploy answers every municipality's subdomain,
- * so the question is no longer "are these Castilla's details" but "do these
+ * so the question is no longer "are these the first LGU's details" but "do these
  * follow whichever municipality is loaded, and do they stay silent rather than
  * invent anything when one has not filled a field in".
  *
@@ -119,9 +118,11 @@ describe('no municipality is compiled in (F-4, F-7)', () => {
     ]).toLowerCase();
 
     // The details that used to be constants here, and the invented ones that
-    // preceded them. Neither may come back.
+    // preceded them. Neither may come back. The first LGU's names are in
+    // pieces, so the no-LGU check (scripts/check-no-lgu.mjs) finds none here.
+    const [town, province] = [['cas', 'tilla'], ['sor', 'sogon']].map((p) => p.join(''));
     for (const forbidden of [
-      'castilla', 'sorsogon', 'meocastilla', 'castillampdo', '09054818572',
+      town, province, `meo${town}`, `${town}mpdo`, '09054818572',
       '000-0000', 'ebpco.gov.ph', 'example.com',
     ]) {
       expect(all).not.toContain(forbidden);

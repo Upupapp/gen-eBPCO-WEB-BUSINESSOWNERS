@@ -16,7 +16,7 @@ import { AuthService } from '../../core/session/auth.service';
 function checkout(status: GcashCheckoutStatus = 'Pending'): GcashCheckoutView {
   return {
     checkoutId: 'chk-1', reference: 'GC-TEST-AB12CD34EF', amount: 6820.5, amountCentavos: 682050, status, mode: 'test',
-    merchant: 'Municipality of Castilla — eBPCO', applicationId: 'app-1', applicationReference: 'BP-2026-000123',
+    merchant: 'Municipality of San Jose — eBPCO', applicationId: 'app-1', applicationReference: 'BP-2026-000123',
     permitType: 'Building Permit', expiresAt: '2026-11-04T08:30:00.000Z', completedAt: null,
   };
 }
@@ -77,7 +77,7 @@ describe('GcashCheckoutPage', () => {
     expect(text()).toContain('This page simulates the GCash payment step, for testing. It is not GCash.');
     // The amount is the total row, under the references.
     expect(el.querySelector('.checkout-total dd')?.textContent?.trim()).toBe('₱6,820.50');
-    expect(text()).toContain('Municipality of Castilla — eBPCO');
+    expect(text()).toContain('Municipality of San Jose — eBPCO');
     expect(text()).toContain('₱6,820.50');
     expect(text()).toContain('GC-TEST-AB12CD34EF');
     expect(text()).toContain('BP-2026-000123 · Building Permit');

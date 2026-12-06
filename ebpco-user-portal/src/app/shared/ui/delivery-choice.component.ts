@@ -88,7 +88,7 @@ import { MOBILE_HINT } from '../../core/utils/format';
           <div class="field">
             <label for="delivery-postal-code">ZIP code (optional)</label>
             <input id="delivery-postal-code" class="input" maxlength="4" inputmode="numeric" autocomplete="postal-code"
-              placeholder="e.g. 4713" [(ngModel)]="value.address.postalCode" (ngModelChange)="edited.emit()" />
+              placeholder="4 digits" [(ngModel)]="value.address.postalCode" (ngModelChange)="edited.emit()" />
           </div>
           <div class="field">
             <label for="delivery-landmark">Landmark (optional)</label>
