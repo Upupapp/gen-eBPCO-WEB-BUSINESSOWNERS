@@ -7,6 +7,7 @@ import { BUSINESS_CATEGORIES, BusinessCategory } from '../../core/domain/busines
 import { lguBarangays } from '../../core/domain/ph-reference-data';
 import { ToastService } from '../../shared/ui/toast.service';
 import { registrationDateProblem, registrationNumberProblem } from '../../core/domain/registration-number';
+import { plural } from '../../core/utils/format';
 
 /**
  * BUS-004 — Edit Business.
@@ -104,8 +105,7 @@ import { registrationDateProblem, registrationNumberProblem } from '../../core/d
             <div class="callout callout-warning" style="margin-top:6px;">
               <strong class="callout-title">This will not change applications already filed.</strong>
               <p>
-                You have {{ openApplicationCount() }}
-                {{ openApplicationCount() === 1 ? 'application' : 'applications' }} in progress. The
+                You have {{ plural(openApplicationCount(), 'application') }} in progress. The
                 Municipality assessed {{ openApplicationCount() === 1 ? 'it' : 'them' }} under the
                 details on file at the time. To change the details on an application already
                 submitted, file an <strong>Amendment</strong> for it.
@@ -137,6 +137,7 @@ export class EditBusinessPage {
   private readonly applications = inject(ApplicationStore);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
+  protected readonly plural = plural;
 
   readonly categories = BUSINESS_CATEGORIES;
   // A getter, not a field: the barangays arrive from the API after the
@@ -227,6 +228,8 @@ export class EditBusinessPage {
         this.error.set(result.error);
         return;
       }
+      // A same-name warning is shown, never a refusal (standards round, ED-08).
+      for (const warning of result.warnings) this.toast.show(warning, 'info');
     } else {
       try {
         this.store.update(this.id, input);

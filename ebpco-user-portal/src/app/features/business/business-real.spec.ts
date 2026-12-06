@@ -71,6 +71,42 @@ describe('BusinessStore — real edit/deactivate/reactivate', () => {
     expect(result.error).toBe('That could not be saved.');
   });
 
+  it('collapses spaces in the name and street (never re-cases them) and passes on a same-name warning (standards round)', async () => {
+    let sent: { name?: string; street?: string } = {};
+    const store = mount({
+      configured: true,
+      listBusinesses: () => of({ data: [SUMMARY] }),
+      registerBusiness: (body) => {
+        sent = body;
+        return of({ ...SUMMARY, ...body, id: 'biz-2', warnings: [
+          { code: 'same-name', businessId: 'biz-real-1', message: 'This owner already has a business named "Cafe".' },
+        ] });
+      },
+    } as Partial<CitizenApiClient>);
+    const result = await store.registerReal({
+      name: '  cafe   de  la  Plaza ', category: 'Food Service', street: ' 1  Rizal   Street ', barangay: 'Poblacion',
+      city: 'San Jose', province: 'Batangas', registrationNumber: 'A2323', dateRegistered: '2020-09-09',
+    });
+    expect(sent.name).toBe('cafe de la Plaza');
+    expect(sent.street).toBe('1 Rizal Street');
+    expect(result).toEqual({ ok: true, id: 'biz-2', warnings: ['This owner already has a business named "Cafe".'] });
+  });
+
+  it("shows the server's 409 for a registration number on record in its own words", async () => {
+    const detail = 'This registration number is already on record for another business. If the business is yours, ask the '
+      + 'Office of the Building Official, or claim it under Records before eBPCO.';
+    const store = mount({
+      configured: true,
+      listBusinesses: () => of({ data: [] }),
+      registerBusiness: () => throwError(() => new ApiError(409, { detail }, false)),
+    } as Partial<CitizenApiClient>);
+    const result = await store.registerReal({
+      name: 'Cafe', category: 'Food Service', street: '1 Rizal Street', barangay: 'Poblacion',
+      city: 'San Jose', province: 'Batangas', registrationNumber: 'A2323', dateRegistered: '2020-09-09',
+    });
+    expect(result).toEqual({ ok: false, error: detail });
+  });
+
   it('deactivateReal marks it Inactive via the real endpoint, never a hard delete', async () => {
     let calledWith: string | null = null;
     const store = mount({

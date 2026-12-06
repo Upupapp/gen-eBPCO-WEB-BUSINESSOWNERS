@@ -6,6 +6,7 @@ import { nextId, todayIso } from '../utils/ids';
 import { CitizenApiClient } from '../api/citizen-api.client';
 import { BusinessSummary, SubmitBusinessRequest } from '../api/citizen-api.models';
 import { ApiError } from '../api/problem';
+import { collapseSpaces } from '../api/citizen-profile';
 
 /**
  * What a citizen may change about their own business.
@@ -185,11 +186,14 @@ export class BusinessStore {
    */
   async registerReal(
     request: SubmitBusinessRequest,
-  ): Promise<{ ok: true; id: string } | { ok: false; error: string }> {
+  ): Promise<{ ok: true; id: string; warnings: string[] } | { ok: false; error: string }> {
     try {
-      const summary = await firstValueFrom(this.api.registerBusiness(request));
+      // Spaces trimmed and collapsed, never re-cased (standards round, ED-11).
+      const summary = await firstValueFrom(this.api.registerBusiness({
+        ...request, name: collapseSpaces(request.name), street: collapseSpaces(request.street),
+      }));
       await this.refreshMine();
-      return { ok: true, id: summary.id };
+      return { ok: true, id: summary.id, warnings: warningsOf(summary) };
     } catch (error) {
       return { ok: false, error: this.messageFor(error) };
     }
@@ -242,12 +246,12 @@ export class BusinessStore {
   }
 
   /** `PATCH /businesses/:id` for real — the same field set `update()` above changes locally, sent to the server and the real list refreshed from its answer. */
-  async updateReal(id: string, input: EditBusinessInput): Promise<{ ok: true } | { ok: false; error: string }> {
+  async updateReal(id: string, input: EditBusinessInput): Promise<{ ok: true; warnings: string[] } | { ok: false; error: string }> {
     try {
-      await firstValueFrom(this.api.updateBusiness(id, {
-        name: input.name.trim(),
+      const saved = await firstValueFrom(this.api.updateBusiness(id, {
+        name: collapseSpaces(input.name),
         category: input.category,
-        street: input.street.trim(),
+        street: collapseSpaces(input.street),
         barangay: input.barangay.trim(),
         city: input.city.trim(),
         province: input.province.trim(),
@@ -259,7 +263,7 @@ export class BusinessStore {
           : {}),
       }));
       await this.refreshMine();
-      return { ok: true };
+      return { ok: true, warnings: warningsOf(saved) };
     } catch (error) {
       return { ok: false, error: this.messageFor(error) };
     }
@@ -292,4 +296,13 @@ export class BusinessStore {
       ? error.citizenMessage
       : 'We could not reach the Municipality’s system. Check your connection and try again.';
   }
+}
+
+/** The server's warnings on a saved business, as sentences to show; none from an older server. */
+function warningsOf(saved: unknown): string[] {
+  const list = (saved as { warnings?: unknown } | null)?.warnings;
+  if (!Array.isArray(list)) return [];
+  return list
+    .map((w) => (typeof (w as { message?: unknown })?.message === 'string' ? (w as { message: string }).message : ''))
+    .filter((m) => m !== '');
 }

@@ -6,6 +6,7 @@ import { StatusPillComponent } from '../../shared/ui/status-pill.component';
 import { applicantStatusEntry, applicantStatusLabel, applicantStatusOf } from '../../core/domain/status.model';
 import { statusEntry } from '../../core/domain/status-map';
 import { formatDate } from '../../core/utils/manila-date';
+import { businessAddressLine } from '../../core/domain/property-address';
 import { ToastService } from '../../shared/ui/toast.service';
 import { BackLinkComponent } from '../../shared/ui/back-link.component';
 import { REGISTERED_BEFORE_EBPCO_LABEL } from '../../core/domain/earlier-records';
@@ -49,9 +50,9 @@ import { REGISTERED_BEFORE_EBPCO_LABEL } from '../../core/domain/earlier-records
               >{{ changingStatus() ? 'Reactivating…' : 'Reactivate' }}</button>
             }
             @if (b.status === 'Active') {
-              <a [routerLink]="['/permits']" [queryParams]="{ businessId: b.id }" class="btn btn-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l4 4v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" /><path d="M14 3v4h4M12 12v6M9 15h6" /></svg> Apply for a permit</a>
+              <a [routerLink]="['/permits']" [queryParams]="{ businessId: b.id }" class="btn btn-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l4 4v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" /><path d="M14 3v4h4M12 12v6M9 15h6" /></svg> Apply for a Permit</a>
             } @else {
-              <button type="button" class="btn btn-primary" (click)="applyForInactive()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l4 4v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" /><path d="M14 3v4h4M12 12v6M9 15h6" /></svg> Apply for a permit</button>
+              <button type="button" class="btn btn-primary" (click)="applyForInactive()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l4 4v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" /><path d="M14 3v4h4M12 12v6M9 15h6" /></svg> Apply for a Permit</button>
             }
           </div>
         </div>
@@ -64,7 +65,7 @@ import { REGISTERED_BEFORE_EBPCO_LABEL } from '../../core/domain/earlier-records
 
         <div class="card" style="margin-bottom:16px;">
           <div class="card-title">Business address</div>
-          <p style="margin:0;">{{ b.street }}, Barangay {{ b.barangay }}, {{ b.city }}, {{ b.province }}</p>
+          <p style="margin:0;">{{ addressOf(b) }}</p>
         </div>
 
         <div class="card">
@@ -110,6 +111,7 @@ export class BusinessDetailsPage {
   private readonly toast = inject(ToastService);
 
   protected readonly formatDate = formatDate;
+  protected readonly addressOf = businessAddressLine;
   protected readonly beforeEbpco = REGISTERED_BEFORE_EBPCO_LABEL;
   protected readonly applicantStatusOf = applicantStatusOf;
   protected readonly applicantStatusLabel = applicantStatusLabel;

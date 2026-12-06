@@ -158,7 +158,9 @@ export class RegisterBusinessPage {
         this.error.set(result.error);
         return;
       }
-      this.toast.success(`${this.name} registered with the Municipality.`);
+      this.toast.success(`${this.name.replace(/\s+/g, ' ').trim()} registered with the Municipality.`);
+      // A same-name warning is shown, never a refusal (standards round, ED-08).
+      for (const warning of result.warnings) this.toast.show(warning, 'info');
       this.router.navigate(['/businesses', result.id]);
     } finally {
       this.submitting.set(false);

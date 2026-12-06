@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { BusinessStore } from '../../core/stores/business.store';
 import { BusinessCategory } from '../../core/domain/business.model';
 import { formatDate } from '../../core/utils/manila-date';
+import { businessAddressLine } from '../../core/domain/property-address';
 import { REGISTERED_BEFORE_EBPCO_LABEL } from '../../core/domain/earlier-records';
 import { colourBadgeClass } from '../../shared/ui/status-pill.component';
 import { statusEntry } from '../../core/domain/status-map';
@@ -52,7 +53,7 @@ const ICONS = {
           <h1>My Businesses</h1>
           <div class="subtitle">Manage the businesses registered under your account.</div>
         </div>
-        <a routerLink="/businesses/register" class="btn btn-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg> Register a business</a>
+        <a routerLink="/businesses/register" class="btn btn-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg> Register a Business</a>
       </div>
 
       @if (!store.usingReal()) {
@@ -103,7 +104,7 @@ const ICONS = {
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                       @for (d of icons.mapPin; track d) { <path [attr.d]="d" /> }
                     </svg>
-                    <span class="small muted">{{ b.street }}, Brgy. {{ b.barangay }}, {{ b.city }}, {{ b.province }}</span>
+                    <span class="small muted">{{ addressOf(b) }}</span>
                   </div>
                   <div class="business-meta-row">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -252,6 +253,7 @@ export class BusinessListPage {
   protected readonly formatDate = formatDate;
   protected readonly icons = ICONS;
   protected readonly beforeEbpco = REGISTERED_BEFORE_EBPCO_LABEL;
+  protected readonly addressOf = businessAddressLine;
   /** The business's status in the portal's one status palette (Active green, Inactive grey). */
   /** The business's status as the ONE status map labels and colours it. */
   protected statusClass(status: string): string { return colourBadgeClass(statusEntry('business', status).colour); }
