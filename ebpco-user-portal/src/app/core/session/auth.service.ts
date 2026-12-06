@@ -18,6 +18,8 @@ export interface RegisterPersonalInfo {
   firstName: string;
   middleName: string | null;
   lastName: string;
+  /** Jr., Sr., II, III, IV or V; null for none. Sent only when chosen (an API before the standards round refuses the field). */
+  suffix: string | null;
   dateOfBirth: string;
   sex: Sex;
   civilStatus: CivilStatus;
@@ -156,6 +158,9 @@ export class AuthService {
         // on the form itself); `undefined`, not `null`, is what a Zod
         // `.optional()` field on the wire actually means "omit this".
         ...(personal.middleName ? { middleName: personal.middleName } : {}),
+        // Standards round (6 Dec 2026): only when one was chosen. The select
+        // is offered only once the API's status map answered (the new API).
+        ...(personal.suffix ? { suffix: personal.suffix } : {}),
         street: contact.street,
         barangay: contact.barangay,
         city: contact.city,
@@ -337,7 +342,7 @@ export class AuthService {
    */
   updateProfile(
     patch: Partial<
-      Pick<UserAccount, 'firstName' | 'middleName' | 'lastName' | 'mobileNumber' | 'street' | 'barangay' | 'city' | 'province' | 'postalCode'>
+      Pick<UserAccount, 'firstName' | 'middleName' | 'lastName' | 'suffix' | 'name' | 'mobileNumber' | 'street' | 'barangay' | 'city' | 'province' | 'postalCode'>
     >,
   ): void {
     const current = this._profile();
@@ -459,6 +464,11 @@ function meResponseToAccount(me: MeResponse): UserAccount {
     firstName: me.firstName ?? '',
     middleName: me.middleName,
     lastName: me.lastName ?? '',
+    // Standards round (6 Dec 2026): the suffix, and the display name the
+    // server writes ("Juan S. Dela Cruz Jr."), shown as it comes. An older
+    // API sends neither; `fullName()` then joins the parts as saved.
+    suffix: me.suffix ?? null,
+    name: me.name ?? '',
     // Migration 038 (see class doc on AuthService). Null genuinely means NOT
     // RECORDED here, the same as the address fields below — not "never asked".
     dateOfBirth: me.dateOfBirth,

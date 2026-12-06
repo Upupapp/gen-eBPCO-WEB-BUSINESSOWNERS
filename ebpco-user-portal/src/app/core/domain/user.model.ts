@@ -22,14 +22,31 @@ export function unverifiedContact(): ContactVerification {
   return { status: 'Unverified', method: null, verifiedAt: null };
 }
 
-export type CivilStatus = 'Single' | 'Married' | 'Widowed' | 'Separated' | 'Divorced';
-export type Sex = 'Male' | 'Female' | 'Prefer not to say';
+/**
+ * Civil status and sex: the server's lists, served with the status map
+ * (`choices.civilStatus`, `choices.sex`; owner ED-16: Live-in and Annulled
+ * added, "Prefer not to say" kept). Typed as text because the list is the
+ * server's, not this portal's.
+ */
+export type CivilStatus = string;
+export type Sex = string;
+
+/** The name suffixes the server accepts (standards round, 6 Dec 2026). "None" is no suffix. */
+export const NAME_SUFFIXES: readonly string[] = ['Jr.', 'Sr.', 'II', 'III', 'IV', 'V'];
 
 export interface UserAccount {
   id: string;
   firstName: string;
   middleName: string | null;
   lastName: string;
+  /** Jr., Sr., II, III, IV or V; null for none (standards round, 6 Dec 2026). */
+  suffix: string | null;
+  /**
+   * The display name as the SERVER writes it, "Juan S. Dela Cruz Jr." (`GET
+   * /me`'s `name`). Shown as it comes: this portal never joins, splits or
+   * re-cases a name itself. '' from an API before the standards round.
+   */
+  name: string;
   dateOfBirth: string | null;
   sex: Sex | null;
   civilStatus: CivilStatus | null;
@@ -57,8 +74,14 @@ export interface UserAccount {
   registeredSince: string;
 }
 
-export function fullName(user: Pick<UserAccount, 'firstName' | 'middleName' | 'lastName'>): string {
-  return [user.firstName, user.middleName, user.lastName].filter(Boolean).join(' ');
+/**
+ * The person's name for screens: the server's own `name` (standards round,
+ * "Juan S. Dela Cruz Jr."). Only an API from before the round, which sends
+ * no `name`, gets the parts joined as they were saved, unchanged.
+ */
+export function fullName(user: Pick<UserAccount, 'firstName' | 'middleName' | 'lastName'> & Partial<Pick<UserAccount, 'name' | 'suffix'>>): string {
+  if (user.name && user.name.trim() !== '') return user.name;
+  return [user.firstName, user.middleName, user.lastName, user.suffix].filter(Boolean).join(' ');
 }
 
 // Notification preferences moved to `citizen-api.models.ts`'s

@@ -5,8 +5,12 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/session/auth.service';
 import { CitizenIdentityApi } from '../../core/api/citizen-identity.api';
-import { CivilStatus, Sex } from '../../core/domain/user.model';
-import { CapitalizeNameDirective } from '../../core/utils/capitalize-name.directive';
+import { CivilStatus, NAME_SUFFIXES, Sex } from '../../core/domain/user.model';
+import { choiceList } from '../../core/domain/status-map';
+import { StatusMapService } from '../../core/api/status-map.service';
+import { collapseSpaces } from '../../core/api/citizen-profile';
+import { MOBILE_HINT, MOBILE_PROBLEM, normaliseMobile } from '../../core/utils/format';
+import { isRealDay, manilaToday } from '../../core/utils/manila-date';
 import { lguBarangays, NATIONALITIES } from '../../core/domain/ph-reference-data';
 import { firstPasswordRejectionMessage, passwordChecks } from '../../core/domain/password-policy';
 import { MUNICIPAL_ENGINEER } from '../../core/domain/lgu-contact';
@@ -24,7 +28,7 @@ type Step = 1 | 2 | 3 | 4;
 
 @Component({
   selector: 'app-register',
-  imports: [FormsModule, RouterLink, CapitalizeNameDirective, NgTemplateOutlet, LegalModalComponent, ValidIdFieldsComponent, StepperComponent, LguSeal],
+  imports: [FormsModule, RouterLink, NgTemplateOutlet, LegalModalComponent, ValidIdFieldsComponent, StepperComponent, LguSeal],
   template: `
     <div class="auth-screen">
       <div class="card auth-card anim-pop-in">
@@ -37,19 +41,31 @@ type Step = 1 | 2 | 3 | 4;
 
         @if (step() === 1) {
           <div class="form-row">
-            <div class="field"><label for="register-first-name-1">First name<span class="required">*</span></label><input id="register-first-name-1" class="input" [(ngModel)]="firstName" appCapitalizeName /></div>
-            <div class="field"><label for="register-middle-name-2">Middle name</label><input id="register-middle-name-2" class="input" [(ngModel)]="middleName" appCapitalizeName /></div>
+            <div class="field"><label for="register-first-name-1">First name<span class="required">*</span></label><input id="register-first-name-1" class="input" [(ngModel)]="firstName" autocomplete="given-name" /></div>
+            <div class="field"><label for="register-middle-name-2">Middle name</label><input id="register-middle-name-2" class="input" [(ngModel)]="middleName" autocomplete="additional-name" /></div>
           </div>
-          <div class="field"><label for="register-last-name-3">Last name<span class="required">*</span></label><input id="register-last-name-3" class="input" [(ngModel)]="lastName" appCapitalizeName /></div>
+          <!-- Names go as typed (trimmed): the server capitalises a part typed all lower or all caps and keeps mixed case ("de la Cruz"); this form never re-cases. -->
+          <div class="form-row">
+            <div class="field"><label for="register-last-name-3">Last name<span class="required">*</span></label><input id="register-last-name-3" class="input" [(ngModel)]="lastName" autocomplete="family-name" /></div>
+            <!-- Offered once the API's status map answered: an API before the standards round refuses a suffix. -->
+            @if (statusMap.fromServer()) {
+              <div class="field">
+                <label for="register-suffix">Suffix</label>
+                <select id="register-suffix" class="input" [(ngModel)]="suffix">
+                  <option [ngValue]="null">None</option>
+                  @for (s of suffixes; track s) { <option [ngValue]="s">{{ s }}</option> }
+                </select>
+              </div>
+            }
+          </div>
           <div class="form-row">
             <div class="field"><label for="register-date-of-birth-4">Date of birth<span class="required">*</span></label><input id="register-date-of-birth-4" class="input" type="date" [(ngModel)]="dateOfBirth" /></div>
             <div class="field">
               <label for="register-sex-5">Sex<span class="required">*</span></label>
               <select id="register-sex-5" class="input" [(ngModel)]="sex">
                 <option [ngValue]="null" disabled>Select</option>
-                <option value="Male">Male</option>
-                <option value="Female">Female</option>
-                <option value="Prefer not to say">Prefer not to say</option>
+                <!-- The server's list (status map choices.sex, owner ED-16). -->
+                @for (c of sexChoices(); track c.value) { <option [ngValue]="c.value">{{ c.label }}</option> }
               </select>
             </div>
           </div>
@@ -58,11 +74,8 @@ type Step = 1 | 2 | 3 | 4;
               <label for="register-civil-status-6">Civil status<span class="required">*</span></label>
               <select id="register-civil-status-6" class="input" [(ngModel)]="civilStatus">
                 <option [ngValue]="null" disabled>Select</option>
-                <option value="Single">Single</option>
-                <option value="Married">Married</option>
-                <option value="Widowed">Widowed</option>
-                <option value="Separated">Separated</option>
-                <option value="Divorced">Divorced</option>
+                <!-- The server's list (status map choices.civilStatus: Live-in and Annulled, owner ED-16). -->
+                @for (c of civilStatusChoices(); track c.value) { <option [ngValue]="c.value">{{ c.label }}</option> }
               </select>
             </div>
             <div class="field">
@@ -122,9 +135,9 @@ type Step = 1 | 2 | 3 | 4;
           </div>
           <div class="field">
             <label for="register-mobile-number-9">Mobile number<span class="required">*</span></label>
-            <input #mobileInput id="register-mobile-number-9" class="input" type="tel" inputmode="numeric" maxlength="11"
-              placeholder="09XXXXXXXXX" [ngModel]="mobileNumber" (ngModelChange)="onMobileNumberInput($event, mobileInput)" />
-            <p class="small muted" style="margin-top:4px;">Numbers only, 11 digits starting with 09 (e.g. 09171234567).</p>
+            <input id="register-mobile-number-9" class="input" type="tel" inputmode="tel" maxlength="20" autocomplete="tel"
+              placeholder="0917 123 4567" [ngModel]="mobileNumber" (ngModelChange)="onMobileNumberInput($event)" />
+            <p class="small muted" style="margin-top:4px;">{{ mobileHint }}</p>
             @if (mobileError()) { <div class="field error" style="margin-top:6px;">{{ mobileError() }}</div> }
           </div>
           <div class="field"><label for="register-house-number-street-10">House number / street<span class="required">*</span></label><input id="register-house-number-street-10" class="input" [(ngModel)]="street" /></div>
@@ -229,7 +242,7 @@ type Step = 1 | 2 | 3 | 4;
         }
 
         <hr class="divider" />
-        <div style="text-align:center;" class="small muted">Already have an account? <a routerLink="/login">Log in</a></div>
+        <div style="text-align:center;" class="small muted">Already have an account? <a routerLink="/login">Sign in</a></div>
       </div>
       <a routerLink="/landing" class="auth-home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6" /></svg>Back to home</a>
     </div>
@@ -273,6 +286,14 @@ export class RegisterPage {
   firstName = '';
   middleName = '';
   lastName = '';
+  /** Jr., Sr., II, III, IV or V; null for None. */
+  suffix: string | null = null;
+  protected readonly suffixes = NAME_SUFFIXES;
+  protected readonly statusMap = inject(StatusMapService);
+  protected readonly mobileHint = MOBILE_HINT;
+  /** The server's lists, from the status map (bundled copy until it answers). */
+  protected sexChoices() { return choiceList('sex'); }
+  protected civilStatusChoices() { return choiceList('civilStatus'); }
   dateOfBirth = '';
   sex: Sex | null = null;
   civilStatus: CivilStatus | null = null;
@@ -333,7 +354,7 @@ export class RegisterPage {
   verificationCode = '';
 
   async sendVerificationCode(): Promise<void> {
-    if (!RegisterPage.EMAIL_PATTERN.test(this.email)) {
+    if (!RegisterPage.EMAIL_PATTERN.test(this.email.trim())) {
       this.emailError.set('Please enter a valid email address.');
       return;
     }
@@ -342,7 +363,7 @@ export class RegisterPage {
     this.codeNotice.set(null);
     this.sendingCode.set(true);
     try {
-      const result = await this.identity.requestRegistrationEmailCode(this.email);
+      const result = await this.identity.requestRegistrationEmailCode(normalisedEmail(this.email));
       if (result.kind === 'sent') {
         this.codeSent.set(true);
         this.skipVerification.set(null);
@@ -380,7 +401,7 @@ export class RegisterPage {
     this.codeNotice.set(null);
     this.confirmingCode.set(true);
     try {
-      const result = await this.identity.confirmRegistrationEmailCode(this.email, this.verificationCode);
+      const result = await this.identity.confirmRegistrationEmailCode(normalisedEmail(this.email), this.verificationCode);
       if (result.kind === 'confirmed') {
         this.emailVerified.set(true);
         this.codeSent.set(false);
@@ -394,25 +415,13 @@ export class RegisterPage {
   }
 
   /**
-   * Digits only, capped at 11 — matches the `09XXXXXXXXX` format this form
-   * actually accepts (see the regex check in `toValidId`). Sanitized on every
-   * keystroke rather than only on submit, same as a normal sign-up form's
-   * phone field.
-   *
-   * The `input` element is passed and its `.value` set directly, not left to
-   * `[ngModel]="mobileNumber"`'s own re-render. When a rejected keystroke
-   * sanitizes back to the SAME string `mobileNumber` already held (typing a
-   * letter into an empty field: '' -> '' both before and after), Angular's
-   * change detection sees no change in the bound expression and never
-   * rewrites the DOM -- so the field kept showing whatever the citizen had
-   * just typed, letters included, while the component's own `mobileNumber`
-   * was correctly empty underneath. Confirmed live: typing "sasaas" left
-   * "sasaas" sitting in the field. Setting `.value` here is unconditional,
-   * not gated on Angular detecting a change, so it always matches reality.
+   * Any Philippine way of writing a mobile is accepted (09XXXXXXXXX,
+   * +639XXXXXXXXX, 639XXXXXXXXX, with spaces or dashes; standards round,
+   * 6 Dec 2026): it is checked and sent as 09XXXXXXXXX on Continue, not
+   * filtered keystroke by keystroke.
    */
-  onMobileNumberInput(value: string, input: HTMLInputElement): void {
-    this.mobileNumber = value.replace(/\D/g, '').slice(0, 11);
-    input.value = this.mobileNumber;
+  onMobileNumberInput(value: string): void {
+    this.mobileNumber = value;
     this.mobileError.set(null);
   }
 
@@ -448,11 +457,18 @@ export class RegisterPage {
   }
 
   toContact(): void {
-    if (!this.firstName || !this.lastName || !this.dateOfBirth || !this.sex || !this.civilStatus || !this.nationality) {
+    // A name of only spaces is no name (ED-03).
+    if (!collapseSpaces(this.firstName) || !collapseSpaces(this.lastName) || !this.dateOfBirth || !this.sex || !this.civilStatus || !this.nationality) {
       this.error.set('Please complete all required fields.');
       return;
     }
-    const age = this.ageFrom(this.dateOfBirth);
+    // The server's own birth-date rule (standards round): a real day, not in
+    // the future, 18 or over on the Manila day.
+    if (!isRealDay(this.dateOfBirth) || this.dateOfBirth < '1900-01-01' || this.dateOfBirth > manilaToday()) {
+      this.error.set('Enter your date of birth as a real day, not in the future.');
+      return;
+    }
+    const age = ageOn(this.dateOfBirth, manilaToday());
     if (age < 18) {
       this.error.set('You must be at least 18 years old to register.');
       return;
@@ -465,15 +481,6 @@ export class RegisterPage {
     this.step.set(2);
   }
 
-  private ageFrom(dob: string): number {
-    const birth = new Date(dob);
-    const now = new Date();
-    let age = now.getFullYear() - birth.getFullYear();
-    if (now.getMonth() < birth.getMonth() || (now.getMonth() === birth.getMonth() && now.getDate() < birth.getDate())) {
-      age -= 1;
-    }
-    return age;
-  }
 
   /** Same shape the server itself enforces (`z.string().email()`, auth.controller.ts) — this
    *  is a UX shortcut so a typo is caught on this step instead of after Step 5's password
@@ -500,12 +507,12 @@ export class RegisterPage {
       this.error.set(`${firstMissing[1]} is required.`);
       return;
     }
-    if (!RegisterPage.EMAIL_PATTERN.test(this.email)) {
+    if (!RegisterPage.EMAIL_PATTERN.test(this.email.trim())) {
       this.emailError.set('Please enter a valid email address.');
       return;
     }
-    if (!/^09\d{9}$/.test(this.mobileNumber)) {
-      this.mobileError.set('Mobile number must be in the format 09XXXXXXXXX.');
+    if (normaliseMobile(this.mobileNumber) === null) {
+      this.mobileError.set(MOBILE_PROBLEM);
       return;
     }
     if (!/^\d{4}$/.test(this.postalCode)) {
@@ -563,18 +570,21 @@ export class RegisterPage {
     try {
       const result = await this.auth.register(
         {
-          firstName: this.firstName,
-          middleName: this.middleName || null,
-          lastName: this.lastName,
+          // Trimmed with spaces collapsed, never re-cased (standards round).
+          firstName: collapseSpaces(this.firstName),
+          middleName: collapseSpaces(this.middleName) || null,
+          lastName: collapseSpaces(this.lastName),
+          suffix: this.statusMap.fromServer() ? this.suffix : null,
           dateOfBirth: this.dateOfBirth,
           sex: this.sex!,
           civilStatus: this.civilStatus!,
           nationality: this.nationality === 'Other' ? this.otherNationality.trim() : this.nationality,
         },
         {
-          email: this.email,
-          mobileNumber: this.mobileNumber,
-          street: this.street,
+          email: normalisedEmail(this.email),
+          // Stored as 09XXXXXXXXX on every path (standards round, ED-09).
+          mobileNumber: normaliseMobile(this.mobileNumber)!,
+          street: collapseSpaces(this.street),
           barangay: this.barangay,
           city: this.city,
           province: this.province,
@@ -604,11 +614,23 @@ export class RegisterPage {
    */
   private async sendIdAfterSignUp(): Promise<void> {
     try {
-      const signedIn = await this.auth.login(this.email, this.password);
+      const signedIn = await this.auth.login(normalisedEmail(this.email), this.password);
       if (!signedIn.ok) return;
       await this.auth.submitVerification(await this.idDraft.toRequest());
     } catch {
       // See above: the success page says what to do next.
     }
   }
+}
+
+/** Emails are stored lower-cased and trimmed (standards round, ED-11). */
+function normalisedEmail(email: string): string {
+  return email.trim().toLowerCase();
+}
+
+/** Whole years from a YYYY-MM-DD birth date to a YYYY-MM-DD day (both calendar days, no time zone). */
+export function ageOn(dateOfBirth: string, today: string): number {
+  const [by, bm, bd] = dateOfBirth.split('-').map(Number);
+  const [ty, tm, td] = today.split('-').map(Number);
+  return ty - by - (tm < bm || (tm === bm && td < bd) ? 1 : 0);
 }

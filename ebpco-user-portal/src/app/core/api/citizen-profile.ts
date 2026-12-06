@@ -1,3 +1,4 @@
+import { MOBILE_PROBLEM, normaliseMobile, orDash } from '../utils/format';
 import { AccountVerification, RegisteredAs } from '../domain/account-verification';
 
 /**
@@ -15,6 +16,12 @@ export interface CitizenProfile {
   firstName: string | null;
   middleName: string | null;
   lastName: string | null;
+  /** Standards round (6 Dec 2026): Jr., Sr., II, III, IV or V; null for none. Absent from an older API. */
+  suffix?: string | null;
+  /** The display name the server writes, "Juan S. Dela Cruz Jr."; show it as it comes. Absent from an older API. */
+  name?: string | null;
+  /** The sorted name, "Dela Cruz, Juan S. Jr." Absent from an older API. */
+  nameSort?: string | null;
   mobileNumber: string | null;
   street: string | null;
   barangay: string | null;
@@ -84,6 +91,8 @@ export type ProfileRectification = Partial<{
   firstName: string;
   middleName: string | null;
   lastName: string;
+  /** Sent only to an API from the standards round on (an older one's `.strict()` refuses it). */
+  suffix: string | null;
   mobileNumber: string;
   street: string | null;
   barangay: string | null;
@@ -93,8 +102,19 @@ export type ProfileRectification = Partial<{
 }>;
 
 /** Fields that may be cleared outright. Names cannot: an account needs one. */
-const CLEARABLE = ['middleName', 'street', 'barangay', 'city', 'province', 'postalCode'] as const;
+const CLEARABLE = ['middleName', 'suffix', 'street', 'barangay', 'city', 'province', 'postalCode'] as const;
 const REQUIRED = ['firstName', 'lastName', 'mobileNumber'] as const;
+
+/** Trimmed, inner spaces collapsed: never re-cased (the server keeps mixed case as typed, standards round). */
+export function collapseSpaces(value: string | null | undefined): string {
+  return (value ?? '').replace(/\s+/g, ' ').trim();
+}
+
+/** Two mobiles are the same number however each is written. */
+function sameValue(key: string, a: string, b: string | null | undefined): boolean {
+  if (key === 'mobileNumber') return (normaliseMobile(a) ?? a) === (normaliseMobile(b) ?? b ?? '');
+  return a === (b ?? '');
+}
 
 /**
  * Build the patch from what the citizen actually changed.
@@ -108,6 +128,10 @@ const REQUIRED = ['firstName', 'lastName', 'mobileNumber'] as const;
  * Unchanged fields are omitted rather than echoed back. Sending the whole
  * profile every time would overwrite a field a second device changed in the
  * meantime with a value this screen loaded before it happened.
+ *
+ * Standards round (6 Dec 2026): text is trimmed with its spaces collapsed,
+ * never re-cased; a mobile written any Philippine way goes as 09XXXXXXXXX and
+ * the same number written another way is not a change.
  */
 export function buildRectification(
   original: CitizenProfile,
@@ -116,19 +140,20 @@ export function buildRectification(
   const patch: Record<string, string | null> = {};
 
   for (const key of REQUIRED) {
-    const next = (edited[key] ?? '').trim();
-    if (next && next !== (original[key] ?? '')) patch[key] = next;
+    const next = collapseSpaces(edited[key]);
+    if (!next || sameValue(key, next, original[key])) continue;
+    patch[key] = key === 'mobileNumber' ? normaliseMobile(next) ?? next : next;
   }
 
   for (const key of CLEARABLE) {
     const raw = edited[key];
     if (raw === undefined) continue;
-    const next = raw.trim();
+    const next = collapseSpaces(raw);
     const before = original[key];
     if (next === '') {
       // Emptied. Only a change if something was there — clearing an already
       // empty field is not a correction, and would make every save a write.
-      if (before !== null && before !== undefined) patch[key] = null;
+      if (before !== null && before !== undefined && before !== '') patch[key] = null;
     } else if (next !== before) {
       patch[key] = next;
     }
@@ -137,18 +162,21 @@ export function buildRectification(
   return patch as ProfileRectification;
 }
 
-/** The server's own rules, checked here so a citizen is told before a round trip. */
 export const POSTAL_CODE = /^[0-9]{4}$/;
-export const MOBILE_NUMBER = /^(09\d{9}|\+639\d{9})$/;
 
+/**
+ * Checks the patch before it is sent. Mobiles are checked by the server's
+ * own rule (any Philippine way of writing one, standards round), no longer
+ * the old "09XXXXXXXXX or +639XXXXXXXXX only", which refused 639XXXXXXXXX.
+ */
 export function rectificationProblem(patch: ProfileRectification): string | null {
   if (patch.postalCode != null && !POSTAL_CODE.test(patch.postalCode)) {
     // "An address the office cannot post to is worse than none, because it
     // gets acted on."
     return 'A Philippine postal code is four digits.';
   }
-  if (patch.mobileNumber != null && !MOBILE_NUMBER.test(patch.mobileNumber)) {
-    return 'Enter a mobile number as 09XXXXXXXXX or +639XXXXXXXXX.';
+  if (patch.mobileNumber != null && normaliseMobile(patch.mobileNumber) === null) {
+    return MOBILE_PROBLEM;
   }
   return null;
 }
@@ -161,5 +189,6 @@ export function rectificationProblem(patch: ProfileRectification): string | null
  * decision they were never given the chance to make.
  */
 export function heldValue(v: string | null): string {
-  return v === null || v === '' ? 'Not recorded' : v;
+  // "—" on screen for a value not on file (standards round, EV-17).
+  return orDash(v);
 }

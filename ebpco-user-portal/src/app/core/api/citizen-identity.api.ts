@@ -43,6 +43,8 @@ export interface RegisterInput {
    * validated.
    */
   middleName?: string;
+  /** Standards round (6 Dec 2026): Jr., Sr., II, III, IV or V. Omitted for none (an older API's `.strict()` refuses it). */
+  suffix?: string;
   street?: string;
   barangay?: string;
   city?: string;

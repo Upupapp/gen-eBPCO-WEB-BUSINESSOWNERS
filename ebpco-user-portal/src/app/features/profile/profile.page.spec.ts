@@ -139,7 +139,7 @@ describe('ProfilePage (preferences round-trip through the real backend)', () => 
     const labels = [...(fixture.nativeElement as HTMLElement).querySelectorAll('button')].map(
       (b) => b.textContent?.trim() ?? '',
     );
-    expect(labels).toContain('Save preferences');
+    expect(labels).toContain('Save Preferences');
     http.verify();
   });
 
@@ -347,18 +347,18 @@ describe('ProfilePage (verify my email)', () => {
     Array.from(el.querySelectorAll('button')).find((b) => b.textContent?.includes(text)) as HTMLButtonElement | undefined;
 
   it('offers it only while the email is unconfirmed', async () => {
-    expect(button((await setup(true)).el, 'Verify my email')).toBeUndefined();
+    expect(button((await setup(true)).el, 'Verify My Email')).toBeUndefined();
     TestBed.resetTestingModule();
-    expect(button((await setup(false)).el, 'Verify my email')).toBeTruthy();
+    expect(button((await setup(false)).el, 'Verify My Email')).toBeTruthy();
   });
 
   it('sends a code, refuses a wrong one in the words the server uses, and confirms the right one', async () => {
     const { fixture, el } = await setup(false);
     const stable = async () => { await fixture.whenStable(); fixture.detectChanges(); };
 
-    button(el, 'Verify my email')!.click();
+    button(el, 'Verify My Email')!.click();
     fixture.detectChanges();
-    button(el, 'Send code')!.click();
+    button(el, 'Send Code')!.click();
     await stable();
     expect(el.textContent).toContain('A 6-digit code was sent');
 
@@ -375,7 +375,7 @@ describe('ProfilePage (verify my email)', () => {
     await stable();
     await stable();
     expect(el.querySelector('.profile-email-status')?.textContent).toMatch(/\bVerified\b/);
-    expect(button(el, 'Verify my email')).toBeUndefined();
+    expect(button(el, 'Verify My Email')).toBeUndefined();
   });
 });
 
@@ -416,7 +416,7 @@ describe('ProfilePage (account verification)', () => {
     const { el } = await setup('unsubmitted');
     expect(section(el)?.textContent).toContain('Not Submitted');
     expect(section(el)?.querySelectorAll('input[type="file"]').length).toBe(2);
-    expect(section(el)?.textContent).toContain('Send ID for verification');
+    expect(section(el)?.textContent).toContain('Send ID for Verification');
   });
 
   it('an ID that was not accepted shows the officer’s reason, word for word, and the form to upload again', async () => {

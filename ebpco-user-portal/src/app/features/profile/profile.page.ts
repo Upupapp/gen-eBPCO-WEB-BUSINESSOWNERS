@@ -13,21 +13,24 @@ import {
   ErasureReceipt, ExportStatusResult, NotificationCategory, NotificationPreferencesResponse,
 } from '../../core/api/citizen-api.models';
 import { firstValueFrom } from 'rxjs';
-import { formatDateTime } from '../../core/utils/ids';
-import { CapitalizeNameDirective } from '../../core/utils/capitalize-name.directive';
+import { formatDate, formatDateTime } from '../../core/utils/manila-date';
+import { MOBILE_HINT, formatMobile } from '../../core/utils/format';
+import { NAME_SUFFIXES, fullName } from '../../core/domain/user.model';
+import { StatusMapService } from '../../core/api/status-map.service';
 import { LegalDocument, LegalModalComponent } from '../../shared/ui/legal-modal.component';
 import { ConfirmModalComponent } from '../../shared/ui/confirm-modal.component';
 import { lguBarangays } from '../../core/domain/ph-reference-data';
 import {
-  AccountVerificationStatus, rejectedHeadline, verificationStatusLabel,
+  AccountVerificationStatus, rejectedHeadline, verificationStatusEntry, verificationStatusLabel,
 } from '../../core/domain/account-verification';
 import { ValidIdDraft, ValidIdFieldsComponent } from '../../shared/ui/valid-id-fields.component';
+import { colourBadgeClass } from '../../shared/ui/status-pill.component';
 
 type Tab = 'profile' | 'password' | 'notifications' | 'privacy' | 'legal';
 
 @Component({
   selector: 'app-profile',
-  imports: [FormsModule, CapitalizeNameDirective, LegalModalComponent, ConfirmModalComponent, ValidIdFieldsComponent],
+  imports: [FormsModule, LegalModalComponent, ConfirmModalComponent, ValidIdFieldsComponent],
   templateUrl: './profile.page.html',
   styleUrl: './profile.page.scss',
 })
@@ -72,7 +75,7 @@ export class ProfilePage {
   private heldProfile(): CitizenProfile {
     const u = this.auth.currentUser()!;
     return {
-      firstName: u.firstName, middleName: u.middleName ?? null, lastName: u.lastName,
+      firstName: u.firstName, middleName: u.middleName ?? null, lastName: u.lastName, suffix: u.suffix ?? null,
       mobileNumber: u.mobileNumber, street: u.street || null, barangay: u.barangay || null,
       city: u.city || null, province: u.province || null, postalCode: u.postalCode || null,
       dateOfBirth: u.dateOfBirth, sex: u.sex, civilStatus: u.civilStatus,
@@ -83,7 +86,16 @@ export class ProfilePage {
   firstName = this.u.firstName;
   middleName = this.u.middleName ?? '';
   lastName = this.u.lastName;
-  mobileNumber = this.u.mobileNumber;
+  /** '' for None (standards round, 6 Dec 2026). */
+  suffix = this.u.suffix ?? '';
+  /** Shown as "0917 123 4567"; any Philippine way of writing it is accepted and sent as 09XXXXXXXXX. */
+  mobileNumber = this.u.mobileNumber ? formatMobile(this.u.mobileNumber) : '';
+  protected readonly suffixOptions = withHeld(NAME_SUFFIXES, this.suffix);
+  protected readonly statusMap = inject(StatusMapService);
+  protected readonly mobileHint = MOBILE_HINT;
+  protected readonly formatDate = formatDate;
+  /** The name as the server writes it ("Juan S. Dela Cruz Jr."), never joined or re-cased here. */
+  protected readonly displayName = fullName;
   street = this.u.street;
   barangay = this.u.barangay;
   city = this.u.city;
@@ -190,12 +202,7 @@ export class ProfilePage {
   protected readonly rejectedHeadline = rejectedHeadline;
 
   protected verificationBadge(status: AccountVerificationStatus): string {
-    switch (status) {
-      case 'verified': return 'badge-green';
-      case 'pending': return 'badge-indigo';
-      case 'rejected': return 'badge-red';
-      default: return 'badge-amber';
-    }
+    return colourBadgeClass(verificationStatusEntry(status).colour);
   }
 
   protected async sendId(): Promise<void> {
@@ -393,6 +400,7 @@ export class ProfilePage {
       firstName: this.firstName,
       middleName: this.middleName || null,
       lastName: this.lastName,
+      suffix: this.suffix || null,
       mobileNumber: this.mobileNumber,
       street: this.street,
       barangay: this.barangay,
@@ -408,6 +416,9 @@ export class ProfilePage {
     // be able to remove it.
     const patch = buildRectification(before, {
       firstName: this.firstName, middleName: this.middleName, lastName: this.lastName,
+      // An API before the standards round refuses `suffix`; the select is
+      // only offered once the new API's status map answered.
+      ...(this.statusMap.fromServer() ? { suffix: this.suffix } : {}),
       mobileNumber: this.mobileNumber, street: this.street, barangay: this.barangay,
       city: this.city, province: this.province, postalCode: this.postalCode,
     });
@@ -440,7 +451,26 @@ export class ProfilePage {
       // surfaced. The LGU does not verify mobile numbers, so telling a
       // citizen their new number is "unverified" would name a state nothing
       // ever confirms.
-      next: () => this.toast.success('Sent to the Municipality.'),
+      next: (saved) => {
+        // Show what the server SAVED: its normaliser trims names and
+        // capitalises a part typed all lower or all caps, and writes the
+        // display `name` (standards round). An older API sends no `name`.
+        this.auth.updateProfile({
+          firstName: saved.firstName ?? this.firstName,
+          middleName: saved.middleName ?? null,
+          lastName: saved.lastName ?? this.lastName,
+          suffix: saved.suffix ?? null,
+          name: saved.name ?? '',
+          mobileNumber: saved.mobileNumber ?? this.mobileNumber,
+        });
+        this.firstName = saved.firstName ?? this.firstName;
+        this.middleName = saved.middleName ?? '';
+        this.lastName = saved.lastName ?? this.lastName;
+        this.suffix = saved.suffix ?? '';
+        if (saved.mobileNumber) this.mobileNumber = formatMobile(saved.mobileNumber);
+        this.initials.set(this.computeInitials());
+        this.toast.success('Sent to the Municipality.');
+      },
       error: (e) =>
         this.saveError.set(
           e instanceof ApiError

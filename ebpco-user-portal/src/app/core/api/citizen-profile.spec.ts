@@ -1,6 +1,6 @@
 import {
   buildRectification, rectificationProblem, heldValue, CitizenProfile,
-  POSTAL_CODE, MOBILE_NUMBER,
+  POSTAL_CODE,
   MeResponse, RectificationResult,
 } from './citizen-profile';
 import { CONTRACT_SAMPLES } from './contract-samples.fixture';
@@ -81,26 +81,37 @@ describe("The server's own rules, checked before the round trip", () => {
     expect(rectificationProblem({ postalCode: null })).toBeNull();
   });
 
-  it('a mobile number is 09XXXXXXXXX or +639XXXXXXXXX', () => {
-    expect(MOBILE_NUMBER.test('09171234567')).toBe(true);
-    expect(MOBILE_NUMBER.test('+639171234567')).toBe(true);
-    expect(MOBILE_NUMBER.test('0917123456')).toBe(false);
-    expect(MOBILE_NUMBER.test('639171234567')).toBe(false);
-    expect(rectificationProblem({ mobileNumber: '12345' })).toMatch(/09XXXXXXXXX/);
+  it('a mobile number may be written any Philippine way (standards round): 639XXXXXXXXX is no longer refused', () => {
+    expect(rectificationProblem({ mobileNumber: '09171234567' })).toBeNull();
+    expect(rectificationProblem({ mobileNumber: '+639171234567' })).toBeNull();
+    expect(rectificationProblem({ mobileNumber: '639171234567' })).toBeNull();
+    expect(rectificationProblem({ mobileNumber: '0917 123 4567' })).toBeNull();
+    expect(rectificationProblem({ mobileNumber: '0917123456' })).toMatch(/0917 123 4567/);
+    expect(rectificationProblem({ mobileNumber: '12345' })).toMatch(/Philippine mobile/);
   });
 
-  it('the patterns match the server schema byte for byte', () => {
+  it('sends a changed mobile as 09XXXXXXXXX, and the same number written another way is no change', () => {
+    expect(buildRectification(held, form({ mobileNumber: '+63 917 000 0000' })).mobileNumber).toBe('09170000000');
+    expect(buildRectification({ ...held, mobileNumber: '09171112222' }, form({ mobileNumber: '0917 111 2222' }))).toEqual({});
+  });
+
+  it('trims and collapses names but never re-cases them; a suffix can be set and cleared', () => {
+    expect(buildRectification(held, form({ lastName: '  de la   Cruz ' })).lastName).toBe('de la Cruz');
+    expect(buildRectification(held, form({ suffix: 'Jr.' })).suffix).toBe('Jr.');
+    expect(buildRectification({ ...held, suffix: 'Jr.' }, form({ suffix: '' })).suffix).toBeNull();
+  });
+
+  it('the postal code pattern matches the server schema byte for byte', () => {
     expect(POSTAL_CODE.source).toBe('^[0-9]{4}$');
-    expect(MOBILE_NUMBER.source).toBe('^(09\\d{9}|\\+639\\d{9})$');
   });
 });
 
 describe('A value the office does not hold', () => {
-  it('reads as NOT RECORDED, never as an empty answer the citizen gave', () => {
+  it('reads as "—" (the one empty value, standards round), never as an empty answer the citizen gave', () => {
     // Nobody has ever been asked for these fields. Rendering null as "left
     // empty" reports a decision the citizen was never offered.
-    expect(heldValue(null)).toBe('Not recorded');
-    expect(heldValue('')).toBe('Not recorded');
+    expect(heldValue(null)).toBe('—');
+    expect(heldValue('')).toBe('—');
     expect(heldValue('Purok 3')).toBe('Purok 3');
   });
 });
@@ -144,7 +155,7 @@ describe('The recorded /me bytes', () => {
     // Every address field on GET /me is null in the sample: nobody has been
     // asked for one. That is the absence of a question, not an empty answer.
     expect(meApplicant.street).toBeNull();
-    expect(heldValue(meApplicant.street)).toBe('Not recorded');
+    expect(heldValue(meApplicant.street)).toBe('—');
     expect(heldValue(meRectify.street)).toBe('12 Rizal Street');
   });
 

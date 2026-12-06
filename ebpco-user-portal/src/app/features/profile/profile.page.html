@@ -23,11 +23,11 @@
             </svg>
           </label>
         </div>
-        <h2 class="profile-side-name">{{ u.firstName }} {{ u.lastName }}</h2>
+        <h2 class="profile-side-name">{{ displayName(u) }}</h2>
         <div class="small muted profile-side-email">{{ u.email }}</div>
         @if (auth.photoUrl()) {
           <button type="button" class="btn btn-secondary btn-sm btn-block profile-remove-photo" [disabled]="photoBusy()" (click)="removePhoto()">
-            {{ photoBusy() ? 'Working…' : 'Remove photo' }}
+            {{ photoBusy() ? 'Working…' : 'Remove Photo' }}
           </button>
         }
 
@@ -55,14 +55,14 @@
         @if (u.emailVerification.status !== 'Verified') {
           @if (!verifyOpen()) {
             <button type="button" class="btn btn-secondary btn-sm btn-block profile-verify-open" (click)="verifyOpen.set(true)">
-              Verify my email
+              Verify My Email
             </button>
           } @else {
             <div class="profile-verify" role="region" aria-label="Verify my email">
               <p class="small">We will send a 6-digit code to <strong>{{ u.email }}</strong>. Enter it here to confirm the address is yours.</p>
               <button type="button" class="btn btn-sm btn-block" [class.btn-primary]="!verifyCodeSent()" [class.btn-secondary]="verifyCodeSent()"
                       [disabled]="verifySending()" (click)="sendEmailCode()">
-                {{ verifySending() ? 'Sending…' : (verifyCodeSent() ? 'Send a new code' : 'Send code') }}
+                {{ verifySending() ? 'Sending…' : (verifyCodeSent() ? 'Send a New Code' : 'Send Code') }}
               </button>
               @if (verifyCodeSent()) {
                 <div class="profile-verify-row">
@@ -123,12 +123,12 @@
             }
             @if (v.status !== 'verified') {
               @if (v.status === 'pending' && !replaceIdOpen()) {
-                <button type="button" class="btn btn-secondary btn-sm" (click)="replaceIdOpen.set(true)">Send a different ID</button>
+                <button type="button" class="btn btn-secondary btn-sm" (click)="replaceIdOpen.set(true)">Send a Different ID</button>
               } @else {
                 <app-valid-id-fields [draft]="idDraft" prefix="profile-id" [disabled]="idSending()" />
                 @if (idError(); as err) { <div class="field error">{{ err }}</div> }
                 <button type="button" class="btn btn-primary" [disabled]="idSending()" (click)="sendId()">
-                  {{ idSending() ? 'Sending…' : 'Send ID for verification' }}
+                  {{ idSending() ? 'Sending…' : 'Send ID for Verification' }}
                 </button>
               }
             }
@@ -147,15 +147,27 @@
         @if (tab() === 'profile') {
           <div class="card">
             <div class="form-row">
-              <div class="field"><label for="profile-first-name-1">First name</label><input id="profile-first-name-1" class="input" [(ngModel)]="firstName" appCapitalizeName /></div>
-              <div class="field"><label for="profile-middle-name-2">Middle name</label><input id="profile-middle-name-2" class="input" [(ngModel)]="middleName" appCapitalizeName /></div>
+              <div class="field"><label for="profile-first-name-1">First name</label><input id="profile-first-name-1" class="input" [(ngModel)]="firstName" autocomplete="given-name" /></div>
+              <div class="field"><label for="profile-middle-name-2">Middle name</label><input id="profile-middle-name-2" class="input" [(ngModel)]="middleName" autocomplete="additional-name" /></div>
             </div>
             <div class="form-row">
-              <div class="field"><label for="profile-last-name-3">Last name</label><input id="profile-last-name-3" class="input" [(ngModel)]="lastName" appCapitalizeName /></div>
+              <div class="field"><label for="profile-last-name-3">Last name</label><input id="profile-last-name-3" class="input" [(ngModel)]="lastName" autocomplete="family-name" /></div>
+              <!-- Offered once the API's status map answered: an API before the standards round refuses a suffix. -->
+              @if (statusMap.fromServer()) {
+                <div class="field">
+                  <label for="profile-suffix">Suffix</label>
+                  <select id="profile-suffix" class="input" [(ngModel)]="suffix">
+                    <option value="">None</option>
+                    @for (s of suffixOptions; track s) { <option [value]="s">{{ s }}</option> }
+                  </select>
+                </div>
+              }
+            </div>
+            <div class="form-row">
               <div class="field"><label for="profile-email-read-only-4">Email <span class="small muted">(read-only)</span></label><input id="profile-email-read-only-4" class="input" [value]="u.email" disabled /></div>
             </div>
             <div class="form-row">
-              <div class="field"><label for="profile-mobile-number-5">Mobile number</label><input id="profile-mobile-number-5" class="input" [(ngModel)]="mobileNumber" /></div>
+              <div class="field"><label for="profile-mobile-number-5">Mobile number</label><input id="profile-mobile-number-5" class="input" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="0917 123 4567" [(ngModel)]="mobileNumber" /><span class="hint">{{ mobileHint }}</span></div>
               <div class="field">
                 <label for="profile-address-6">Address</label>
                 <input id="profile-address-6" class="input" [(ngModel)]="street" [attr.aria-describedby]="addressNeverRecorded() ? 'profile-address-help' : null" />
@@ -204,7 +216,7 @@
                   }
                 </select>
               </div>
-              <div class="field"><label for="profile-zip-code-10">ZIP code</label><input id="profile-zip-code-10" class="input" [(ngModel)]="postalCode" /></div>
+              <div class="field"><label for="profile-zip-code-10">ZIP code</label><input id="profile-zip-code-10" class="input" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" [(ngModel)]="postalCode" /></div>
             </div>
 
             <!--
@@ -216,7 +228,7 @@
               does not have this," which is the opposite of true.
             -->
             <div class="form-row">
-              <div class="field"><label for="profile-dob-20">Date of birth <span class="small muted">(read-only)</span></label><input id="profile-dob-20" class="input" [value]="heldValue(u.dateOfBirth)" disabled /></div>
+              <div class="field"><label for="profile-dob-20">Date of birth <span class="small muted">(read-only)</span></label><input id="profile-dob-20" class="input" [value]="formatDate(u.dateOfBirth)" disabled /></div>
               <div class="field"><label for="profile-sex-21">Sex <span class="small muted">(read-only)</span></label><input id="profile-sex-21" class="input" [value]="heldValue(u.sex)" disabled /></div>
             </div>
             <div class="form-row">
@@ -252,7 +264,7 @@
               </div>
             }
             <div class="form-footer">
-              <button class="btn btn-primary" (click)="saveProfile()">Save changes</button>
+              <button class="btn btn-primary" (click)="saveProfile()">Save Changes</button>
             </div>
           </div>
         }
@@ -268,7 +280,7 @@
             <div class="form-footer">
               <span class="small muted form-footer-note">Changing your password signs you out everywhere, including this tab — you'll sign in again with the new one.</span>
               <button class="btn btn-primary" [disabled]="changingPassword()" (click)="changePassword()">
-                {{ changingPassword() ? 'Updating…' : 'Update password' }}
+                {{ changingPassword() ? 'Updating…' : 'Update Password' }}
               </button>
             </div>
           </div>
@@ -345,7 +357,7 @@
 
               <div class="form-footer">
                 <button class="btn btn-primary" [disabled]="preferencesBusy()" (click)="savePreferences()">
-                  {{ preferencesBusy() ? 'Saving…' : 'Save preferences' }}
+                  {{ preferencesBusy() ? 'Saving…' : 'Save Preferences' }}
                 </button>
               </div>
             } @else {
@@ -367,7 +379,7 @@
             } @else {
               @if (!exportRequestId()) {
                 <button class="btn btn-primary" [disabled]="exportBusy()" (click)="requestExport()">
-                  {{ exportBusy() ? 'Requesting…' : 'Request my data' }}
+                  {{ exportBusy() ? 'Requesting…' : 'Request My Data' }}
                 </button>
               } @else {
                 <div class="card" style="background:var(--secondary-50);">
@@ -375,10 +387,10 @@
                     Request status: <strong>{{ exportStatus()?.status ?? 'checking…' }}</strong>
                   </p>
                   @if (exportDownloadUrl(); as url) {
-                    <a [href]="url" target="_blank" rel="noopener" class="btn btn-primary btn-sm">Download my data</a>
+                    <a [href]="url" target="_blank" rel="noopener" class="btn btn-primary btn-sm">Download My Data</a>
                   } @else {
                     <button class="btn btn-secondary btn-sm" [disabled]="exportBusy()" (click)="checkExportStatus()">
-                      {{ exportBusy() ? 'Checking…' : 'Check status' }}
+                      {{ exportBusy() ? 'Checking…' : 'Check Status' }}
                     </button>
                     <p class="small muted" style="margin-top:8px;">
                       This can take a while to produce. Come back and check status again later —
@@ -417,7 +429,7 @@
               </div>
               @if (deleteError(); as err) { <div class="field error">{{ err }}</div> }
               <button class="btn btn-danger" [disabled]="deleteBusy()" (click)="requestEraseAccount()">
-                {{ deleteBusy() ? 'Deleting…' : 'Permanently delete my account' }}
+                {{ deleteBusy() ? 'Deleting…' : 'Permanently Delete My Account' }}
               </button>
               @if (showDeleteConfirm()) {
                 <app-confirm-modal
@@ -438,10 +450,10 @@
           <div class="card">
             <h4>Terms &amp; Conditions</h4>
             <p class="small muted">{{ termsText }}</p>
-            <button type="button" class="link-button small" (click)="openLegalModal.set('terms')">Read full Terms &amp; Conditions</button>
+            <button type="button" class="link-button small" (click)="openLegalModal.set('terms')">Read Full Terms &amp; Conditions</button>
             <h4 style="margin-top:16px;">Privacy Policy</h4>
             <p class="small muted">{{ privacyText }}</p>
-            <button type="button" class="link-button small" (click)="openLegalModal.set('privacy')">Read full Privacy Policy</button>
+            <button type="button" class="link-button small" (click)="openLegalModal.set('privacy')">Read Full Privacy Policy</button>
           </div>
           @if (openLegalModal(); as doc) {
             <app-legal-modal [document]="doc" (close)="openLegalModal.set(null)" />
