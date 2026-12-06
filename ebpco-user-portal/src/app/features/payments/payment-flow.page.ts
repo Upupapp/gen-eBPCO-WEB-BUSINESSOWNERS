@@ -3,7 +3,10 @@ import { firstValueFrom } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ApplicationStore } from '../../core/stores/application.store';
-import { DEFAULT_BANK_INFO, PaymentMethod } from '../../core/domain/payment.model';
+import { DEFAULT_BANK_INFO, PaymentMethod, paymentMethodLabel } from '../../core/domain/payment.model';
+import { formatDate, isRealDay, manilaToday } from '../../core/utils/manila-date';
+import { fileSize } from '../../core/utils/format';
+import { StatusMapService } from '../../core/api/status-map.service';
 import { municipalHallAddress, MUNICIPAL_TREASURER } from '../../core/domain/lgu-contact';
 import { AssessmentView, assessmentViewOf } from '../../core/domain/assessment-view';
 import { pesos } from '../../core/domain/assessment.model';
@@ -18,7 +21,7 @@ import { AssessmentTableComponent } from '../../shared/ui/assessment-table.compo
 
 const KNOWN_METHODS: readonly PaymentMethod[] = ['Bank Transfer', 'GCash', 'Onsite'];
 
-const ONSITE: PaymentMethodOption = { method: 'Onsite', label: 'Onsite', instructions: '' };
+const ONSITE: PaymentMethodOption = { method: 'Onsite', label: paymentMethodLabel('Onsite'), instructions: '' };
 
 /** What this screen offered before the server listed methods: Onsite, and Bank Transfer once an account is published. */
 const LOCAL_METHODS: readonly PaymentMethodOption[] = DEFAULT_BANK_INFO
@@ -28,7 +31,7 @@ const LOCAL_METHODS: readonly PaymentMethodOption[] = DEFAULT_BANK_INFO
 const METHOD_TITLE: Partial<Record<string, string>> = {
   'Bank Transfer': 'Bank Transfer',
   GCash: 'GCash',
-  Onsite: 'Onsite Payment',
+  Onsite: paymentMethodLabel('Onsite'),
 };
 
 /** Bank Transfer first once it is offered (as before), else Onsite, else what there is. */
@@ -133,6 +136,20 @@ function defaultMethod(offered: readonly PaymentMethodOption[]): PaymentMethod {
                   <label for="payment-flow-proof-of-payment-1">Proof of payment<span class="required">*</span></label>
                   <input id="payment-flow-proof-of-payment-1" type="file" accept=".pdf,.jpg,.jpeg,.png" (change)="onProofSelected($event)" />
                 </div>
+                <!-- The date paid is kept with the payment (owner, ED-25): a real day, not after today in Manila. -->
+                <div class="field">
+                  <label for="payment-flow-paid-on">Date paid<span class="required">*</span></label>
+                  <input id="payment-flow-paid-on" class="input" type="date" [max]="today" [ngModel]="paidOn()" (ngModelChange)="paidOn.set($event ?? '')" />
+                </div>
+                @if (statusMap.fromServer()) {
+                  <!-- The bank's own reference number, optional (owner, ED-30); sent only to an API that keeps it. -->
+                  <div class="field">
+                    <label for="payment-flow-bank-reference">Bank reference no. (optional)</label>
+                    <input id="payment-flow-bank-reference" class="input" type="text" maxlength="80" autocomplete="off"
+                      aria-describedby="payment-flow-bank-reference-hint" [ngModel]="bankReference()" (ngModelChange)="bankReference.set($event)" />
+                    <div class="hint" id="payment-flow-bank-reference-hint">The reference number on your deposit slip or transfer confirmation.</div>
+                  </div>
+                }
               } @else {
                 <!--
                   F-4: never render a placeholder account number here. See
@@ -174,10 +191,14 @@ function defaultMethod(offered: readonly PaymentMethodOption[]): PaymentMethod {
                   {{ pesos(asmt.balanceCentavos) }} until the {{ treasurer.cashierLabel }} verifies the payment.
                 </p>
                 <div class="field">
-                  <label for="payment-flow-or-number">OR number on your receipt (optional)</label>
+                  <label for="payment-flow-or-number">OR no. on your receipt (optional)</label>
                   <input id="payment-flow-or-number" class="input" type="text" maxlength="40" autocomplete="off"
                     aria-describedby="payment-flow-or-number-hint" [ngModel]="orNumber()" (ngModelChange)="orNumber.set($event)" />
                   <div class="hint" id="payment-flow-or-number-hint">Leave it blank if you don't have it. The {{ treasurer.cashierLabel }} records it when verifying.</div>
+                </div>
+                <div class="field">
+                  <label for="payment-flow-paid-on">Date paid<span class="required">*</span></label>
+                  <input id="payment-flow-paid-on" class="input" type="date" [max]="today" [ngModel]="paidOn()" (ngModelChange)="paidOn.set($event ?? '')" />
                 </div>
                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
                   <button class="btn btn-primary btn-sm" [disabled]="submitting()" (click)="submit(a.id)">
@@ -232,6 +253,13 @@ export class PaymentFlowPage {
     `Pay at the ${MUNICIPAL_TREASURER.name} (${MUNICIPAL_TREASURER.cashierLabel}), ${MUNICIPAL_TREASURER.place}. Bring your Order of Payment.`;
   /** The Official Receipt number the citizen may give when telling us of an onsite payment; optional. */
   readonly orNumber = signal('');
+  /** Today in Manila: the latest date paid the picker offers (ED-25). */
+  protected readonly today = manilaToday();
+  /** The day the citizen paid, YYYY-MM-DD; today unless they say otherwise. Kept by the API (ED-25). */
+  readonly paidOn = signal(this.today);
+  /** The bank's own reference number on a bank transfer; optional (ED-30). */
+  readonly bankReference = signal('');
+  protected readonly statusMap = inject(StatusMapService);
   protected readonly pesos = pesos;
   /**
    * The methods offered, in the server's order (GET /payment-methods,
@@ -409,9 +437,22 @@ export class PaymentFlowPage {
     void this.submit(applicationId);
   }
 
+  /** The date paid, as the API checks it: a real day, not after today in Manila. Null when fine. */
+  paidOnProblem(): string | null {
+    const day = this.paidOn().trim();
+    if (!isRealDay(day)) return 'Enter the date you paid.';
+    if (day > manilaToday()) return `The date paid cannot be after today (${formatDate(manilaToday())}).`;
+    return null;
+  }
+
   async submit(applicationId: string): Promise<void> {
     if (this.method() === 'Bank Transfer' && !this.proofFileName) {
       this.error.set('Please attach your proof of payment.');
+      return;
+    }
+    const dateProblem = this.paidOnProblem();
+    if (dateProblem !== null) {
+      this.error.set(dateProblem);
       return;
     }
 
@@ -450,8 +491,8 @@ export class PaymentFlowPage {
       if (this.method() === 'Bank Transfer' && this.proofFile) {
         if (this.proofFile.size > this.uploadLimits.maxFileBytes()) {
           this.error.set(
-            `"${this.proofFile.name}" is ${Math.round(this.proofFile.size / 1000)} KB. The Municipality's system ` +
-            `accepts up to about ${Math.round(this.uploadLimits.maxFileBytes() / 1000)} KB.`,
+            `"${this.proofFile.name}" is ${fileSize(this.proofFile.size)}. The Municipality's system ` +
+            `accepts up to about ${fileSize(this.uploadLimits.maxFileBytes())}.`,
           );
           return;
         }
@@ -483,14 +524,18 @@ export class PaymentFlowPage {
       }
 
       const reference = this.method() === 'Bank Transfer' ? this.proofFile!.name : this.onsiteReference();
+      // The bank reference goes only with a bank transfer, and only to an API
+      // that keeps it: the API before the standards round refuses unknown fields.
+      const bankReference = this.method() === 'Bank Transfer' && this.statusMap.fromServer()
+        ? this.bankReference().trim() : '';
       const result = await this.store.submitPaymentReal(applicationId, {
         referenceNumber: reference,
         method: this.method(),
-        // The Manila day (UTC+8): the UTC day is the day before for a
-        // payment sent between midnight and 8 AM Manila time (30 Nov 2026).
-        paidOn: new Date(Date.now() + 8 * 3_600_000).toISOString().slice(0, 10),
+        // The day the citizen says they paid (ED-25), a Manila calendar day.
+        paidOn: this.paidOn().trim(),
         amountCentavos: real.totalCentavos,
         proofDocumentId,
+        ...(bankReference !== '' ? { bankReference } : {}),
       });
       if (!result.ok) {
         this.error.set(result.error);

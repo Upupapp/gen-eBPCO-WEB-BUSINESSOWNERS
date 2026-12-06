@@ -2,6 +2,11 @@
 // ebpco-api 071: paid through its checkout (test mode until the LGU has a
 // merchant account), then verified by the Cashier like any other payment.
 export type PaymentMethod = 'Bank Transfer' | 'Onsite' | 'GCash';
+/** One name per payment method on every screen (standards round, ED-21): "Onsite" reads "Onsite Payment". */
+export function paymentMethodLabel(method: string | null | undefined): string {
+  if (method === 'Onsite') return 'Onsite Payment';
+  return method ?? '';
+}
 export type PaymentTransactionStatus = 'Pending Verification' | 'Verified' | 'Rejected' | 'Voided';
 /**
  * Who collects the money. The Municipal Treasurer's Office collects every

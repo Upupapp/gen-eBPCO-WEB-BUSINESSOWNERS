@@ -7,7 +7,7 @@ import { propertyRows } from '../../core/domain/property-address';
 import { AuthService } from '../../core/session/auth.service';
 import { CitizenApiClient } from '../../core/api/citizen-api.client';
 import { PaymentHistoryEntry, ApplicationSummary } from '../../core/api/citizen-api.models';
-import { PaymentTransaction, CollectingAgency, TREASURY_AGENCY } from '../../core/domain/payment.model';
+import { PaymentTransaction, CollectingAgency, TREASURY_AGENCY, paymentMethodLabel } from '../../core/domain/payment.model';
 import { agencyHeaderFor } from '../../core/domain/generated-document.helpers';
 import { fullName } from '../../core/domain/user.model';
 import { businessNameOnDocument } from '../../core/domain/application.model';
@@ -104,7 +104,7 @@ interface ReceiptAmount {
                 </span>
               </div>
               <div class="num-dates">
-                <span>Application No.: <strong>{{ a.applicationNumber }}</strong></span>
+                <span>Application no.: <strong>{{ a.applicationNumber }}</strong></span>
                 <span>Date submitted: <strong>{{ formatDate(tx.submittedAt) }}</strong></span>
                 <span>Date verified: <strong>{{ tx.orDate ? formatDate(tx.orDate) : 'Pending' }}</strong></span>
               </div>
@@ -169,7 +169,7 @@ interface ReceiptAmount {
                 </div>
                 <div>
                   <dt>Payment method</dt>
-                  <dd>{{ tx.method }}</dd>
+                  <dd>{{ methodLabel(tx.method) }}</dd>
                 </div>
                 <div>
                   <dt>Reference / proof</dt>
@@ -288,6 +288,7 @@ export class PaymentReceiptPage {
   private readonly api = inject(CitizenApiClient);
 
   protected readonly formatDate = formatDate;
+  protected readonly methodLabel = paymentMethodLabel;
   protected readonly formatDateTime = formatDateTime;
   protected readonly pesos = pesos;
   /** The business's name on a business application; null (no row) on a private individual's. */

@@ -8,6 +8,7 @@ import { CitizenApiClient } from '../../core/api/citizen-api.client';
 import { ApplicationSummary, GcashCheckoutStart, PaymentMethodOption } from '../../core/api/citizen-api.models';
 import { ApiError } from '../../core/api/problem';
 import { ApplicationStore } from '../../core/stores/application.store';
+import { manilaToday } from '../../core/utils/manila-date';
 
 // The LGU's details arrive from `GET /lgu` now rather than being compiled in,
 // so the suite loads a sample municipality the way the app loads a real one.
@@ -195,5 +196,34 @@ describe('PaymentFlowPage — payment methods, and GCash', () => {
     expect(submitPaymentReal).toHaveBeenCalledWith('app-1', expect.objectContaining({
       method: 'Onsite', referenceNumber: 'OR 1234567', amountCentavos: 682050,
     }));
+  });
+
+  it('onsite: sends the date paid the citizen picked, today in Manila unless changed (standards round, ED-25)', async () => {
+    const { fixture, el, button, submitPaymentReal } = render({ methods: () => of([ONSITE]) });
+    button('I Have Paid')!.click();
+    fixture.detectChanges();
+    const date = el.querySelector<HTMLInputElement>('#payment-flow-paid-on')!;
+    expect(date.max).toBe(manilaToday());
+    expect(el.querySelector('label[for="payment-flow-or-number"]')?.textContent).toContain('OR no.');
+    date.value = '2026-11-02';
+    date.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    button('Yes, I Have Paid')!.click();
+    await settle(fixture);
+    expect(submitPaymentReal).toHaveBeenCalledWith('app-1', expect.objectContaining({ method: 'Onsite', paidOn: '2026-11-02' }));
+    // No bank reference on an onsite payment: the older API refuses unknown fields.
+    expect((submitPaymentReal.mock.calls[0] as unknown[])[1]).not.toHaveProperty('bankReference');
+  });
+
+  it('refuses a date paid after today, and sends nothing', async () => {
+    const { fixture, page, button, submitPaymentReal } = render({ methods: () => of([ONSITE]) });
+    button('I Have Paid')!.click();
+    fixture.detectChanges();
+    (page as unknown as { paidOn: { set(v: string): void } }).paidOn.set('2099-01-01');
+    fixture.detectChanges();
+    button('Yes, I Have Paid')!.click();
+    await settle(fixture);
+    expect(submitPaymentReal).not.toHaveBeenCalled();
+    expect(page.error()).toMatch(/cannot be after today/);
   });
 });

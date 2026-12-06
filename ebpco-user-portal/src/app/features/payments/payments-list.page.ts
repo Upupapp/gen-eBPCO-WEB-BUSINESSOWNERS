@@ -6,6 +6,8 @@ import { ApplicationStore } from '../../core/stores/application.store';
 import { CitizenApiClient } from '../../core/api/citizen-api.client';
 import { PaymentHistoryEntry } from '../../core/api/citizen-api.models';
 import { pesos } from '../../core/domain/assessment.model';
+import { paymentMethodLabel } from '../../core/domain/payment.model';
+import { plural } from '../../core/utils/format';
 import { PaymentStatus, applicantStatusEntry } from '../../core/domain/status.model';
 import { StatusColour, StatusEntry, statusEntry } from '../../core/domain/status-map';
 import { formatDate } from '../../core/utils/manila-date';
@@ -314,7 +316,7 @@ const HISTORY_FILTERS: ReadonlyArray<{ id: HistoryFilter; label: string }> = [
             <div class="card empty-state empty-state--search">
               <span class="empty-state-title">No Orders of Payment match</span>
               <p>Try another status or search.</p>
-              <button type="button" class="btn btn-secondary btn-sm" (click)="clearFilters()">Show all</button>
+              <button type="button" class="btn btn-secondary btn-sm" (click)="clearFilters()">Show All</button>
             </div>
           } @else {
             <div class="orders">
@@ -385,7 +387,7 @@ const HISTORY_FILTERS: ReadonlyArray<{ id: HistoryFilter; label: string }> = [
             <div class="card empty-state empty-state--search">
               <span class="empty-state-title">No payments match</span>
               <p>Try another status or search.</p>
-              <button type="button" class="btn btn-secondary btn-sm" (click)="clearFilters()">Show all</button>
+              <button type="button" class="btn btn-secondary btn-sm" (click)="clearFilters()">Show All</button>
             </div>
           } @else {
             <ul class="history">
@@ -409,7 +411,7 @@ const HISTORY_FILTERS: ReadonlyArray<{ id: HistoryFilter; label: string }> = [
                     </div>
                     <div class="history-meta">
                       <span class="nowrap">{{ item.applicationNumber }}</span> ·
-                      {{ item.entry.method === 'Onsite' ? 'Paid at the ' + treasurer.short : item.entry.method }} ·
+                      {{ methodLabel(item.entry.method) }} ·
                       <span class="nowrap">Ref. {{ item.entry.referenceNumber }}</span>
                       @if (item.entry.bankReference) { · <span class="nowrap">Bank reference no. {{ item.entry.bankReference }}</span> }
                       @if (item.entry.paidOn) { · Paid on {{ formatDate(item.entry.paidOn) }} }
@@ -439,6 +441,7 @@ export class PaymentsListPage {
   protected readonly pesos = pesos;
   protected readonly treasurer = MUNICIPAL_TREASURER;
   protected readonly formatDate = formatDate;
+  protected readonly methodLabel = paymentMethodLabel;
   protected readonly orderFilters = ORDER_FILTERS;
   protected readonly historyFilters = HISTORY_FILTERS;
 
@@ -566,8 +569,8 @@ export class PaymentsListPage {
     return rows.reduce((sum, r) => sum + r.totalCentavos, 0);
   }
 
-  protected countLabel(n: number, noun: string, plural = `${noun}s`): string {
-    return `${n} ${n === 1 ? noun : plural}`;
+  protected countLabel(n: number, noun: string, many = `${noun}s`): string {
+    return plural(n, noun, many);
   }
 }
 

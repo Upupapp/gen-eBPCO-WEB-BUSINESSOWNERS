@@ -74,7 +74,7 @@ const FEE_LINES: ReadonlyArray<{ code: keyof Order['fees']; name: string }> = [
                 <span class="num-value">{{ o.number }}</span>
               </div>
               <div class="num-dates">
-                <span>Application No.: <strong>{{ a.applicationNumber }}</strong></span>
+                <span>Application no.: <strong>{{ a.applicationNumber }}</strong></span>
                 <span>Date issued: <strong>{{ formatDate(o.assessedAt) }}</strong></span>
                 <span>Pay on or before: <strong>{{ o.dueDate ? formatDate(o.dueDate) : 'Not set by the office' }}</strong></span>
               </div>
