@@ -9,6 +9,8 @@ import {
 } from '../../core/domain/permit-delivery';
 import { DeliveryChoiceComponent } from '../../shared/ui/delivery-choice.component';
 import { ToastService } from '../../shared/ui/toast.service';
+import { choiceLabel } from '../../core/domain/status-map';
+import { formatMobile } from '../../core/utils/format';
 
 /**
  * "Receiving your permit" (server migration 070): picked up at the office, or
@@ -40,9 +42,9 @@ import { ToastService } from '../../shared/ui/toast.service';
         <div class="card-title">Receiving your permit</div>
         @if (!editing()) {
           @if (delivery()) {
-            <span id="delivery-choice" class="badge badge-violet card-head-action">Delivery by courier</span>
+            <span id="delivery-choice" class="badge badge-violet card-head-action">{{ receiveByLabel('delivery') }}</span>
           } @else {
-            <span id="delivery-choice" class="badge card-head-action">Pick up at the office</span>
+            <span id="delivery-choice" class="badge card-head-action">{{ receiveByLabel('pickup') }}</span>
           }
         }
       </div>
@@ -98,7 +100,7 @@ import { ToastService } from '../../shared/ui/toast.service';
             <div id="delivery-delivered-on"><dt>Delivered</dt><dd>{{ formatDay(d.deliveredOn) }}</dd></div>
           }
           <div id="delivery-recipient"><dt>Recipient</dt><dd>{{ d.recipientName }}</dd></div>
-          <div id="delivery-mobile"><dt>Mobile</dt><dd>{{ d.recipientMobile }}</dd></div>
+          <div id="delivery-mobile"><dt>Mobile</dt><dd>{{ mobile(d.recipientMobile) }}</dd></div>
           <div id="delivery-address" class="kv-wide"><dt>Deliver to</dt><dd>{{ addressLine(d) }}</dd></div>
           @if (d.landmark) {
             <div id="delivery-landmark" class="kv-wide"><dt>Landmark</dt><dd>{{ d.landmark }}</dd></div>
@@ -118,7 +120,7 @@ import { ToastService } from '../../shared/ui/toast.service';
           @if (!confirming()) {
             <div class="delivery-actions">
               <button type="button" class="btn btn-primary btn-sm" id="delivery-received" (click)="confirming.set(true)">
-                I received my permit
+                I Received My Permit
               </button>
               <span class="small muted">Confirm once the permit is in your hands.</span>
             </div>
@@ -130,10 +132,10 @@ import { ToastService } from '../../shared/ui/toast.service';
               <p>This closes the delivery and completes your application.</p>
               <div class="callout-actions">
                 <button type="button" class="btn btn-secondary btn-sm" id="delivery-received-cancel" [disabled]="confirmingBusy()" (click)="confirming.set(false)">
-                  Not yet
+                  Not Yet
                 </button>
                 <button type="button" class="btn btn-primary btn-sm" id="delivery-received-yes" [disabled]="confirmingBusy()" (click)="confirmReceived()">
-                  {{ confirmingBusy() ? 'Confirming…' : 'Yes, I received it' }}
+                  {{ confirmingBusy() ? 'Confirming…' : 'Yes, I Received It' }}
                 </button>
               </div>
             </div>
@@ -143,7 +145,7 @@ import { ToastService } from '../../shared/ui/toast.service';
         @if (state().canChange) {
           <div class="delivery-actions">
             @if (d.status === 'returned') {
-              <button type="button" class="btn btn-primary btn-sm" id="delivery-ask-again" (click)="startEditing()">Ask for delivery again</button>
+              <button type="button" class="btn btn-primary btn-sm" id="delivery-ask-again" (click)="startEditing()">Ask for Delivery Again</button>
             } @else {
               <button type="button" class="btn btn-secondary btn-sm" id="delivery-change" (click)="startEditing()">Change</button>
               <span class="small muted">Until the permit is sent, you can change the address or pick it up instead.</span>
@@ -178,6 +180,8 @@ export class PermitDeliveryComponent {
   readonly received = output<PermitDeliveryState>();
 
   protected readonly formatDay = formatDay;
+  protected readonly mobile = formatMobile;
+  protected readonly receiveByLabel = (key: 'pickup' | 'delivery') => choiceLabel('receiveBy', key);
   protected readonly addressLine = deliveryAddressLine;
 
   /** The form while Change (or Ask for delivery again) is open; null otherwise. */

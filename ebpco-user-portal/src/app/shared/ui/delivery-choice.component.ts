@@ -2,6 +2,8 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DELIVERY_FEE_NOTE, DeliveryChoiceDraft } from '../../core/domain/permit-delivery';
 import { CITIES, PH_PROVINCES, lguBarangays } from '../../core/domain/ph-reference-data';
+import { choiceLabel } from '../../core/domain/status-map';
+import { MOBILE_HINT } from '../../core/utils/format';
 
 /**
  * Pick up at the office, or delivery by courier to an address (server
@@ -11,7 +13,7 @@ import { CITIES, PH_PROVINCES, lguBarangays } from '../../core/domain/ph-referen
  * `value` is the parent's own object and is edited in place; `edited` fires on
  * every change so the parent can clear a message it showed.
  *
- * The address is anywhere the courier can reach, not only Castilla: the
+ * The address is anywhere the courier can reach, not only the municipality: the
  * barangay, city and province lists are suggestions, never a restriction.
  */
 @Component({
@@ -27,7 +29,7 @@ import { CITIES, PH_PROVINCES, lguBarangays } from '../../core/domain/ph-referen
         <input type="radio" id="receive-by-pickup" name="receive-by" value="pickup"
           [(ngModel)]="value.receiveBy" (ngModelChange)="edited.emit()" />
         <span class="choice-card-text">
-          <strong>Pick up at the office</strong>
+          <strong>{{ receiveByLabel('pickup') }}</strong>
           <span>Claim it at the issuing office when it is ready.</span>
         </span>
       </label>
@@ -35,7 +37,7 @@ import { CITIES, PH_PROVINCES, lguBarangays } from '../../core/domain/ph-referen
         <input type="radio" id="receive-by-delivery" name="receive-by" value="delivery"
           [(ngModel)]="value.receiveBy" (ngModelChange)="edited.emit()" />
         <span class="choice-card-text">
-          <strong>Delivery by courier</strong>
+          <strong>{{ receiveByLabel('delivery') }}</strong>
           <span>Sent to the address you give. You pay the courier when it arrives.</span>
         </span>
       </label>
@@ -54,9 +56,9 @@ import { CITIES, PH_PROVINCES, lguBarangays } from '../../core/domain/ph-referen
           <div class="field">
             <label for="delivery-recipient-mobile">Mobile number<span class="required">*</span></label>
             <input id="delivery-recipient-mobile" class="input" type="tel" inputmode="tel" maxlength="20"
-              autocomplete="tel" placeholder="09XXXXXXXXX"
+              autocomplete="tel" placeholder="0917 123 4567"
               [(ngModel)]="value.address.recipientMobile" (ngModelChange)="edited.emit()" />
-            <div class="hint">The courier calls this number.</div>
+            <div class="hint">The courier calls this number. {{ mobileHint }}</div>
           </div>
         </div>
         <div class="field">
@@ -120,6 +122,9 @@ export class DeliveryChoiceComponent {
   @Output() readonly edited = new EventEmitter<void>();
 
   protected readonly defaultFeeNote = DELIVERY_FEE_NOTE;
+  /** The two ways, named by the status map's receiveBy choices (standards round, ED-17). */
+  protected readonly receiveByLabel = (key: 'pickup' | 'delivery') => choiceLabel('receiveBy', key);
+  protected readonly mobileHint = MOBILE_HINT;
   // A getter, not a field: the barangays arrive from the API after the
   // first paint, and a field would snapshot the empty list.
   protected get barangays(): readonly string[] { return lguBarangays(); }

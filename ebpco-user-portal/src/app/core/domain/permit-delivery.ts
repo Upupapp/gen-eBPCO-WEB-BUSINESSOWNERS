@@ -1,5 +1,8 @@
 import { UserAccount, fullName } from './user.model';
 import { formatDate } from '../utils/manila-date';
+import { normaliseMobile } from '../utils/format';
+import { matchBarangay } from './property-address';
+import { lguPlace, lguState } from '../lgu/lgu-state';
 
 /**
  * Permit delivery (server migration 070, owner request 2026-11-03).
@@ -23,7 +26,7 @@ export type DeliveryStatus = 'requested' | 'out-for-delivery' | 'delivered' | 'r
 /** What the server accepts as a delivery address. */
 export interface DeliveryAddress {
   recipientName: string;
-  /** 09XXXXXXXXX or +639XXXXXXXXX. */
+  /** Any Philippine shape on the way in; sent as 09XXXXXXXXX (standards round). */
   recipientMobile: string;
   /** House number and street, or the purok. */
   addressLine: string;
@@ -93,23 +96,47 @@ export interface DeliveryChoiceDraft {
 export const DELIVERY_FEE_NOTE =
   'Delivery is at your expense: you pay the courier when the permit arrives. The Municipality collects nothing for it.';
 
-const MOBILE = /^(09\d{9}|\+639\d{9})$/;
-
 /** The server's `addressProblem`: why this address cannot be used, in the citizen's words, or null. */
 export function deliveryAddressProblem(address: DeliveryAddressForm | DeliveryAddress): string | null {
   const blank = (value: string | null | undefined): boolean => (value ?? '').trim() === '';
   if ((address.recipientName ?? '').trim().length < 2) return 'Give the name of whoever will receive the permit.';
-  if (!MOBILE.test((address.recipientMobile ?? '').replace(/[\s-]/g, ''))) {
-    return 'Give a mobile number the courier can call (09XXXXXXXXX).';
+  if (normaliseMobile(address.recipientMobile) === null) {
+    return 'Give a mobile number the courier can call, like 0917 123 4567.';
   }
   if ((address.addressLine ?? '').trim().length < 3) return 'Give the house number and street, or the purok.';
   if (blank(address.barangay) || blank(address.city) || blank(address.province)) {
     return 'Give the barangay, city or municipality, and province.';
   }
+  // Inside the LGU's own municipality the barangay is one of its barangays
+  // (standards round, ED-15), as the server checks; elsewhere it is whatever
+  // the citizen's own address says.
+  if (isInsideLgu(address.city) && matchBarangay(address.barangay) === null) {
+    return `Choose the barangay from the list of ${lguPlace().municipality}'s barangays.`;
+  }
   if (!blank(address.postalCode) && !/^[0-9]{4}$/.test((address.postalCode ?? '').trim())) {
     return 'A Philippine ZIP code is four digits.';
   }
   return null;
+}
+
+/**
+ * Whether a delivery stays inside the current LGU: its city names the LGU's
+ * own municipality or city, in any case or spacing ("San Jose", "san jose ",
+ * "Municipality of San Jose"; a city also as "X City" or "City of X"). False
+ * before an LGU is loaded, so nothing is refused on a list not yet there.
+ */
+export function isInsideLgu(city: string | null | undefined): boolean {
+  const lgu = lguState().lgu;
+  const name = lguPlace().municipality;
+  if (lgu === null || name === '') return false;
+  const fold = (value: string): string => value.toLowerCase().replace(/[^a-z]/g, '');
+  const names = new Set([fold(name), fold(lgu.officialName ?? '')]);
+  if (lgu.kind === 'city') {
+    const base = name.replace(/^city of\s+/i, '').replace(/\s+city$/i, '');
+    for (const form of [base, `${base} City`, `City of ${base}`]) names.add(fold(form));
+  }
+  names.delete('');
+  return names.has(fold(city ?? ''));
 }
 
 export function blankDeliveryAddress(): DeliveryAddressForm {
@@ -154,10 +181,12 @@ export function deliveryChoiceRequest(draft: DeliveryChoiceDraft): DeliveryChoic
   return {
     receiveBy: 'delivery',
     address: {
-      recipientName: a.recipientName.trim(),
-      recipientMobile: a.recipientMobile.replace(/[\s-]/g, ''),
+      // Spaces collapsed, never re-cased; the mobile as 09XXXXXXXXX, which every API takes.
+      recipientName: a.recipientName.replace(/\s+/g, ' ').trim(),
+      recipientMobile: normaliseMobile(a.recipientMobile) ?? a.recipientMobile.trim(),
       addressLine: a.addressLine.trim(),
-      barangay: a.barangay.trim(),
+      // The list's spelling inside the LGU ("poblacion" goes as "Poblacion").
+      barangay: (isInsideLgu(a.city) ? matchBarangay(a.barangay) : null) ?? a.barangay.trim(),
       city: a.city.trim(),
       province: a.province.trim(),
       postalCode: a.postalCode.trim() || null,
