@@ -9,6 +9,7 @@ import { ApplicationSummary, SubmitApplicationRequest } from '../../core/api/cit
 import { AuthService } from '../../core/session/auth.service';
 import { BusinessStore } from '../../core/stores/business.store';
 import { AccountVerification, RegisteredAs } from '../../core/domain/account-verification';
+import { clearLgu, installSampleLgu } from '../../core/lgu/lgu-settings.testing';
 
 /**
  * "Applying as" (owner request, 2026-10-21): a business is no longer needed to
@@ -69,6 +70,12 @@ async function waitForRequest(http: HttpTestingController) {
   }
   throw new Error('no request was issued');
 }
+
+// The site's barangay is one of the LGU's (standards round, ED-12), read from
+// `GET /lgu/barangays`: the suite loads the sample municipality's list. At file
+// scope, so every describe in the file has it.
+beforeEach(() => installSampleLgu());
+afterEach(() => clearLgu());
 
 describe('ApplicationWizardPage — Applying as, and an account not verified yet', () => {
   let http: HttpTestingController;
@@ -243,7 +250,7 @@ describe('ApplicationWizardPage — Applying as, and an account not verified yet
       'Your account is being verified. You can prepare applications now and submit once it is verified.',
     );
     const buttons = Array.from(el.querySelectorAll('button'));
-    expect(buttons.find((b) => b.textContent?.includes('Submit application'))?.disabled).toBe(true);
+    expect(buttons.find((b) => b.textContent?.includes('Submit Application'))?.disabled).toBe(true);
     expect(buttons.some((b) => b.textContent?.includes('Save as Draft'))).toBe(true);
 
     await page.submit();

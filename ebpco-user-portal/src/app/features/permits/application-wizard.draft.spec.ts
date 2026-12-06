@@ -8,6 +8,7 @@ import { ApplicationWizardPage } from './application-wizard.page';
 import { API_BASE_URL } from '../../core/api/api-config';
 import { ApplicationDocumentResponse, ApplicationSummary } from '../../core/api/citizen-api.models';
 import { DELIVERY_FEE_NOTE, DeliveryChoiceDraft, PermitDeliveryState } from '../../core/domain/permit-delivery';
+import { clearLgu, installSampleLgu } from '../../core/lgu/lgu-settings.testing';
 
 /** Just enough of the component's surface to drive it from a test — mirrors application-wizard.page.spec.ts's own cast pattern for reaching protected members. */
 interface Testable {
@@ -105,6 +106,12 @@ async function waitUntil(predicate: () => boolean): Promise<void> {
   throw new Error('condition never became true');
 }
 
+// The site's barangay is one of the LGU's (standards round, ED-12), read from
+// `GET /lgu/barangays`: the suite loads the sample municipality's list. At file
+// scope, so every describe in the file has it.
+beforeEach(() => installSampleLgu());
+afterEach(() => clearLgu());
+
 describe('ApplicationWizardPage — save as draft', () => {
   let http: HttpTestingController;
 
@@ -138,7 +145,7 @@ describe('ApplicationWizardPage — save as draft', () => {
     const { page } = configureFresh();
     page.applyingAs = 'business';
     page.businessId = 'biz-1';
-    page.projectAddress = '123 Rizal Street';
+    page.projectAddress = '123 Rizal Street, Barangay Poblacion';
     page.scopeOfWork = 'New retail construction';
 
     page.toStep(2);
@@ -323,7 +330,7 @@ describe('ApplicationWizardPage — save as draft', () => {
     const { page } = configureFresh();
     page.applyingAs = 'business';
     page.businessId = 'biz-1';
-    page.projectAddress = '123 Rizal Street';
+    page.projectAddress = '123 Rizal Street, Barangay Poblacion';
     page.scopeOfWork = 'New retail construction';
     page.toStep(2);
     http.expectOne(`${BASE}/applications`).flush(summaryFor(), { status: 201, statusText: 'Created' });
@@ -368,7 +375,7 @@ describe('ApplicationWizardPage — save as draft', () => {
       const { page } = configureFresh();
       page.applyingAs = 'business';
       page.businessId = 'biz-1';
-      page.projectAddress = '123 Rizal Street';
+      page.projectAddress = '123 Rizal Street, Barangay Poblacion';
       page.scopeOfWork = 'New retail construction';
       page.toStep(2);
       http.expectOne(`${BASE}/applications`).flush(summaryFor(), { status: 201, statusText: 'Created' });

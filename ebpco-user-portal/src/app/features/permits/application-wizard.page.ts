@@ -27,7 +27,8 @@ import { EarlierRecordsStore } from '../../core/stores/earlier-records.store';
 import { AuthService } from '../../core/session/auth.service';
 import { SavedDocument, SavedDocumentFileType } from '../../core/domain/document.model';
 import { EarlierPermit, PermitRequirementsResponse, SubmitApplicationRequest } from '../../core/api/citizen-api.models';
-import { formatDate } from '../../core/utils/ids';
+import { formatDate } from '../../core/utils/manila-date';
+import { fileSize } from '../../core/utils/format';
 import { BusinessStore } from '../../core/stores/business.store';
 import { ApplicationStore } from '../../core/stores/application.store';
 import { DocumentLibraryStore } from '../../core/stores/document-library.store';
@@ -37,7 +38,11 @@ import { DocumentHistoryEntry } from '../../core/api/citizen-api.models';
 import { UploadLimitsService } from '../../core/api/upload-limits.service';
 import { toBase64 } from '../../core/api/document-resubmission.service';
 import { ApiError, duplicateOf } from '../../core/api/problem';
-import { CapitalizeNameDirective } from '../../core/utils/capitalize-name.directive';
+import { StatusMapService } from '../../core/api/status-map.service';
+import { collapseSpaces } from '../../core/api/citizen-profile';
+import { lguBarangays } from '../../core/domain/ph-reference-data';
+import { lguAddressTail } from '../../core/lgu/lgu-state';
+import { siteFromLocation, siteLocation } from '../../core/domain/property-address';
 import { LegalDocument, LegalModalComponent } from '../../shared/ui/legal-modal.component';
 import { DocumentPreviewComponent } from '../../shared/ui/document-preview.component';
 import { VerificationBannerComponent } from '../../shared/ui/verification-banner.component';
@@ -146,7 +151,7 @@ function fileTypeFromName(name: string): SavedDocumentFileType {
 @Component({
   selector: 'app-application-wizard',
   imports: [
-    FormsModule, RouterLink, CapitalizeNameDirective, LegalModalComponent, DocumentPreviewComponent,
+    FormsModule, RouterLink, LegalModalComponent, DocumentPreviewComponent,
     VerificationBannerComponent, DeliveryChoiceComponent, StepperComponent,
   ],
   // The blank form on a document row that is a form, set apart like the
@@ -554,10 +559,24 @@ function fileTypeFromName(name: string): SavedDocumentFileType {
       @if (step() === 2) {
         <div class="card">
           <div class="card-title">Project / Application Details</div>
-          <div class="field"><label for="application-wizard-project-business-address-3">Project / property address<span class="required">*</span></label><input id="application-wizard-project-business-address-3" class="input" [(ngModel)]="projectAddress" placeholder="Street, Barangay, City" /></div>
+          <!-- The site: one of this LGU's barangays from the list, plus the street or purok (standards round, ED-12). -->
+          <div class="form-row">
+            <div class="field">
+              <label for="application-wizard-site-barangay">Barangay of the property<span class="required">*</span></label>
+              <select id="application-wizard-site-barangay" class="input" [(ngModel)]="siteBarangay">
+                <option value="" disabled>Select</option>
+                @for (b of barangays; track b) { <option [value]="b">{{ b }}</option> }
+              </select>
+              @if (siteTail()) { <div class="hint">{{ siteTail() }}</div> }
+            </div>
+            <div class="field">
+              <label for="application-wizard-project-business-address-3">Street, house no. or purok</label>
+              <input id="application-wizard-project-business-address-3" class="input" maxlength="300" [(ngModel)]="siteStreet" placeholder="e.g. 12 Rizal Street, Purok 3" />
+            </div>
+          </div>
           <div class="field"><label for="application-wizard-scope-of-work-4">Scope of work / purpose<span class="required">*</span></label><textarea id="application-wizard-scope-of-work-4" class="input" rows="3" [(ngModel)]="scopeOfWork" placeholder="Briefly describe the work or purpose of this application"></textarea></div>
           <div class="form-row">
-            <div class="field"><label for="application-wizard-professional-in-charge-5">Professional in charge (if any)</label><input id="application-wizard-professional-in-charge-5" class="input" [(ngModel)]="professionalName" placeholder="Engineer / Architect name" appCapitalizeName /></div>
+            <div class="field"><label for="application-wizard-professional-in-charge-5">Professional in charge (if any)</label><input id="application-wizard-professional-in-charge-5" class="input" [(ngModel)]="professionalName" placeholder="Engineer / Architect name" /></div>
             <div class="field"><label for="application-wizard-prc-license-no-6">PRC license no.</label><input id="application-wizard-prc-license-no-6" class="input" [(ngModel)]="prcNumber" inputmode="numeric" maxlength="7" placeholder="7 digits, e.g. 0012345" /><div class="hint">The 7-digit number on the professional's PRC ID.</div></div>
           </div>
           @if (error()) { <div class="field error">{{ error() }}</div> }
@@ -730,7 +749,7 @@ function fileTypeFromName(name: string): SavedDocumentFileType {
                     <div class="req-actions">
                       <button type="button" class="btn btn-secondary btn-sm req-action req-upload" (click)="fileInput.click()">
                         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14" /></svg>
-                        Upload file
+                        Upload File
                       </button>
                       @if (reusable().length > 0) {
                         <button
@@ -832,10 +851,10 @@ function fileTypeFromName(name: string): SavedDocumentFileType {
             <button type="button" class="link-button" (click)="step.set(2)">Edit</button>
           </div>
           <dl class="kv">
-            <div class="kv-wide"><dt>Project / property address</dt><dd>{{ projectAddress || '—' }}</dd></div>
+            <div class="kv-wide"><dt>Project / property address</dt><dd>{{ siteLine() || '—' }}</dd></div>
             <div class="kv-wide"><dt>Scope of work / purpose</dt><dd style="white-space:pre-line;">{{ scopeOfWork || '—' }}</dd></div>
-            <div><dt>Professional in charge</dt><dd>{{ professionalName || 'None named' }}</dd></div>
-            <div><dt>PRC license no.</dt><dd>{{ prcNumber || 'None given' }}</dd></div>
+            <div><dt>Professional in charge</dt><dd>{{ professionalName.trim() || '—' }}</dd></div>
+            <div><dt>PRC license no.</dt><dd>{{ prcNumber.trim() || '—' }}</dd></div>
           </dl>
           <!--
             Pick up at the office, or delivery by courier (server migration
@@ -893,7 +912,7 @@ function fileTypeFromName(name: string): SavedDocumentFileType {
               <button class="btn btn-secondary" [disabled]="saveStatus() === 'saving'" (click)="saveAndExit()">Save as Draft</button>
             }
             <button class="btn btn-primary" [disabled]="submitting() || uploadingRequirementId() !== null || submitBlocked() !== null" (click)="submit()">
-              {{ submitting() ? 'Submitting…' : 'Submit application' }}
+              {{ submitting() ? 'Submitting…' : 'Submit Application' }}
             </button>
           </div>
         </div>
@@ -1178,7 +1197,7 @@ export class ApplicationWizardPage {
   protected readonly permitNumberError = signal<string | null>(null);
   /** What the last successful check matched, shown back to the citizen as confirmation. */
   protected readonly verifiedPermit = signal<
-    { permitNumber: string; permitType?: string; businessName?: string | null; issuedDate?: string } | null
+    { permitNumber: string; permitType?: string; businessName?: string | null; issuedDate?: string; issuedOn?: string } | null
   >(null);
   protected readonly checkingPermit = signal(false);
   // Not the FSEC / FSIC: the BFP issues those through BFP-FSIS (RETIRED_PERMIT_TYPES).
@@ -1301,11 +1320,12 @@ export class ApplicationWizardPage {
       this.priorPermitClaim = null;
     }
   }
-  protected verifiedPermitSummary(permit: { permitType?: string; businessName?: string | null; issuedDate?: string }): string {
+  protected verifiedPermitSummary(permit: { permitType?: string; businessName?: string | null; issuedDate?: string; issuedOn?: string }): string {
+    const issued = permit.issuedOn ?? permit.issuedDate;
     const parts = [
       permit.permitType,
       permit.businessName ?? undefined,
-      permit.issuedDate ? `issued ${formatDate(permit.issuedDate)}` : undefined,
+      issued ? `issued ${formatDate(issued)}` : undefined,
     ].filter((part): part is string => !!part);
     return parts.length === 0 ? '.' : `: ${parts.join(' · ')}`;
   }
@@ -1352,7 +1372,7 @@ export class ApplicationWizardPage {
     this.toStep(2);
   }
   private acceptVerifiedPermit(permit: {
-    permitNumber: string; permitType?: string; businessName?: string | null; issuedDate?: string;
+    permitNumber: string; permitType?: string; businessName?: string | null; issuedDate?: string; issuedOn?: string;
   }): void {
     this.relatedPermitNumber = permit.permitNumber;
     this.permitNumberInput = permit.permitNumber;
@@ -1416,7 +1436,35 @@ export class ApplicationWizardPage {
   protected isRequired(d: RequirementDocument): boolean {
     return d.required || (d.id === 'prior-permit-proof' && !!this.priorPermitClaim);
   }
-  projectAddress = '';
+  /** The site's barangay, one of the LGU's (standards round, ED-12); '' until chosen. */
+  siteBarangay = '';
+  /** The street, house number or purok; optional. */
+  siteStreet = '';
+  // A getter, not a field: the LGU's barangays arrive from the API after the
+  // first paint, and a field would snapshot the empty list.
+  protected get barangays(): readonly string[] { return lguBarangays(); }
+  /** The LGU's own municipality and province under the select; empty before an LGU is set. */
+  protected siteTail(): string { return lguAddressTail(); }
+  private readonly statusMap = inject(StatusMapService);
+
+  /** The one-line site on screen: "12 Rizal Street, Brgy. Poblacion, San Jose, Batangas" (the LGU's own). */
+  protected siteLine(): string {
+    return siteLocation(collapseSpaces(this.siteStreet), this.siteBarangay, 'screen');
+  }
+
+  /**
+   * The one-line site as a saved application holds it. Kept as a property so
+   * older callers (and tests) that read or set one line still work: setting
+   * it splits a saved location into the barangay and street (siteFromLocation).
+   */
+  get projectAddress(): string {
+    return siteLocation(collapseSpaces(this.siteStreet), this.siteBarangay);
+  }
+  set projectAddress(location: string) {
+    const site = siteFromLocation(location);
+    this.siteBarangay = site.barangay ?? '';
+    this.siteStreet = site.street;
+  }
   scopeOfWork = '';
   professionalName = '';
   prcNumber = '';
@@ -1730,7 +1778,7 @@ export class ApplicationWizardPage {
         && (!this.asksOccupancy() || occupancyProblem(this.occupancyGroup, this.occupancyOther) === null)
         && actionReferenceIsComplete(this.applicationAction, this.relatedPermitNumber, this.priorPermitClaim)
         && (!proof || !!this.attached[proof.id]),
-      detailsDone: !!this.projectAddress.trim() && !!this.scopeOfWork.trim(),
+      detailsDone: !!this.siteBarangay && !!this.scopeOfWork.trim(),
       documentsDone: this.documents.every((d) => !this.isRequired(d) || !!this.attached[d.id]),
     };
   }
@@ -1867,8 +1915,8 @@ export class ApplicationWizardPage {
   private async uploadReal(d: RequirementDocument, file: File, reuseOf: string | null = null): Promise<void> {
     if (file.size > this.uploadLimits.maxFileBytes()) {
       this.error.set(
-        `"${file.name}" is ${Math.round(file.size / 1000)} KB. The Municipality's system accepts up to about ` +
-        `${Math.round(this.uploadLimits.maxFileBytes() / 1000)} KB.`,
+        `"${file.name}" is ${fileSize(file.size)}. The Municipality's system accepts up to about ` +
+        `${fileSize(this.uploadLimits.maxFileBytes())}.`,
       );
       return;
     }
@@ -2141,8 +2189,8 @@ export class ApplicationWizardPage {
         return;
       }
     }
-    if (next === 3 && (!this.projectAddress || !this.scopeOfWork)) {
-      this.error.set('Please complete the project address and scope of work.');
+    if (next === 3 && (!this.siteBarangay || !this.scopeOfWork.trim())) {
+      this.error.set('Please choose the barangay of the property and describe the scope of work.');
       return;
     }
     // A PRC licence number is seven digits (QA TC-32, 2026-10-03: "abc" was
@@ -2179,15 +2227,25 @@ export class ApplicationWizardPage {
       permitType: this.isGeneric ? 'Business Permit' : this.permitType!,
       applicationAction: this.applicationAction,
       renewsPermitNumber: this.relatedPermitNumber,
-      priorPermitClaim: this.priorPermitClaim,
+      // Trimmed, and null rather than '' when emptied (ED-32): the server keys
+      // the number itself, so spacing and case no longer matter.
+      priorPermitClaim: this.priorPermitClaim?.trim() || null,
       // Always null for Residential, even if a business was picked before
       // switching: the server refuses a residential application naming one.
       businessId: this.filingBusinessId(),
+      // The one-line site the server would build ("street, Barangay X,
+      // Municipality, Province"), which is all an API before the standards round
+      // takes; the new API (its status map answered) also gets the barangay
+      // and street, and builds the line itself from them.
       location: this.projectAddress || null,
+      ...(this.statusMap.fromServer() && this.siteBarangay
+        ? { siteBarangay: this.siteBarangay, siteStreet: collapseSpaces(this.siteStreet) || null }
+        : {}),
       form: {
-        scopeOfWork: this.scopeOfWork,
-        professionalName: this.professionalName || null,
-        prcNumber: this.prcNumber || null,
+        scopeOfWork: this.scopeOfWork.trim(),
+        // Trimmed, spaces collapsed, never re-cased (standards round, ED-06).
+        professionalName: collapseSpaces(this.professionalName) || null,
+        prcNumber: this.prcNumber.trim() || null,
         // Migration 067. Left out until chosen/answered rather than sent as
         // null: the server reads an absent applyingAs from the business.
         ...(this.applyingAs !== null ? { applyingAs: this.applyingAs } : {}),

@@ -6,6 +6,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ApplicationWizardPage } from './application-wizard.page';
 import { API_BASE_URL } from '../../core/api/api-config';
 import { ApplicationListResponse, ApplicationSummary, SubmitApplicationRequest } from '../../core/api/citizen-api.models';
+import { clearLgu, installSampleLgu } from '../../core/lgu/lgu-settings.testing';
 
 /**
  * A real filing navigates to `/applications/:id` on success. `provideRouter([])`
@@ -113,6 +114,12 @@ function summaryFor(businessId: string | null): ApplicationSummary {
   };
 }
 
+// The site's barangay is one of the LGU's (standards round, ED-12), read from
+// `GET /lgu/barangays`: the suite loads the sample municipality's list. At file
+// scope, so every describe in the file has it.
+beforeEach(() => installSampleLgu());
+afterEach(() => clearLgu());
+
 describe('ApplicationWizardPage — submitReal() sends the real business id (regression)', () => {
   let http: HttpTestingController;
   let page: ApplicationWizardPage;
@@ -178,7 +185,7 @@ describe('ApplicationWizardPage — submitReal() sends the real business id (reg
     // must serialize cleanly rather than throw or have `businessId` silently
     // vanish from the JSON body as `undefined`.
     expect(page.businessId).toBeNull();
-    page.projectAddress = '123 Rizal Street';
+    page.projectAddress = '123 Rizal Street, Barangay Poblacion';
     page.scopeOfWork = 'New retail construction';
     page.understandRequirements = true;
     page.agreeTerms = true;

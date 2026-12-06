@@ -280,9 +280,18 @@ export interface SubmitBusinessRequest {
   dateRegistered: string;
 }
 
+/** A warning the server gives with a saved business, never a refusal (standards round, ED-08). */
+export interface BusinessWarning {
+  code: 'same-name' | string;
+  message: string;
+  businessId: string;
+}
+
 export interface BusinessSummary extends SubmitBusinessRequest {
   id: string;
   status: string;
+  /** Saved, but worth a look: the same owner has a business with the same name. Absent from an older server. */
+  warnings?: BusinessWarning[];
   /**
    * In the Municipality's business registry before eBPCO, imported from it
    * and matched to this account by an officer (migration 069). Absent from an
@@ -417,6 +426,8 @@ export interface SubmitPaymentRequest {
   amountCentavos: number;
   /** A real, already-uploaded document id (see `UploadDocumentResult`) — the bank-transfer receipt, if any. */
   proofDocumentId?: string | null;
+  /** The bank's own reference number, Bank Transfer only (standards round, ED-30). New API only. */
+  bankReference?: string | null;
 }
 
 export interface SubmitPaymentResult {

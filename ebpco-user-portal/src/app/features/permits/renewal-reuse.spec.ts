@@ -7,6 +7,13 @@ import { ApplicationStore } from '../../core/stores/application.store';
 import { AuthService } from '../../core/session/auth.service';
 import { CitizenIdentityApi } from '../../core/api/citizen-identity.api';
 import { FakeCitizenIdentityApi } from '../../core/testing/fake-citizen-identity-api';
+import { clearLgu, installSampleLgu } from '../../core/lgu/lgu-settings.testing';
+
+// The site's barangay is one of the LGU's (standards round, ED-12), read from
+// `GET /lgu/barangays`: the suite loads the sample municipality's list. At file
+// scope, so every describe in the file has it.
+beforeEach(() => installSampleLgu());
+afterEach(() => clearLgu());
 
 /**
  * The Municipal ruling of 3 September 2026.
@@ -127,7 +134,7 @@ describe('Renewal and amendment reuse (Municipal ruling)', () => {
     expect(Object.keys(page.attached).length).toBe(0);
 
     page.toStep(2);
-    page.projectAddress = '12 Rizal Street';
+    page.projectAddress = '12 Rizal Street, Barangay Poblacion';
     page.scopeOfWork = 'Renewal of the existing clearance.';
     page.toStep(3);
 

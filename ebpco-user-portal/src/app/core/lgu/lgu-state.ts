@@ -98,16 +98,34 @@ export function lguContact(): { address: string; phone: string; email: string; w
   };
 }
 
-/** "Municipality of Castilla", or the system's own name when none is set. */
+/** "Municipality of San Jose", or the system's own name when none is set. */
 export function lguOfficialName(): string {
   const state = lguState();
   return state.lgu?.officialName ?? state.systemName;
 }
 
-/** "Castilla, Sorsogon" — empty before an LGU is chosen. */
+/** "San Jose, Batangas" — empty before an LGU is chosen. */
 export function lguAddressTail(): string {
+  const { municipality, province } = lguPlace();
+  return [municipality, province].filter((part) => part !== '').join(', ');
+}
+
+/**
+ * The LGU's own municipality (or city) and province, as an address names
+ * them; blanks before an LGU is chosen. "Inside the municipality" means this
+ * one. `GET /lgu` sends the province as `{ code, name }`; a plain string (the
+ * sample LGU's) is read too.
+ */
+export function lguPlace(): { municipality: string; province: string } {
   const lgu = lguState().lgu;
-  return lgu === null ? '' : `${lgu.name}, ${lgu.province}`;
+  if (lgu === null) return { municipality: '', province: '' };
+  const province: unknown = lgu.province;
+  return {
+    municipality: text(lgu.name),
+    province: typeof province === 'string'
+      ? province.trim()
+      : province !== null && typeof province === 'object' ? text((province as Record<string, unknown>)['name']) : '',
+  };
 }
 
 function text(value: unknown): string {
