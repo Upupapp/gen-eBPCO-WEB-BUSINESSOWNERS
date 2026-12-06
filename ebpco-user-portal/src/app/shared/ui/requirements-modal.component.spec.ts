@@ -13,7 +13,7 @@ import { documentsFor, hardCopiesText } from '../../core/domain/requirements-cat
  * note under it. The static fallback says the same until the live checklist
  * answers. Escape closes it; the tabs move with the arrow keys.
  */
-const BFP_NOTE = 'The BFP requires a hard copy. Submit it at the Castilla Fire Station.';
+const BFP_NOTE = 'The BFP requires a hard copy. Submit it at the local BFP fire station.';
 
 function render(answer: (action?: string, applyingAs?: string) => Observable<PermitRequirementsResponse>) {
   const calls: Array<[string, string | undefined, string | undefined]> = [];

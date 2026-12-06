@@ -1,3 +1,5 @@
+import { lguFormUrl } from '../lgu/lgu-state';
+
 /**
  * The blank forms a citizen is asked to upload filled in, keyed by the
  * requirement that asks for them.
@@ -11,58 +13,61 @@
  * sits on the document row that asks for the form, and nowhere else. The
  * mobile app does the same (its `permit_forms.dart`).
  *
- * The files under `public/assets/permit-forms/` are byte for byte the admin
- * portal's `public/assets/permits/`. The Architectural form is another
- * city's (Puerto Princesa's), a reference template as on the admin portal and
- * the app: Castilla has not published its own, and the link says so. Every
- * other form's printed heading names the Municipality of Castilla.
+ * The forms are the LGU's own: each LGU uploads them on the Admin Portal's
+ * Settings page, and GET /lgu lists them under `forms`, keyed by permit type
+ * (the API's form keys). This portal bundles none, since a bundled form would
+ * be one municipality's printed form offered to every other one. A form the
+ * LGU has not uploaded gets no link.
  */
 export interface BlankForm {
-  /** Relative to the site root. */
-  fileName: string;
-  /** The form's own heading and NBC form number, as printed on it (read off each PDF's first page, 2026-10-01). */
+  /** The API's form key: the permit type the form is for. */
+  key: string;
+  /** What the link reads. */
   label: string;
+  /** The LGU's uploaded file on the API (GET /lgu `forms`), absolute. */
+  url: string;
   /** The name it downloads under: the form's, the same as the mobile app's. */
   downloadName: string;
-  /** A generic reference template standing in for a form Castilla has not published. */
-  isReferenceTemplate: boolean;
 }
 
-const dir = 'assets/permit-forms';
-
-/** Requirement code (the server's) and label (shared with the static catalog), and the form each asks for. */
-const BLANK_FORMS: ReadonlyArray<{ code: string; requirementLabel: string; form: BlankForm }> = [
+/** Requirement code (the server's) and label (shared with the static catalog), and the LGU form each asks for. */
+const BLANK_FORMS: ReadonlyArray<{ code: string; requirementLabel: string; key: string; label: string }> = [
   { code: 'bpnc-unified-form', requirementLabel: 'Unified Building Permit Form',
-    form: { fileName: `${dir}/unified-application-form.pdf`, label: 'Unified Application Form for Building Permit', downloadName: 'Unified Application Form for Building Permit.pdf', isReferenceTemplate: false } },
+    key: 'Building Permit', label: 'Unified Application Form for Building Permit' },
   { code: 'bpnc-ancillary-electrical', requirementLabel: 'Electrical Permit (ancillary application form)',
-    form: { fileName: `${dir}/electrical-form.pdf`, label: 'Electrical Permit Form (NBC Form No. A-03)', downloadName: 'Electrical Permit Form (NBC A-03).pdf', isReferenceTemplate: false } },
+    key: 'Electrical Permit', label: 'Electrical Permit Form' },
   { code: 'bpnc-ancillary-fencing', requirementLabel: 'Fencing Permit (ancillary application form)',
-    form: { fileName: `${dir}/fencing-permit-form.pdf`, label: 'Fencing Permit Form (NBC Form No. B-03)', downloadName: 'Fencing Permit Form (NBC B-03).pdf', isReferenceTemplate: false } },
+    key: 'Fencing Permit', label: 'Fencing Permit Form' },
   { code: 'bpnc-ancillary-architectural', requirementLabel: 'Architectural Permit (ancillary application form)',
-    form: { fileName: `${dir}/architectural-form.pdf`, label: 'Architectural Permit Form (reference template)', downloadName: 'Architectural Permit Form (reference template).pdf', isReferenceTemplate: true } },
+    key: 'Architectural Permit', label: 'Architectural Permit Form' },
   { code: 'bpnc-ancillary-sanitary-plumbing', requirementLabel: 'Sanitary/Plumbing Permit (ancillary application form)',
-    form: { fileName: `${dir}/sanitary-form.pdf`, label: 'Sanitary Permit Form (NBC Form No. A-05)', downloadName: 'Sanitary Permit Form (NBC A-05).pdf', isReferenceTemplate: false } },
+    key: 'Sanitary Permit', label: 'Sanitary Permit Form' },
   { code: 'bpnc-ancillary-mechanical', requirementLabel: 'Mechanical Permit (ancillary application form)',
-    form: { fileName: `${dir}/mechanical-form.pdf`, label: 'Mechanical Permit Form (NBC Form No. A-04)', downloadName: 'Mechanical Permit Form (NBC A-04).pdf', isReferenceTemplate: false } },
+    key: 'Mechanical Permit', label: 'Mechanical Permit Form' },
   { code: 'bpnc-ancillary-civil-structural', requirementLabel: 'Civil/Structural Permit (ancillary application form)',
-    form: { fileName: `${dir}/structural-form.pdf`, label: 'Civil/Structural Permit Form (NBC Form No. A-02)', downloadName: 'Civil-Structural Permit Form (NBC A-02).pdf', isReferenceTemplate: false } },
+    key: 'Civil / Structural Permit', label: 'Civil/Structural Permit Form' },
   { code: 'bpnc-ancillary-excavation', requirementLabel: 'Excavation Permit (ancillary application form)',
-    form: { fileName: `${dir}/excavation-form.pdf`, label: 'Excavation and Ground Preparation Permit Form (NBC Form No. B-02)', downloadName: 'Excavation and Ground Preparation Permit Form (NBC B-02).pdf', isReferenceTemplate: false } },
+    key: 'Excavation Permit', label: 'Excavation and Ground Preparation Permit Form' },
   { code: 'bpnc-ancillary-electronics', requirementLabel: 'Electronics Permit (ancillary application form)',
-    form: { fileName: `${dir}/electronics-form.pdf`, label: 'Electronics Permit Form (NBC Form No. A-07)', downloadName: 'Electronics Permit Form (NBC A-07).pdf', isReferenceTemplate: false } },
+    key: 'Electronics Permit', label: 'Electronics Permit Form' },
 ];
 
-/** Every form the portal serves. */
-export const ALL_BLANK_FORMS: readonly BlankForm[] = BLANK_FORMS.map((entry) => entry.form);
+/** Every form key a requirement can ask for. */
+export const BLANK_FORM_KEYS: readonly string[] = BLANK_FORMS.map((entry) => entry.key);
 
 /**
  * The blank form the requirement asks the citizen to fill in and upload, or
- * null when it asks for no form (the usual answer). By the server's code
- * first; by label for a requirement from the built-in catalog, whose ids
- * differ.
+ * null when it asks for no form (the usual answer) or the LGU uploaded none.
+ * By the server's code first; by label for a requirement from the built-in
+ * catalog, whose ids differ. Read when shown: the forms arrive with GET /lgu,
+ * after the first paint.
  */
 export function blankFormFor(code: string | null | undefined, label?: string | null): BlankForm | null {
-  return BLANK_FORMS.find((entry) => entry.code === code)?.form
-    ?? BLANK_FORMS.find((entry) => label !== undefined && label !== null && entry.requirementLabel === label)?.form
-    ?? null;
+  const entry = BLANK_FORMS.find((e) => e.code === code)
+    ?? BLANK_FORMS.find((e) => label !== undefined && label !== null && e.requirementLabel === label);
+  if (entry === undefined) return null;
+  const url = lguFormUrl(entry.key);
+  // A file name holds no slash: "Civil/Structural" downloads as "Civil-Structural".
+  const downloadName = `${entry.label.replaceAll('/', '-')}.pdf`;
+  return url === null ? null : { key: entry.key, label: entry.label, url, downloadName };
 }

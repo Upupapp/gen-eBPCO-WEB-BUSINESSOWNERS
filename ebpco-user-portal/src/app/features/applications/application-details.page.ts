@@ -404,8 +404,8 @@ const STAGE_OF: Partial<Record<ApplicationLifecycleStatus, number>> = {
                           @if (blankFormFor(req.id, req.label); as form) {
                             <div class="doc-sub">
                               Blank form: {{ form.label }} &middot;
-                              <a [href]="form.fileName" target="_blank" rel="noopener">View</a> &middot;
-                              <a [href]="form.fileName" [attr.download]="form.downloadName">Download</a>
+                              <a [href]="form.url" target="_blank" rel="noopener">View</a> &middot;
+                              <a [href]="form.url" [attr.download]="form.downloadName">Download</a>
                             </div>
                           } @else {
                             <div class="doc-sub">Not sent yet</div>

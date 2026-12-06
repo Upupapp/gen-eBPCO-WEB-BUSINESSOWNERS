@@ -5,7 +5,9 @@ import { provideRouter } from '@angular/router';
 import { PermitCatalogPage } from './permit-catalog.page';
 import { FILEABLE_PERMIT_TYPES, PERMIT_TYPE_GROUPS, PermitType } from '../../core/domain/permit.model';
 import { API_BASE_URL } from '../../core/api/api-config';
-import { ALL_BLANK_FORMS, blankFormFor } from '../../core/domain/permit-form-assets';
+import { BLANK_FORM_KEYS, blankFormFor } from '../../core/domain/permit-form-assets';
+import { SAMPLE_LGU, clearLgu, installSampleLgu } from '../../core/lgu/lgu-settings.testing';
+import { setLguState } from '../../core/lgu/lgu-state';
 import { AuthService } from '../../core/session/auth.service';
 import { CitizenIdentityApi } from '../../core/api/citizen-identity.api';
 import { FakeCitizenIdentityApi } from '../../core/testing/fake-citizen-identity-api';
@@ -15,7 +17,8 @@ import { FakeCitizenIdentityApi } from '../../core/testing/fake-citizen-identity
  * to fill one in and upload it, the Building Permit's Unified Building Permit
  * Form and its ancillary forms. Every other permit is filed online, so Permit
  * Services offers no form download; the link sits on the document row. The
- * mobile app does the same.
+ * mobile app does the same. The forms are the LGU's own uploads (GET /lgu
+ * `forms`); the portal bundles none.
  */
 const ALL_TYPES = PERMIT_TYPE_GROUPS.flatMap((g) => g.types) as PermitType[];
 
@@ -26,25 +29,60 @@ describe('Blank forms: only where a document asks for one', () => {
     'bpnc-ancillary-excavation', 'bpnc-ancillary-electronics',
   ];
 
-  it('the Unified Building Permit Form and each ancillary form have their blank form, by code', () => {
+  // The API's own form keys (gen ebpco-api lgu-settings FORM_KEYS) and the paths GET /lgu sends.
+  const API = 'https://api.example.test';
+  const withForms = (keys: readonly string[]): void => {
+    const forms = Object.fromEntries(keys.map((k) => [k, { url: `/lgu/forms/${encodeURIComponent(k)}?v=0123456789abcdef` }]));
+    setLguState({ ...SAMPLE_LGU, forms });
+  };
+  beforeEach(() => {
+    (globalThis as { EBPCO_API_BASE_URL?: unknown }).EBPCO_API_BASE_URL = API;
+    installSampleLgu();
+  });
+  afterEach(() => {
+    delete (globalThis as { EBPCO_API_BASE_URL?: unknown }).EBPCO_API_BASE_URL;
+    clearLgu();
+  });
+
+  it('the Unified Building Permit Form and each ancillary form link the LGU\'s own upload, by code', () => {
+    withForms(BLANK_FORM_KEYS);
     for (const code of FORM_CODES) expect(blankFormFor(code), code).not.toBeNull();
+    expect(blankFormFor('bpnc-unified-form')!.url).toBe(`${API}/lgu/forms/Building%20Permit?v=0123456789abcdef`);
+    expect(blankFormFor('bpnc-ancillary-civil-structural')!.url).toBe(`${API}/lgu/forms/Civil%20%2F%20Structural%20Permit?v=0123456789abcdef`);
+  });
+
+  it('uses only the API\'s form keys', () => {
+    const API_FORM_KEYS = [
+      'Building Permit', 'Architectural Permit', 'Civil / Structural Permit', 'Demolition Permit',
+      'Zoning / Locational Clearance', 'Electrical Permit', 'Electronics Permit', 'Mechanical Permit',
+      'Plumbing Permit', 'Sanitary Permit', 'Interior Design Permit', 'Fencing Permit', 'Sign Permit',
+      'Excavation Permit', 'FSEC for Building Permit (BFP)', 'Certificate of Occupancy',
+      'FSIC for Occupancy Permit (BFP)', 'checklist',
+    ];
+    for (const key of BLANK_FORM_KEYS) expect(API_FORM_KEYS, key).toContain(key);
+    expect(new Set(BLANK_FORM_KEYS).size).toBe(BLANK_FORM_KEYS.length);
+  });
+
+  it('offers no link for a form the LGU has not uploaded, or before GET /lgu answers', () => {
+    expect(blankFormFor('bpnc-unified-form')).toBeNull();
+    withForms(['Electrical Permit']);
+    expect(blankFormFor('bpnc-unified-form')).toBeNull();
+    expect(blankFormFor('bpnc-ancillary-electrical')).not.toBeNull();
+    clearLgu();
+    expect(blankFormFor('bpnc-ancillary-electrical')).toBeNull();
   });
 
   it('finds it by label for the built-in catalog, and nothing for a document that is not a form', () => {
+    withForms(BLANK_FORM_KEYS);
     expect(blankFormFor('some-other-id', 'Unified Building Permit Form')).not.toBeNull();
     expect(blankFormFor('bpnc-valid-id', 'Valid ID')).toBeNull();
     expect(blankFormFor(null, null)).toBeNull();
   });
 
-  it('links every form under the served folder, once each, and labels the Architectural one a reference template', () => {
-    for (const form of ALL_BLANK_FORMS) expect(form.fileName.startsWith('assets/permit-forms/'), form.fileName).toBe(true);
-    expect(new Set(ALL_BLANK_FORMS.map((f) => f.fileName)).size).toBe(ALL_BLANK_FORMS.length);
-    expect(blankFormFor('bpnc-ancillary-architectural')!.isReferenceTemplate).toBe(true);
-    expect(blankFormFor('bpnc-unified-form')!.isReferenceTemplate).toBe(false);
-  });
-
   it('downloads each form under its own name, the same as the mobile app', () => {
-    for (const form of ALL_BLANK_FORMS) {
+    withForms(BLANK_FORM_KEYS);
+    for (const code of FORM_CODES) {
+      const form = blankFormFor(code)!;
       expect(form.downloadName.endsWith('.pdf'), form.label).toBe(true);
       expect(form.downloadName.includes('/'), form.label).toBe(false);
     }
@@ -52,6 +90,7 @@ describe('Blank forms: only where a document asks for one', () => {
   });
 
   it('the requirements popup of a permit offers no form download', () => {
+    withForms(BLANK_FORM_KEYS);
     TestBed.configureTestingModule({
       imports: [PermitCatalogPage],
       providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
@@ -62,7 +101,7 @@ describe('Blank forms: only where a document asks for one', () => {
     fixture.detectChanges();
     const links = [...document.body.querySelectorAll('a[href]')]
       .map((a) => a.getAttribute('href') ?? '')
-      .filter((href) => href.includes('assets/permit-forms/'));
+      .filter((href) => href.includes('/lgu/forms/'));
     expect(links).toEqual([]);
     TestBed.resetTestingModule();
   });

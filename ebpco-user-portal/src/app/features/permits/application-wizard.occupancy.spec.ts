@@ -48,7 +48,7 @@ const PICKUP: PermitDeliveryState = {
   receiveBy: 'pickup', delivery: null, canChange: true, canConfirmReceipt: false, feeNote: DELIVERY_FEE_NOTE,
 };
 
-const BFP_NOTE = 'The BFP requires a hard copy. Submit it at the Castilla Fire Station.';
+const BFP_NOTE = 'The BFP requires a hard copy. Submit it at the local BFP fire station.';
 
 function summaryFor(overrides: Partial<ApplicationSummary> = {}): ApplicationSummary {
   return {

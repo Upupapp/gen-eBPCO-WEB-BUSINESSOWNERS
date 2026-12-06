@@ -676,11 +676,10 @@ function fileTypeFromName(name: string): SavedDocumentFileType {
                     <div class="blank-form-link">
                       <span class="small muted">Blank form to print and sign</span>
                       <strong class="small">{{ form.label }}</strong>
-                      @if (form.isReferenceTemplate) { <span class="small muted">Castilla has not published its own; this one shows what will be asked.</span> }
                       <span class="small">
-                        <a [href]="form.fileName" target="_blank" rel="noopener">View</a>
+                        <a [href]="form.url" target="_blank" rel="noopener">View</a>
                         &middot;
-                        <a [href]="form.fileName" [attr.download]="form.downloadName">Download</a>
+                        <a [href]="form.url" [attr.download]="form.downloadName">Download</a>
                       </span>
                     </div>
                   }

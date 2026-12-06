@@ -73,7 +73,13 @@ export function requirementFromApi(row: {
   };
 }
 
-export type SourceVerificationStatus = 'CASTILLA_OFFICIAL_FORM_VERIFIED' | 'PENDING_CASTILLA_VERIFICATION';
+/**
+ * Where an entry's documents came from, as the Admin Portal's catalog says it:
+ * LGU_OFFICIAL_FORM_VERIFIED when built from an official form read in full (the
+ * BFP's national FSEC and FSIC forms); PENDING_LGU_VERIFICATION until the
+ * Municipality's own office confirms its checklist.
+ */
+export type SourceVerificationStatus = 'LGU_OFFICIAL_FORM_VERIFIED' | 'PENDING_LGU_VERIFICATION';
 
 export interface ApplicationTypeRequirements {
   permitType: PermitType;
@@ -99,8 +105,8 @@ function doc(id: string, label: string, required: boolean, description?: string)
   return { id, label, required, description, hardCopies: 0, hardCopyNote: null };
 }
 
-/** The BFP's note on every document it checks (stage 'Fire Safety' on the server, 071). */
-const BFP_HARD_COPY_NOTE = 'The BFP requires a hard copy. Submit it at the Castilla Fire Station.';
+/** The BFP's note on every document it checks (stage 'Fire Safety' on the server, 071), worded for any LGU as the API words it (079). */
+const BFP_HARD_COPY_NOTE = 'The BFP requires a hard copy. Submit it at the local BFP fire station.';
 
 /** A document the BFP checks: one hard copy, as 071 sets for the Fire Safety stage. */
 function bfp(d: RequirementDocument): RequirementDocument {
@@ -108,7 +114,7 @@ function bfp(d: RequirementDocument): RequirementDocument {
 }
 
 const FSEC_DESCRIPTION =
-  'Issued by the Bureau of Fire Protection, not by the Municipality. Apply online at BFP-FSIS (fsis.e-bfp.com) or at the Castilla Fire Station, then upload the FSEC you receive here.';
+  'Issued by the Bureau of Fire Protection, not by the Municipality. Apply online at BFP-FSIS (fsis.e-bfp.com) or at your local BFP fire station, then upload the FSEC you receive here.';
 
 const COMMON_DOCS: RequirementDocument[] = [
   doc('land-title', 'Land Title or Tax Declaration of the property', true),
@@ -121,7 +127,7 @@ const COMMON_DOCS: RequirementDocument[] = [
 const COMMON_DOCS_NO_LOCATIONAL: RequirementDocument[] = COMMON_DOCS.filter((d) => d.id !== 'locational');
 
 const PENDING_NOTE =
-  "Documentary requirements follow the generic national-law/reference format (PD 1096 for building-related permits, RA 9514 for fire-safety permits); the Municipality of Castilla's own confirmed checklist for this specific permit type is still pending verification with the OBO — confirm before production launch.";
+  "Documentary requirements follow the generic national-law/reference format (PD 1096 for building-related permits, RA 9514 for fire-safety permits); the Municipality's own confirmed checklist for this specific permit type is still pending verification with the Office of the Building Official — confirm before production launch.";
 
 // `prior-permit-proof`'s id and wording match the backend's own seed (053)
 // exactly, on both these lists — the wizard's `isRequired()` override keys
@@ -155,8 +161,8 @@ export const REQUIREMENTS_CATALOG: Record<PermitType, ApplicationTypeRequirement
     reviewingOffice: OFFICES.buildingOfficial.name,
     validityMonths: 12,
     validityRules: 'Valid for twelve (12) months from issuance; work must commence within one year or the permit lapses and must be renewed.',
-    verificationStatus: 'CASTILLA_OFFICIAL_FORM_VERIFIED',
-    sourceNote: "Transcribed directly from the Municipality of Castilla Office of the Municipal Engineer's own \"Building Permit Documentary Requirements\" checklist.",
+    verificationStatus: 'PENDING_LGU_VERIFICATION',
+    sourceNote: "Transcribed from one Office of the Building Official's own \"Building Permit Documentary Requirements\" checklist. Another municipality's may ask for more or less, so it stays pending until the Municipality's own is checked.",
     documents: [
       doc('bpnc-oct-tct', 'Certified True Copy of OCT/TCT', true, 'Or Deed of Sale, Deed of Donation, Lease Contract, or Assignment of Rights if not the registered owner.'),
       doc('bpnc-survey-plan', 'Survey Plan', true),
@@ -199,7 +205,7 @@ export const REQUIREMENTS_CATALOG: Record<PermitType, ApplicationTypeRequirement
     reviewingOffice: OFFICES.buildingOfficial.name,
     validityMonths: 6,
     validityRules: 'Valid for six (6) months from issuance.',
-    verificationStatus: 'PENDING_CASTILLA_VERIFICATION',
+    verificationStatus: 'PENDING_LGU_VERIFICATION',
     sourceNote: PENDING_NOTE,
     documents: [
       ...COMMON_DOCS,
@@ -215,8 +221,8 @@ export const REQUIREMENTS_CATALOG: Record<PermitType, ApplicationTypeRequirement
     reviewingOffice: OFFICES.zoning.name,
     validityMonths: 12,
     validityRules: 'Valid for twelve (12) months from issuance, per standard LGU clearance practice.',
-    verificationStatus: 'CASTILLA_OFFICIAL_FORM_VERIFIED',
-    sourceNote: "Transcribed directly from the Municipality of Castilla's own MPDO form FM-MPD-12. This clearance is itself a prerequisite document for most other permit types.",
+    verificationStatus: 'PENDING_LGU_VERIFICATION',
+    sourceNote: "Transcribed from one municipality's own planning office form (FM-MPD-12); not verified for this Municipality until checked against its own. This clearance is itself a prerequisite document for most other permit types.",
     documents: [
       ...COMMON_DOCS_NO_LOCATIONAL,
       doc('zoning-letter-request', 'Notarized Letter Request addressed to the Zoning Administrator', true),
@@ -239,7 +245,7 @@ export const REQUIREMENTS_CATALOG: Record<PermitType, ApplicationTypeRequirement
     reviewingOffice: OFFICES.buildingOfficial.name,
     validityMonths: 12,
     validityRules: 'Valid for twelve (12) months from issuance.',
-    verificationStatus: 'PENDING_CASTILLA_VERIFICATION',
+    verificationStatus: 'PENDING_LGU_VERIFICATION',
     sourceNote: PENDING_NOTE,
     documents: [
       ...COMMON_DOCS,
@@ -253,7 +259,7 @@ export const REQUIREMENTS_CATALOG: Record<PermitType, ApplicationTypeRequirement
     reviewingOffice: OFFICES.buildingOfficial.name,
     validityMonths: 12,
     validityRules: 'Valid for twelve (12) months from issuance.',
-    verificationStatus: 'PENDING_CASTILLA_VERIFICATION',
+    verificationStatus: 'PENDING_LGU_VERIFICATION',
     sourceNote: PENDING_NOTE,
     documents: [
       ...COMMON_DOCS,
@@ -268,7 +274,7 @@ export const REQUIREMENTS_CATALOG: Record<PermitType, ApplicationTypeRequirement
     reviewingOffice: OFFICES.buildingOfficial.name,
     validityMonths: 12,
     validityRules: 'Valid for twelve (12) months from issuance.',
-    verificationStatus: 'PENDING_CASTILLA_VERIFICATION',
+    verificationStatus: 'PENDING_LGU_VERIFICATION',
     sourceNote: PENDING_NOTE,
     documents: [
       ...COMMON_DOCS,
@@ -282,7 +288,7 @@ export const REQUIREMENTS_CATALOG: Record<PermitType, ApplicationTypeRequirement
     reviewingOffice: OFFICES.buildingOfficial.name,
     validityMonths: 12,
     validityRules: 'Valid for twelve (12) months from issuance.',
-    verificationStatus: 'PENDING_CASTILLA_VERIFICATION',
+    verificationStatus: 'PENDING_LGU_VERIFICATION',
     sourceNote: PENDING_NOTE,
     documents: [
       ...COMMON_DOCS,
@@ -296,7 +302,7 @@ export const REQUIREMENTS_CATALOG: Record<PermitType, ApplicationTypeRequirement
     reviewingOffice: OFFICES.buildingOfficial.name,
     validityMonths: 12,
     validityRules: 'Valid for twelve (12) months from issuance.',
-    verificationStatus: 'PENDING_CASTILLA_VERIFICATION',
+    verificationStatus: 'PENDING_LGU_VERIFICATION',
     sourceNote: PENDING_NOTE,
     documents: [
       ...COMMON_DOCS,
@@ -310,7 +316,7 @@ export const REQUIREMENTS_CATALOG: Record<PermitType, ApplicationTypeRequirement
     reviewingOffice: OFFICES.buildingOfficial.name,
     validityMonths: 12,
     validityRules: 'Valid for twelve (12) months from issuance.',
-    verificationStatus: 'PENDING_CASTILLA_VERIFICATION',
+    verificationStatus: 'PENDING_LGU_VERIFICATION',
     sourceNote: PENDING_NOTE,
     documents: [
       ...COMMON_DOCS,
@@ -324,7 +330,7 @@ export const REQUIREMENTS_CATALOG: Record<PermitType, ApplicationTypeRequirement
     reviewingOffice: OFFICES.buildingOfficial.name,
     validityMonths: 12,
     validityRules: 'Valid for twelve (12) months from issuance.',
-    verificationStatus: 'PENDING_CASTILLA_VERIFICATION',
+    verificationStatus: 'PENDING_LGU_VERIFICATION',
     sourceNote: PENDING_NOTE,
     documents: [
       ...COMMON_DOCS,
@@ -338,7 +344,7 @@ export const REQUIREMENTS_CATALOG: Record<PermitType, ApplicationTypeRequirement
     reviewingOffice: OFFICES.buildingOfficial.name,
     validityMonths: 12,
     validityRules: 'Valid for twelve (12) months from issuance.',
-    verificationStatus: 'PENDING_CASTILLA_VERIFICATION',
+    verificationStatus: 'PENDING_LGU_VERIFICATION',
     sourceNote: PENDING_NOTE,
     documents: [
       ...COMMON_DOCS,
@@ -352,7 +358,7 @@ export const REQUIREMENTS_CATALOG: Record<PermitType, ApplicationTypeRequirement
     reviewingOffice: OFFICES.buildingOfficial.name,
     validityMonths: 6,
     validityRules: 'Valid for six (6) months from issuance.',
-    verificationStatus: 'PENDING_CASTILLA_VERIFICATION',
+    verificationStatus: 'PENDING_LGU_VERIFICATION',
     sourceNote: PENDING_NOTE,
     documents: [...COMMON_DOCS, doc('fencing-plan', 'Fence Plan / Site Development Plan', true)],
   },
@@ -362,7 +368,7 @@ export const REQUIREMENTS_CATALOG: Record<PermitType, ApplicationTypeRequirement
     reviewingOffice: OFFICES.buildingOfficial.name,
     validityMonths: 12,
     validityRules: 'Valid for twelve (12) months from issuance; subject to annual renewal.',
-    verificationStatus: 'PENDING_CASTILLA_VERIFICATION',
+    verificationStatus: 'PENDING_LGU_VERIFICATION',
     sourceNote: PENDING_NOTE,
     documents: [
       ...COMMON_DOCS,
@@ -376,7 +382,7 @@ export const REQUIREMENTS_CATALOG: Record<PermitType, ApplicationTypeRequirement
     reviewingOffice: OFFICES.buildingOfficial.name,
     validityMonths: 6,
     validityRules: 'Valid for six (6) months from issuance.',
-    verificationStatus: 'PENDING_CASTILLA_VERIFICATION',
+    verificationStatus: 'PENDING_LGU_VERIFICATION',
     sourceNote: PENDING_NOTE,
     documents: [
       ...COMMON_DOCS,
@@ -387,12 +393,12 @@ export const REQUIREMENTS_CATALOG: Record<PermitType, ApplicationTypeRequirement
   },
   'FSEC for Building Permit (BFP)': {
     permitType: 'FSEC for Building Permit (BFP)',
-    requiredForm: 'Fire Safety Evaluation Clearance Application Form (BFP-QSF-FSED-001, BFP Castilla Fire Station)',
+    requiredForm: 'Fire Safety Evaluation Clearance Application Form (BFP-QSF-FSED-001)',
     reviewingOffice: OFFICES.fireStation.name,
     validityMonths: 12,
     validityRules: 'Serves as a prerequisite to Building Permit issuance under RA 9514; the form itself prints no fixed validity/expiry period.',
-    verificationStatus: 'CASTILLA_OFFICIAL_FORM_VERIFIED',
-    sourceNote: 'Transcribed directly from the actual BFP Castilla Fire Station FSEC application form (BFP-QSF-FSED-001). An authorized representative must present an authorization letter and a copy of the owner\'s ID.',
+    verificationStatus: 'LGU_OFFICIAL_FORM_VERIFIED',
+    sourceNote: 'Transcribed directly from the BFP\'s own FSEC application form (BFP-QSF-FSED-001). An authorized representative must present an authorization letter and a copy of the owner\'s ID.',
     documents: [
       ...COMMON_DOCS,
       bfp(doc('fsec-plan-set', 'Three (3) complete sets of proposed plans: Architectural, Civil/Structural, Electrical, Mechanical, Plumbing, Electronics, Sanitary, and Fire Protection documents', true)),
@@ -407,24 +413,24 @@ export const REQUIREMENTS_CATALOG: Record<PermitType, ApplicationTypeRequirement
     reviewingOffice: OFFICES.buildingOfficial.name,
     validityMonths: null,
     validityRules: 'Valid for the life of the structure unless a change in use, occupancy, or ownership requires re-certification.',
-    verificationStatus: 'PENDING_CASTILLA_VERIFICATION',
+    verificationStatus: 'PENDING_LGU_VERIFICATION',
     sourceNote: PENDING_NOTE,
     documents: [
       ...COMMON_DOCS,
       doc('coo-asbuilt', 'As-Built Plans', true),
       doc('coo-completion', 'Certificate of Completion', true),
-      bfp(doc('coo-fsic', 'Fire Safety Inspection Certificate (final)', true, 'Issued by the Bureau of Fire Protection after it inspects the finished building. Apply online at BFP-FSIS (fsis.e-bfp.com) or at the Castilla Fire Station, then upload the FSIC you receive here.')),
+      bfp(doc('coo-fsic', 'Fire Safety Inspection Certificate (final)', true, 'Issued by the Bureau of Fire Protection after it inspects the finished building. Apply online at BFP-FSIS (fsis.e-bfp.com) or at your local BFP fire station, then upload the FSIC you receive here.')),
       doc('coo-electrical-final', 'Certificate of Final Electrical Inspection', true),
     ],
   },
   'FSIC for Occupancy Permit (BFP)': {
     permitType: 'FSIC for Occupancy Permit (BFP)',
-    requiredForm: 'Fire Safety Inspection Certificate Application Form — FSIC for Certificate of Occupancy (BFP-QSF-FSED-002, BFP Castilla Fire Station)',
+    requiredForm: 'Fire Safety Inspection Certificate Application Form — FSIC for Certificate of Occupancy (BFP-QSF-FSED-002)',
     reviewingOffice: OFFICES.fireStation.name,
     validityMonths: 12,
     validityRules: 'A final FSIC is a statutory prerequisite to a Certificate of Occupancy under RA 9514 Sec. 5(g)/7(a); the form prints no fixed validity/expiry period.',
-    verificationStatus: 'CASTILLA_OFFICIAL_FORM_VERIFIED',
-    sourceNote: 'Transcribed directly from the actual BFP Castilla Fire Station FSIC application form (BFP-QSF-FSED-002), "FSIC FOR CERTIFICATE OF OCCUPANCY" section.',
+    verificationStatus: 'LGU_OFFICIAL_FORM_VERIFIED',
+    sourceNote: 'Transcribed directly from the BFP\'s own FSIC application form (BFP-QSF-FSED-002), "FSIC FOR CERTIFICATE OF OCCUPANCY" section.',
     documents: [
       ...COMMON_DOCS,
       bfp(doc('fsic-asbuilt', 'As-Built Plan (if necessary)', false)),

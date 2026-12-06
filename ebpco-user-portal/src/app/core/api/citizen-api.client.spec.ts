@@ -143,7 +143,7 @@ describe('CitizenApiClient — hard copies, payment methods and the GCash checko
   });
   afterEach(() => { http.verify(); TestBed.resetTestingModule(); });
 
-  const BFP_NOTE = 'The BFP requires a hard copy. Submit it at the Castilla Fire Station.';
+  const BFP_NOTE = 'The BFP requires a hard copy. Submit it at the local BFP fire station.';
 
   it('keeps each document\'s hard copies, and reads an older server\'s silence as online only', () => {
     let got: PermitRequirementsResponse | undefined;
