@@ -30,7 +30,7 @@ import { AssessmentTableComponent } from '../../shared/ui/assessment-table.compo
 import { AssessmentView, assessmentViewOf } from '../../core/domain/assessment-view';
 import { ApplicationRecord, applicantLabel, propertyOwnerOf } from '../../core/domain/application.model';
 import { OCCUPANCY_FIELD_LABEL, occupancyLabelOf } from '../../core/domain/occupancy';
-import { NOT_RECORDED, permitValidityText } from '../../core/domain/permit-validity';
+import { permitValidityText } from '../../core/domain/permit-validity';
 
 /** Same extension-sniffing fallback as my-documents.page.ts / application-wizard.page.ts. */
 function fileTypeFromName(name: string): SavedDocumentFileType {
@@ -216,7 +216,7 @@ const STAGE_OF: Partial<Record<ApplicationLifecycleStatus, number>> = {
                     <strong class="callout-title">Not sent yet</strong>
                     <p>This application is a draft. Finish the remaining steps and submit it; the office sees it only after you submit.</p>
                     <div class="callout-actions">
-                      <a class="btn btn-primary btn-sm" id="continue-draft" [routerLink]="['/permits/apply']" [queryParams]="{ draft: a.id }">Continue application</a>
+                      <a class="btn btn-primary btn-sm" id="continue-draft" [routerLink]="['/permits/apply']" [queryParams]="{ draft: a.id }">Continue Application</a>
                     </div>
                   </div>
                 }
@@ -251,10 +251,10 @@ const STAGE_OF: Partial<Record<ApplicationLifecycleStatus, number>> = {
                     }
                     <div class="callout-actions">
                       <button class="btn btn-primary btn-sm" [disabled]="sendingBack() || returnedNotReplaced().length > 0" (click)="sendBack(a.id)">
-                        {{ sendingBack() ? 'Sending…' : 'Send back to the office' }}
+                        {{ sendingBack() ? 'Sending…' : 'Send Back to the Office' }}
                       </button>
                       @if (returnedNotReplaced().length > 0) {
-                        <button type="button" class="btn btn-secondary btn-sm" (click)="scrollToCard('application-documents')">Go to documents</button>
+                        <button type="button" class="btn btn-secondary btn-sm" (click)="scrollToCard('application-documents')">Go to Documents</button>
                       }
                     </div>
                   </div>
@@ -288,7 +288,7 @@ const STAGE_OF: Partial<Record<ApplicationLifecycleStatus, number>> = {
                     }
                     @if (deliveryState()?.canConfirmReceipt) {
                       <div class="callout-actions">
-                        <button type="button" class="btn btn-primary btn-sm" (click)="confirmReceipt()">I received my permit</button>
+                        <button type="button" class="btn btn-primary btn-sm" (click)="confirmReceipt()">I Received My Permit</button>
                       </div>
                     }
                   </div>
@@ -298,7 +298,7 @@ const STAGE_OF: Partial<Record<ApplicationLifecycleStatus, number>> = {
                     <strong class="callout-title">The courier brought your permit back</strong>
                     <p>Claim it at the office, or ask for delivery again.</p>
                     <div class="callout-actions">
-                      <button type="button" class="btn btn-secondary btn-sm" (click)="scrollToCard('permit-delivery-card')">See your options</button>
+                      <button type="button" class="btn btn-secondary btn-sm" (click)="scrollToCard('permit-delivery-card')">See Your Options</button>
                     </div>
                   </div>
                 }
@@ -307,7 +307,7 @@ const STAGE_OF: Partial<Record<ApplicationLifecycleStatus, number>> = {
                     <strong class="callout-title">Your permit is ready to collect</strong>
                     <p>{{ store.nextStepText(a.lifecycleStatus) }}</p>
                     <div class="callout-actions">
-                      <button type="button" class="btn btn-secondary btn-sm" (click)="scrollToCard('your-permit')">Where and when to collect it</button>
+                      <button type="button" class="btn btn-secondary btn-sm" (click)="scrollToCard('your-permit')">Where and When to Collect It</button>
                     </div>
                   </div>
                 }
@@ -332,7 +332,7 @@ const STAGE_OF: Partial<Record<ApplicationLifecycleStatus, number>> = {
               <div class="withdraw-row">
                 @let isDraft = a.lifecycleStatus === 'Draft';
                 @if (!confirmingCancel()) {
-                  <button class="btn btn-danger-outline btn-sm" (click)="confirmingCancel.set(true)">{{ isDraft ? 'Discard draft' : 'Withdraw application' }}</button>
+                  <button class="btn btn-danger-outline btn-sm" (click)="confirmingCancel.set(true)">{{ isDraft ? 'Discard Draft' : 'Withdraw Application' }}</button>
                   <span class="small muted">
                     @if (isDraft) {
                       It has not been sent to the office. Discard it if you no longer need it.
@@ -350,9 +350,9 @@ const STAGE_OF: Partial<Record<ApplicationLifecycleStatus, number>> = {
                       <p>The Municipality stops processing it and this cannot be undone. You would need to file a new application.</p>
                     }
                     <div class="callout-actions">
-                      <button class="btn btn-secondary btn-sm" [disabled]="cancelling()" (click)="confirmingCancel.set(false)">{{ isDraft ? 'Keep the draft' : 'Keep my application' }}</button>
+                      <button class="btn btn-secondary btn-sm" [disabled]="cancelling()" (click)="confirmingCancel.set(false)">{{ isDraft ? 'Keep the Draft' : 'Keep My Application' }}</button>
                       <button class="btn btn-danger btn-sm" [disabled]="cancelling()" (click)="cancel(a.id)">
-                        @if (isDraft) { {{ cancelling() ? 'Discarding…' : 'Yes, discard it' }} } @else { {{ cancelling() ? 'Withdrawing…' : 'Yes, withdraw it' }} }
+                        @if (isDraft) { {{ cancelling() ? 'Discarding…' : 'Yes, Discard It' }} } @else { {{ cancelling() ? 'Withdrawing…' : 'Yes, Withdraw It' }} }
                       </button>
                     </div>
                   </div>
@@ -487,10 +487,10 @@ const STAGE_OF: Partial<Record<ApplicationLifecycleStatus, number>> = {
                     @if (!permitLoading()) {
                       <dl class="kv permit-facts">
                         <div><dt>Valid until</dt><dd>{{ validUntil(a.permitType, p.expiryDate) }}</dd></div>
-                        <div><dt>Approving office</dt><dd>{{ p.approvingOffice ?? notRecorded }}</dd></div>
+                        <div><dt>Approving office</dt><dd>{{ p.approvingOffice ?? '—' }}</dd></div>
                       </dl>
                       <div class="card-actions">
-                        <a class="btn btn-primary btn-sm" [routerLink]="['/applications', a.id, 'permit']">Preview permit</a>
+                        <a class="btn btn-primary btn-sm" [routerLink]="['/applications', a.id, 'permit']">Preview Permit</a>
                       </div>
                     }
                   }
@@ -566,7 +566,6 @@ export class ApplicationDetailsPage {
   protected readonly applicantLabel = applicantLabel;
   protected readonly formatDate = formatDate;
   protected readonly formatDateTime = formatDateTime;
-  protected readonly notRecorded = NOT_RECORDED;
 
   /** "Valid until": the date; a Certificate of Occupancy's "No fixed expiry (…)"; otherwise "Not recorded". */
   protected validUntil(permitType: string | null | undefined, expiryDate: string | null | undefined): string {

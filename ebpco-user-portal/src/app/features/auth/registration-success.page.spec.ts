@@ -77,7 +77,7 @@ describe('RegistrationSuccessPage (F-16: no instruction without a control)', () 
     expect(text).toContain('waiting for verification');
     expect(text).toContain('You\'ll be notified when the Municipality verifies your account');
     expect(text).not.toContain('Profile > Account verification');
-    expect(text).toContain('Go to Dashboard');
+    expect(text).toContain('Go to Home');
   });
 
   it('when the sign-in or the upload did not go through: still created, and where to upload the ID', () => {
@@ -88,7 +88,7 @@ describe('RegistrationSuccessPage (F-16: no instruction without a control)', () 
       expect(text).toContain('You\'ll be notified when the Municipality verifies your account');
       TestBed.resetTestingModule();
     }
-    expect(textOf()).toContain('Continue to Log In');
+    expect(textOf()).toContain('Continue to Sign In');
     TestBed.resetTestingModule();
     expect(textOf('unsubmitted')).toContain('Upload My ID');
   });

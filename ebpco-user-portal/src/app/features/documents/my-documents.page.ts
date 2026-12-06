@@ -6,6 +6,7 @@ import { DocumentPreviewComponent } from '../../shared/ui/document-preview.compo
 import { DocumentThumbnailComponent } from '../../shared/ui/document-thumbnail.component';
 import { ConfirmModalComponent } from '../../shared/ui/confirm-modal.component';
 import { formatDate } from '../../core/utils/manila-date';
+import { fileSize } from '../../core/utils/format';
 import { ToastService } from '../../shared/ui/toast.service';
 import { CitizenApiClient } from '../../core/api/citizen-api.client';
 import { DocumentHistoryEntry } from '../../core/api/citizen-api.models';
@@ -113,7 +114,7 @@ interface RealPreview {
                   <div class="doc-used-on">Used on {{ refs }}</div>
                 }
                 <div class="doc-meta">
-                  {{ (Number(d.byteSize) / 1024).toFixed(0) }} KB &middot; {{ formatDate(d.uploadedAt) }}
+                  {{ fileSize(d.byteSize) }} &middot; {{ formatDate(d.uploadedAt) }}
                   @if (d.expiresOn) {
                     &middot; Expires {{ formatDate(d.expiresOn) }}
                   }
@@ -161,7 +162,7 @@ interface RealPreview {
                   <span class="doc-badge doc-badge--reusable">{{ labels[d.category] }}</span>
                 </div>
                 <div class="doc-name" [title]="d.fileName">{{ d.fileName }}</div>
-                <div class="doc-meta">{{ (d.sizeBytes / 1024).toFixed(0) }} KB · {{ formatDate(d.uploadedAt) }}</div>
+                <div class="doc-meta">{{ fileSize(d.sizeBytes) }} · {{ formatDate(d.uploadedAt) }}</div>
                 <div class="doc-actions">
                   <button class="btn btn-secondary btn-sm" (click)="preview.set(d)">Preview</button>
                   <button class="btn btn-ghost btn-sm" (click)="remove(d.id)">Remove</button>
@@ -196,7 +197,7 @@ interface RealPreview {
       @if (api.configured && realChecked()) {
         <div class="archived-section">
           <button type="button" class="btn btn-ghost btn-sm btn-ghost-lead" (click)="toggleArchived()">
-            {{ showArchived() ? 'Hide archived documents' : 'Show archived documents' }}
+            {{ showArchived() ? 'Hide Archived Documents' : 'Show Archived Documents' }}
             @if (archivedDocuments().length > 0) {
               ({{ archivedDocuments().length }})
             }
@@ -405,6 +406,7 @@ export class MyDocumentsPage {
   protected readonly categories = Object.keys(SAVED_DOCUMENT_CATEGORY_LABELS) as SavedDocumentCategory[];
   readonly filter = signal<SavedDocumentCategory | null>(null);
   protected readonly formatDate = formatDate;
+  protected readonly fileSize = fileSize;
   protected readonly Number = Number;
   protected readonly fileTypeOf = (d: DocumentHistoryEntry) => fileTypeFromName(d.fileName);
 

@@ -16,7 +16,7 @@ type Filter = 'All' | 'Unread';
           <div class="subtitle">{{ store.unreadCount() }} unread</div>
         </div>
         <!-- Nothing to mark at 0 unread, so the button says so by being unavailable. -->
-        <button type="button" class="btn btn-secondary" [disabled]="store.unreadCount() === 0" (click)="markAllRead()">Mark all as read</button>
+        <button type="button" class="btn btn-secondary" [disabled]="store.unreadCount() === 0" (click)="markAllRead()">Mark All as Read</button>
       </div>
 
       <div class="filter-chips" role="group" aria-label="Show">

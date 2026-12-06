@@ -131,7 +131,7 @@ describe('Permit Services: no business needed, and the account verification bann
   it('gives the reason an ID was not accepted, and a way to upload again', async () => {
     const text = await render('rejected', 'The ID has expired');
     expect(text).toContain('Your ID was not accepted: The ID has expired.');
-    expect(text).toContain('Upload again');
+    expect(text).toContain('Upload Again');
   });
 });
 

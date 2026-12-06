@@ -83,7 +83,7 @@ async function signIn() {
   await page.goto(`${BASE}/login`, { waitUntil: 'networkidle' });
   await page.locator('input').first().fill('juan.delacruz@example.com');
   await page.locator('input[type=password]').first().fill('Password1');
-  await page.locator('button:has-text("Log In")').first().click();
+  await page.locator('button:has-text("Sign In")').first().click();
   await page.waitForURL('**/dashboard', { timeout: 15000 });
 }
 
@@ -122,7 +122,8 @@ await page.locator('button:has-text("Continue")').first().click();
 await page.waitForTimeout(300);
 expect(await wizardStep() === '2', 'step 1 → 2 with a business selected');
 
-await page.locator('#application-wizard-project-business-address-3').fill('12 Rizal Street, Barangay Poblacion');
+await page.locator('#application-wizard-site-barangay').selectOption('Poblacion');
+await page.locator('#application-wizard-project-business-address-3').fill('12 Rizal Street');
 await page.locator('#application-wizard-scope-of-work-4').fill('Two-storey residential construction.');
 await page.locator('button:has-text("Continue")').first().click();
 await page.waitForTimeout(300);
@@ -149,7 +150,7 @@ expect(reviewText.includes(businessName.trim()),
   `review did not mention "${businessName.trim()}"`);
 
 for (const cb of await page.locator('input[type=checkbox]').all()) await cb.check();
-await page.locator('button:has-text("Submit application")').click();
+await page.locator('button:has-text("Submit Application")').click();
 await page.waitForURL(/\/applications\//, { timeout: 15000 });
 ok('submitting lands on the application it created');
 

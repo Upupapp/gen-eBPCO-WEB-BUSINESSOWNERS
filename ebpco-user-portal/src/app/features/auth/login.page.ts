@@ -12,14 +12,15 @@ import { AuthService } from '../../core/session/auth.service';
       <div class="card auth-card anim-pop-in">
         <div class="auth-head">
           <app-lgu-seal class="auth-logo" />
-          <h2>Log in</h2>
+          <h2>Sign In</h2>
           <p class="muted small">Sign in to your eBPCO account</p>
         </div>
 
         <div class="field">
-          <label for="login-email-or-mobile-1">Email or mobile number</label>
+          <!-- "Email": only an email signs in (owner ED-36); the id is kept for older scripts. -->
+          <label for="login-email-or-mobile-1">Email</label>
           <!-- Enter signs in from either field, as people expect; the fields sit in no <form> (live check, 15 Nov 2026). -->
-          <input id="login-email-or-mobile-1" class="input" [(ngModel)]="identifier" placeholder="you@example.com" (keydown.enter)="submit()" />
+          <input id="login-email-or-mobile-1" class="input" type="email" autocomplete="username" [(ngModel)]="identifier" placeholder="you@example.com" (keydown.enter)="submit()" />
         </div>
         <div class="field">
           <label for="login-password-2">Password</label>
@@ -47,7 +48,7 @@ import { AuthService } from '../../core/session/auth.service';
         }
 
         <button class="btn btn-primary btn-block" [disabled]="submitting()" (click)="submit()">
-          {{ submitting() ? 'Signing in' : 'Log in' }}
+          {{ submitting() ? 'Signing in' : 'Sign In' }}
         </button>
 
         <div style="text-align:center; margin-top:14px;">
@@ -76,11 +77,11 @@ export class LoginPage {
   async submit(): Promise<void> {
     if (this.submitting()) return; // Enter pressed again while signing in
     if (!this.identifier.trim() && !this.password) {
-      this.error.set('Please enter your email/mobile number and password.');
+      this.error.set('Please enter your email and password.');
       return;
     }
     if (!this.identifier.trim()) {
-      this.error.set('Please enter your email or mobile number.');
+      this.error.set('Please enter your email.');
       return;
     }
     if (!this.password) {
@@ -92,7 +93,8 @@ export class LoginPage {
     try {
       // Trimmed: an email pasted from the testing sheet came with a space and
       // was refused "validation failed" (20 Nov).
-      const result = await this.auth.login(this.identifier.trim(), this.password);
+      // Emails are lower-cased and trimmed (standards round, ED-11).
+      const result = await this.auth.login(this.identifier.trim().toLowerCase(), this.password);
       if (!result.ok) {
         this.error.set(result.error);
         return;

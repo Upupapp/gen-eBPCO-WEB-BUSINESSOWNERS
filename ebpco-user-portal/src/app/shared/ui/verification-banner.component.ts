@@ -24,7 +24,7 @@ import { rejectedHeadline } from '../../core/domain/account-verification';
           <div class="callout callout-warning verify-banner" role="status">
             <strong class="callout-title">Verify your account to submit applications.</strong>
             <p>Send a photo of a valid government ID. You can prepare applications while the Municipality checks it.</p>
-            <a routerLink="/profile" fragment="account-verification" class="btn btn-secondary btn-sm callout-aside">Verify my account</a>
+            <a routerLink="/profile" fragment="account-verification" class="btn btn-secondary btn-sm callout-aside">Verify My Account</a>
           </div>
         }
         @case ('pending') {
@@ -36,7 +36,7 @@ import { rejectedHeadline } from '../../core/domain/account-verification';
         @case ('rejected') {
           <div class="callout callout-danger verify-banner" role="status">
             <strong class="callout-title">{{ rejectedHeadline(v.note) }}</strong>
-            <a routerLink="/profile" fragment="account-verification" class="btn btn-secondary btn-sm callout-aside">Upload again</a>
+            <a routerLink="/profile" fragment="account-verification" class="btn btn-secondary btn-sm callout-aside">Upload Again</a>
           </div>
         }
       }

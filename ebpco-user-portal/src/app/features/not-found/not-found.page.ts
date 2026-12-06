@@ -24,7 +24,7 @@ import { AuthService } from '../../core/session/auth.service';
             <text x="60" y="66" text-anchor="middle" font-size="18" font-weight="800" fill="#fff" font-family="inherit">?</text>
           </svg>
         </div>
-        <h1>Page not found</h1>
+        <h1>Page Not Found</h1>
         <p class="muted">The page you're looking for doesn't exist.</p>
         <a [routerLink]="auth.isAuthenticated() ? '/dashboard' : '/landing'" class="btn btn-primary" style="margin-top:12px;">
           Back to Home

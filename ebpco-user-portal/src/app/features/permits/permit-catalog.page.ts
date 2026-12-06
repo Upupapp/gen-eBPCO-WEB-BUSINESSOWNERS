@@ -113,7 +113,7 @@ import { VerificationBannerComponent } from '../../shared/ui/verification-banner
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" /></svg>
                   Requirements
                 </button>
-                <a class="btn btn-primary btn-sm" [attr.aria-label]="'Start Application for ' + type" [routerLink]="['/permits/apply']" [queryParams]="startParams(type)">Start application</a>
+                <a class="btn btn-primary btn-sm" [attr.aria-label]="'Start Application for ' + type" [routerLink]="['/permits/apply']" [queryParams]="startParams(type)">Start Application</a>
               </div>
             </div>
           }

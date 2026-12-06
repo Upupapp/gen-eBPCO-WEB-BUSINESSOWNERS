@@ -140,7 +140,7 @@ describe('EarlierPermitsComponent: Issued before eBPCO', () => {
     const { el } = await render();
     expect(el.querySelector('.earlier-card')).toBeNull();
     expect(el.querySelector('h2')).toBeNull();
-    expect(el.querySelector('.earlier-find-toggle')?.textContent).toContain('Find my earlier permits');
+    expect(el.querySelector('.earlier-find-toggle')?.textContent).toContain('Find My Earlier Permits');
     expect(el.querySelector('.earlier-requests')).toBeNull();
   });
 

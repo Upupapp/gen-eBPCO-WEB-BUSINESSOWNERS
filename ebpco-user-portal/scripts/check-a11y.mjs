@@ -150,7 +150,7 @@ for (const profile of PROFILES) {
   await page.goto(BASE + '/login', { waitUntil: 'networkidle' });
   await page.locator('input').first().fill('juan.delacruz@example.com');
   await page.locator('input[type=password]').first().fill('Password1');
-  await page.locator('button:has-text("Log In")').first().click();
+  await page.locator('button:has-text("Sign In")').first().click();
   await page.waitForURL('**/dashboard', { timeout: 15000 });
   await scan('dashboard');
 
@@ -242,6 +242,7 @@ for (const profile of PROFILES) {
     })) await scan('wizard step 2 (project details)');
 
     if (await must('wizard step 3', async () => {
+      await page.locator('#application-wizard-site-barangay').selectOption('Poblacion');
       await page.locator('#application-wizard-project-business-address-3').fill('12 Rizal Street');
       await page.locator('#application-wizard-scope-of-work-4').fill('Two-storey residential.');
       await page.locator('button:has-text("Continue")').first().click();

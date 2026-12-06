@@ -70,13 +70,13 @@ import { colourBadgeClass } from '../../shared/ui/status-pill.component';
 
       <div class="earlier__find">
         <button type="button" class="link-button earlier-find-toggle" [attr.aria-expanded]="formOpen()"
-                aria-controls="earlier-claim-form" (click)="toggleForm()">Find my earlier permits</button>
+                aria-controls="earlier-claim-form" (click)="toggleForm()">Find My Earlier Permits</button>
         <span class="small muted">A permit the Municipality issued before eBPCO that is not on your account yet.</span>
       </div>
 
       @if (formOpen()) {
         <form id="earlier-claim-form" class="card earlier-claim" (ngSubmit)="submit()" novalidate>
-          <div class="card-title">Find my earlier permits</div>
+          <div class="card-title">Find My Earlier Permits</div>
           <p class="small muted">
             Give the number on your paper permit. The Municipality checks its register and adds the permit to
             your account if it is yours.

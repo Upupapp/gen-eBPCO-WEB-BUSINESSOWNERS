@@ -418,7 +418,7 @@ describe('ApplicationDetailsPage — a draft', () => {
     expect(el.querySelector('app-stepper')).toBeNull();
     expect(el.textContent).toContain('Not sent yet');
     expect(el.querySelector('#continue-draft')?.getAttribute('href')).toBe('/permits/apply?draft=draft-1');
-    expect(el.querySelector('.withdraw-row button')?.textContent?.trim()).toBe('Discard draft');
+    expect(el.querySelector('.withdraw-row button')?.textContent?.trim()).toBe('Discard Draft');
     expect(el.textContent).not.toContain('waits to be received');
   });
 });

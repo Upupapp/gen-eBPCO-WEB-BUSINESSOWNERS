@@ -10,13 +10,13 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             @for (d of icons.filePlus; track d) { <path [attr.d]="d" /> }
           </svg>
-          <span>Apply for a permit</span>
+          <span>Apply for a Permit</span>
         </a>
         <a routerLink="/businesses/register" class="btn btn-secondary">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             @for (d of icons.store; track d) { <path [attr.d]="d" /> }
           </svg>
-          <span>Register a business</span>
+          <span>Register a Business</span>
         </a>
       </div>
     </section>
@@ -92,13 +92,13 @@
           <div class="empty-state empty-state--file">
             <strong class="empty-state-title">No applications yet</strong>
             <p>Pick a permit and apply online; you can follow it here.</p>
-            <a routerLink="/permits" class="btn btn-secondary btn-sm">Apply for a permit</a>
+            <a routerLink="/permits" class="btn btn-secondary btn-sm">Apply for a Permit</a>
           </div>
         } @else if (activeApplications().length === 0) {
           <div class="empty-state">
             <strong class="empty-state-title">No application in progress</strong>
             <p>Your finished and withdrawn applications are under My Applications.</p>
-            <a routerLink="/applications" class="btn btn-secondary btn-sm">See past applications</a>
+            <a routerLink="/applications" class="btn btn-secondary btn-sm">See Past Applications</a>
           </div>
         } @else {
           <div class="application-list">

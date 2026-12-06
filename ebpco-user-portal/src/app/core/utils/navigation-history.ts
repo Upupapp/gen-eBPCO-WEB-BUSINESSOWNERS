@@ -6,7 +6,7 @@ import { NavigationEnd, NavigationStart, Router } from '@angular/router';
 const SIGN_IN_PATHS = ['/', '/onboarding', '/login', '/forgot-password', '/reset-password', '/registration-success'];
 
 const LABELS: ReadonlyArray<[RegExp, string]> = [
-  [/^\/dashboard$/, 'Dashboard'],
+  [/^\/dashboard$/, 'Home'],
   [/^\/businesses$/, 'My Businesses'],
   [/^\/businesses\/register$/, 'Register a Business'],
   [/^\/businesses\/[^/]+(\/edit)?$/, 'Business'],
@@ -22,9 +22,9 @@ const LABELS: ReadonlyArray<[RegExp, string]> = [
   [/^\/notifications$/, 'Notifications'],
   [/^\/profile$/, 'Profile'],
   [/^\/help$/, 'Help & Support'],
-  [/^\/landing$/, 'Home'],
+  [/^\/landing$/, 'eBPCO Home'],
   [/^\/register$/, 'Registration'],
-  [/^\/login$/, 'Log In'],
+  [/^\/login$/, 'Sign In'],
   [/^\/how-it-works$/, 'How It Works'],
   [/^\/verify(\/[^/]+)?$/, 'Permit Verification'],
 ];

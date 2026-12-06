@@ -58,7 +58,7 @@ const STEPS: ProcessStep[] = [
           <strong style="font-size:16px;">eBPCO Citizen Portal</strong>
         </a>
         <div style="display:flex; gap:10px;">
-          <a routerLink="/login" class="btn btn-secondary">Log In</a>
+          <a routerLink="/login" class="btn btn-secondary">Sign In</a>
           <a routerLink="/register" class="btn btn-primary">Register</a>
         </div>
       </header>
@@ -96,7 +96,7 @@ const STEPS: ProcessStep[] = [
 
         <div style="display:flex; gap:12px; justify-content:center; margin-top:32px; flex-wrap:wrap;">
           <a routerLink="/register" class="btn btn-primary">Get Started</a>
-          <a routerLink="/login" class="btn btn-secondary">I already have an account</a>
+          <a routerLink="/login" class="btn btn-secondary">I Already Have an Account</a>
         </div>
       </section>
     </div>

@@ -179,7 +179,7 @@ describe('PermitDocumentPage (one field map)', () => {
   afterEach(() => TestBed.resetTestingModule());
 
   const BUSINESS_PERMIT_LABELS = [
-    'Permit No.', 'Application No.', 'Date issued', 'Valid until',
+    'Permit No.', 'Application no.', 'Date issued', 'Valid until',
     'Owner / Permittee name', 'Business name', 'Contact number', 'Address',
     'Location',
     'Application type', 'Date applied',

@@ -130,7 +130,7 @@ type Outcome = 'paid' | 'failed' | 'cancelled';
                     </button>
                     <!-- Test-only: what a declined GCash payment would report. -->
                     <button type="button" class="btn btn-ghost btn-block" [disabled]="acting() !== null" (click)="simulate('failed')">
-                      {{ acting() === 'failed' ? 'Sending…' : 'Simulate a failed payment' }}
+                      {{ acting() === 'failed' ? 'Sending…' : 'Simulate a Failed Payment' }}
                     </button>
                   </div>
                 }
@@ -177,9 +177,9 @@ type Outcome = 'paid' | 'failed' | 'cancelled';
           <div class="checkout-back">
             @if (signedIn()) {
               @if (view()?.applicationId; as applicationId) {
-                <a class="btn btn-primary" [routerLink]="['/applications', applicationId]">Back to my application</a>
+                <a class="btn btn-primary" [routerLink]="['/applications', applicationId]">Back to My Application</a>
               } @else {
-                <a class="btn btn-primary" routerLink="/applications">Back to my applications</a>
+                <a class="btn btn-primary" routerLink="/applications">Back to My Applications</a>
               }
             } @else {
               <p class="small muted" style="margin:0;">You can close this page and return to the eBPCO app.</p>

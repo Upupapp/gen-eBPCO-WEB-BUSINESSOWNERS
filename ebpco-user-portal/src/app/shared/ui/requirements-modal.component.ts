@@ -85,7 +85,7 @@ interface RequirementGroup {
 
         <div class="req-modal-body" id="req-panel" role="tabpanel" [attr.aria-labelledby]="'req-tab-' + action()" tabindex="0">
           @if (loading()) {
-            <p class="small muted req-modal-loading">Checking for the LGU's published checklist…</p>
+            <p class="small muted req-modal-loading">Checking for the Municipality's published checklist…</p>
           }
           @for (group of groups(); track group.key) {
             @if (group.everyone.length + group.businessOnly.length > 0) {

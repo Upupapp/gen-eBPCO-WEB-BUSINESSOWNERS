@@ -83,7 +83,7 @@ describe('GcashCheckoutPage', () => {
     expect(text()).toContain('BP-2026-000123 · Building Permit');
     expect(text()).toContain('Expires');
     expect(button('Pay ₱6,820.50 (test)')).toBeDefined();
-    expect(button('Simulate a failed payment')).toBeDefined();
+    expect(button('Simulate a Failed Payment')).toBeDefined();
     expect(button('Cancel')).toBeDefined();
     // Not GCash: the LGU's own seal is the only mark on the page. It renders as
     // <img> once a municipality has uploaded a seal and as a drawn emblem
@@ -104,9 +104,9 @@ describe('GcashCheckoutPage', () => {
     expect(text()).toContain('Payment sent');
     expect(text()).toContain('GC-TEST-AB12CD34EF');
     expect(text()).toContain('The Cashier verifies it and issues your official receipt.');
-    const back = Array.from(el.querySelectorAll('a')).find((a) => a.textContent?.trim() === 'Back to my application');
+    const back = Array.from(el.querySelectorAll('a')).find((a) => a.textContent?.trim() === 'Back to My Application');
     expect(back?.getAttribute('href')).toBe('/applications/app-1');
-    expect(button('Simulate a failed payment')).toBeUndefined();
+    expect(button('Simulate a Failed Payment')).toBeUndefined();
   });
 
   it('paid, opened from the app (not signed in here): says to return to the app', async () => {
@@ -117,13 +117,13 @@ describe('GcashCheckoutPage', () => {
 
     expect(text()).toContain('Payment sent');
     expect(text()).toContain('You can close this page and return to the eBPCO app.');
-    expect(text()).not.toContain('Back to my application');
+    expect(text()).not.toContain('Back to My Application');
   });
 
   it('failed: says nothing was paid', async () => {
     const { fixture, text, button, simulateGcashCheckout } = render({ simulate: () => of(settled('Failed')) });
     await settle(fixture);
-    button('Simulate a failed payment')!.click();
+    button('Simulate a Failed Payment')!.click();
     await settle(fixture);
 
     expect(simulateGcashCheckout).toHaveBeenCalledWith('chk-1', 'secret', 'failed');
@@ -147,7 +147,7 @@ describe('GcashCheckoutPage', () => {
 
     expect(text()).toContain('This checkout has expired');
     expect(text()).toContain('Start a new GCash payment from your application.');
-    expect(text()).toContain('Back to my application');
+    expect(text()).toContain('Back to My Application');
     expect(button('Pay ₱6,820.50 (test)')).toBeUndefined();
   });
 

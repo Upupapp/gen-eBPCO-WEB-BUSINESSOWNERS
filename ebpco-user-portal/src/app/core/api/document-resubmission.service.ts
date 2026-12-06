@@ -1,3 +1,4 @@
+import { fileSize } from '../utils/format';
 import { Injectable, inject } from '@angular/core';
 import { Observable, from, switchMap, throwError } from 'rxjs';
 import { CitizenApiClient, isOverResubmitLimit } from './citizen-api.client';
@@ -8,7 +9,7 @@ import { ApiError } from './problem';
 /** Refused before anything is sent, so the citizen is not made to wait for a 413. */
 export class FileTooLargeError extends Error {
   constructor(readonly size: number, readonly limit: number) {
-    super(`That file is ${Math.round(size / 1000)} KB. The Municipality's system accepts up to about ${Math.round(limit / 1000)} KB.`);
+    super(`That file is ${fileSize(size)}. The Municipality's system accepts up to about ${fileSize(limit)}.`);
     this.name = 'FileTooLargeError';
   }
 }

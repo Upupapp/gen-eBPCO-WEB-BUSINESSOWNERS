@@ -68,11 +68,11 @@ import { AuthService } from '../../core/session/auth.service';
           verified.
         </p>
         @if (!signedIn()) {
-          <a routerLink="/login" class="btn btn-primary btn-block" style="margin-top:12px;">Continue to Log In</a>
+          <a routerLink="/login" class="btn btn-primary btn-block" style="margin-top:12px;">Continue to Sign In</a>
         } @else if (state() === 'upload-later') {
           <a routerLink="/profile" fragment="account-verification" class="btn btn-primary btn-block" style="margin-top:12px;">Upload My ID</a>
         } @else {
-          <a routerLink="/dashboard" class="btn btn-primary btn-block" style="margin-top:12px;">Go to Dashboard</a>
+          <a routerLink="/dashboard" class="btn btn-primary btn-block" style="margin-top:12px;">Go to Home</a>
         }
       </div>
       <a routerLink="/landing" class="auth-home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6" /></svg>Back to home</a>

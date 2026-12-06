@@ -77,7 +77,7 @@ type LookupState = 'idle' | 'loading' | 'found' | 'not-found' | 'unavailable';
                 </div>
                 <div style="display:flex; justify-content:space-between; gap:12px; border-bottom:1px solid var(--border-light); padding-bottom:6px;">
                   <dt class="small muted">Project / establishment</dt>
-                  <dd style="margin:0; font-weight:700; font-size:14px; text-align:right;">{{ r.businessName ?? 'Not on file' }}</dd>
+                  <dd style="margin:0; font-weight:700; font-size:14px; text-align:right;">{{ r.businessName ?? '—' }}</dd>
                 </div>
                 <div style="display:flex; justify-content:space-between; gap:12px; border-bottom:1px solid var(--border-light); padding-bottom:6px;">
                   <dt class="small muted">Issue date</dt>

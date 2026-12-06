@@ -15,7 +15,7 @@ import { BALANCE, TOTAL_AMOUNT_DUE } from './assessment-view';
  */
 export const PERMIT_LABELS = {
   permitNo: 'Permit No.',
-  applicationNo: 'Application No.',
+  applicationNo: 'Application no.',
   dateIssued: 'Date issued',
   validUntil: 'Valid until',
   ownerName: 'Owner / Permittee name',

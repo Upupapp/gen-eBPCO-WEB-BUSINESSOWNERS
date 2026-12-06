@@ -56,7 +56,7 @@ describe('LoginPage (Enter signs in; "Signing in" lasts until the dashboard)', (
     await Promise.resolve();
     await Promise.resolve();
     fixture.detectChanges();
-    // Signed in, dashboard still loading: the button must not say "Log in" yet.
+    // Signed in, dashboard still loading: the button must not say "Sign In" yet.
     expect(button(fixture.nativeElement).textContent?.trim()).toBe('Signing in');
     expect(button(fixture.nativeElement).disabled).toBe(true);
     arrive(true);
@@ -68,7 +68,7 @@ describe('LoginPage (Enter signs in; "Signing in" lasts until the dashboard)', (
     vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(false);
     await fixture.componentInstance.submit();
     fixture.detectChanges();
-    expect(button(fixture.nativeElement).textContent?.trim()).toBe('Log in');
+    expect(button(fixture.nativeElement).textContent?.trim()).toBe('Sign In');
   });
 
   it('gives the button back with the reason when sign-in fails', async () => {
@@ -78,6 +78,6 @@ describe('LoginPage (Enter signs in; "Signing in" lasts until the dashboard)', (
     fixture.detectChanges();
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
     expect(text).toContain('That email and password do not match.');
-    expect(button(fixture.nativeElement).textContent?.trim()).toBe('Log in');
+    expect(button(fixture.nativeElement).textContent?.trim()).toBe('Sign In');
   });
 });

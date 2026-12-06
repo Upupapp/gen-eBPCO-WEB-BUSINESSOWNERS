@@ -5,6 +5,7 @@ import {
   rejectionExplanation, reviewEntry, reviewLabel, securityState,
 } from '../../core/api/document-chains';
 import { formatDate } from '../../core/utils/manila-date';
+import { plural } from '../../core/utils/format';
 import { StatusPillComponent } from '../../shared/ui/status-pill.component';
 
 /**
@@ -80,14 +81,14 @@ import { StatusPillComponent } from '../../shared/ui/status-pill.component';
                 @case ('expired') {
                   <p class="doc-note doc-note-danger">
                     <strong>This document expired on {{ formatDate(v.on) }}</strong>
-                    ({{ v.daysAgo }} {{ v.daysAgo === 1 ? 'day' : 'days' }} ago). The Municipality is
+                    ({{ plural(v.daysAgo, 'day') }} ago). The Municipality is
                     likely to ask for a current one.
                   </p>
                 }
                 @case ('expiring') {
                   <p class="doc-note">
                     Valid until {{ formatDate(v.on) }} —
-                    {{ v.daysLeft === 0 ? 'the last day' : v.daysLeft + (v.daysLeft === 1 ? ' day left' : ' days left') }}.
+                    {{ v.daysLeft === 0 ? 'the last day' : plural(v.daysLeft, 'day') + ' left' }}.
                   </p>
                 }
                 @case ('valid') {
@@ -103,7 +104,7 @@ import { StatusPillComponent } from '../../shared/ui/status-pill.component';
             -->
             @if (chain.superseded.length) {
               <details class="doc-history">
-                <summary>{{ chain.superseded.length }} earlier version{{ chain.superseded.length === 1 ? '' : 's' }}</summary>
+                <summary>{{ plural(chain.superseded.length, 'earlier version') }}</summary>
                 @for (old of chain.superseded; track old.id) {
                   <div class="doc-old">
                     <div class="small"><strong>{{ old.fileName }}</strong> — {{ label(old.reviewStatus) }}</div>
@@ -171,4 +172,5 @@ export class ApplicationDocumentsComponent {
    * has looked, not that nothing is wrong.
    */
   protected readonly formatDate = formatDate;
+  protected readonly plural = plural;
 }

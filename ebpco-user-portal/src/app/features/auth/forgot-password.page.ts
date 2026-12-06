@@ -70,12 +70,12 @@ import { CitizenApiClient } from '../../core/api/citizen-api.client';
           </div>
           @if (error()) { <div class="field error">{{ error() }}</div> }
           <button class="btn btn-primary btn-block" [disabled]="submitting()" (click)="submit()">
-            {{ submitting() ? 'Sending…' : 'Send reset link' }}
+            {{ submitting() ? 'Sending…' : 'Send Reset Link' }}
           </button>
         }
 
         <div style="text-align:center; margin-top:16px;">
-          <a routerLink="/login" class="small">Back to log in</a>
+          <a routerLink="/login" class="small">Back to sign in</a>
         </div>
       </div>
       <a routerLink="/landing" class="auth-home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6" /></svg>Back to home</a>
