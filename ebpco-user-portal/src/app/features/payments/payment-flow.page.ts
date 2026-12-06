@@ -486,7 +486,9 @@ export class PaymentFlowPage {
       const result = await this.store.submitPaymentReal(applicationId, {
         referenceNumber: reference,
         method: this.method(),
-        paidOn: new Date().toISOString().slice(0, 10),
+        // The Manila day (UTC+8): the UTC day is the day before for a
+        // payment sent between midnight and 8 AM Manila time (30 Nov 2026).
+        paidOn: new Date(Date.now() + 8 * 3_600_000).toISOString().slice(0, 10),
         amountCentavos: real.totalCentavos,
         proofDocumentId,
       });
