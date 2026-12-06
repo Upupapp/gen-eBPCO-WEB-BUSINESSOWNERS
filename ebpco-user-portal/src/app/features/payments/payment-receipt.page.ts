@@ -14,8 +14,9 @@ import { businessNameOnDocument } from '../../core/domain/application.model';
 import { pesos } from '../../core/domain/assessment.model';
 import { BALANCE, feeLinesOf } from '../../core/domain/assessment-view';
 import { MUNICIPAL_TREASURER } from '../../core/domain/lgu-contact';
-import { formatDate, formatDateTime } from '../../core/utils/ids';
+import { formatDate, formatDateTime } from '../../core/utils/manila-date';
 import { BackLinkComponent } from '../../shared/ui/back-link.component';
+import { statusEntry } from '../../core/domain/status-map';
 
 type WatermarkText = 'ELECTRONIC COPY' | 'NOT YET VERIFIED';
 
@@ -32,6 +33,10 @@ interface ReceiptPayment {
   orDate: string | null;
   /** Set only when this real submission was rejected. Always null on the demo path — the old mock had no durable rejection record either. */
   rejectionReason: string | null;
+  /** The day the citizen said they paid (owner ED-25); null when not recorded. */
+  paidOn: string | null;
+  /** The bank's own reference number on a bank transfer (owner ED-30); null when none. */
+  bankReference: string | null;
 }
 
 /** What the "Amount" section needs — a subset of the old local `Assessment`, real or demo. */
@@ -93,7 +98,7 @@ interface ReceiptAmount {
 
             <div class="doc-generated-numberblock">
               <div class="num-main">
-                <span class="num-label">{{ isOfficial() ? 'OR No.' : 'Reference No.' }}</span>
+                <span class="num-label">{{ isOfficial() ? 'OR no.' : 'Reference no.' }}</span>
                 <span class="num-value" [class.doc-generated-placeholder]="!tx.orNumber">
                   {{ tx.orNumber ?? 'Not yet assigned' }}
                 </span>
@@ -170,6 +175,18 @@ interface ReceiptAmount {
                   <dt>Reference / proof</dt>
                   <dd>{{ tx.transactionReference }}</dd>
                 </div>
+                @if (tx.bankReference) {
+                  <div>
+                    <dt>Bank reference no.</dt>
+                    <dd>{{ tx.bankReference }}</dd>
+                  </div>
+                }
+                @if (tx.paidOn) {
+                  <div>
+                    <dt>Date paid</dt>
+                    <dd>{{ formatDate(tx.paidOn) }}</dd>
+                  </div>
+                }
                 <div>
                   <dt>Status</dt>
                   <dd>{{ tx.status }}</dd>
@@ -230,7 +247,7 @@ interface ReceiptAmount {
                 <!-- A GCash payer gets no stamped paper receipt to call the original (whether the Treasurer issues one is a question for the LGU). -->
                 <p>
                   This is an electronic copy of an Official Receipt recorded by the Municipality of Castilla, Sorsogon.
-                  Paid online through GCash, ref {{ tx.transactionReference }}; Official Receipt No. {{ tx.orNumber }}
+                  Paid online through GCash, ref {{ tx.transactionReference }}; OR no. {{ tx.orNumber }}
                   recorded by the {{ treasurer.cashierLabel }}.
                 </p>
               } @else if (gateCleared()) {
@@ -368,11 +385,15 @@ export class PaymentReceiptPage {
         method: latest.method,
         agency: MUNICIPAL_TREASURER.name,
         transactionReference: latest.referenceNumber,
-        status: latest.status,
+        // What to SHOW (ED-34): the server's displayStatus, "Rejected" for a
+        // rejected proof; an API from before it is told apart the same way.
+        status: statusEntry('payment', latest.displayStatus ?? (latest.rejectionReason ? 'Rejected' : latest.status)).label,
         submittedAt: latest.submittedAt,
         orNumber: latest.officialReceiptNumber,
         orDate: latest.verifiedAt,
         rejectionReason: latest.rejectionReason,
+        paidOn: latest.paidOn ?? null,
+        bankReference: latest.bankReference ?? null,
       };
     }
     const demo = this.demoPayment();
@@ -387,6 +408,8 @@ export class PaymentReceiptPage {
       orNumber: demo.orNumber,
       orDate: demo.orDate,
       rejectionReason: demo.rejectionReason,
+      paidOn: null,
+      bankReference: null,
     };
   });
 

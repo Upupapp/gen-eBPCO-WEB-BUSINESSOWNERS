@@ -6,8 +6,9 @@ import { ApplicationStore } from '../../core/stores/application.store';
 import { CitizenApiClient } from '../../core/api/citizen-api.client';
 import { PaymentHistoryEntry } from '../../core/api/citizen-api.models';
 import { pesos } from '../../core/domain/assessment.model';
-import { PaymentStatus } from '../../core/domain/status.model';
-import { formatDate } from '../../core/utils/ids';
+import { PaymentStatus, applicantStatusEntry } from '../../core/domain/status.model';
+import { StatusColour, StatusEntry, statusEntry } from '../../core/domain/status-map';
+import { formatDate } from '../../core/utils/manila-date';
 import { MUNICIPAL_TREASURER } from '../../core/domain/lgu-contact';
 import { StatusPillComponent } from '../../shared/ui/status-pill.component';
 
@@ -23,12 +24,13 @@ interface PaymentRow {
   totalCentavos: number;
   state: OrderState;
   /**
-   * The server's status, except an issued-but-unpaid Order reads "Awaiting
-   * Payment", and one whose last payment the cashier turned back reads
-   * "Payment Rejected" (the history says why).
+   * The pill, from the ONE status map: the payment's own status (a proof the
+   * cashier turned back is "Rejected"), except an issued-but-unpaid Order,
+   * which the server stores as "Not Yet Available": that one shows the
+   * application's own "Assessed" with "Waiting for your payment" beside it.
    */
-  label: PaymentStatus | 'Awaiting Payment' | 'Payment Rejected';
-  tone: Tone;
+  pill: StatusEntry;
+  phrase: string | null;
   canPay: boolean;
   orderNumber: string | null;
   issuedOn: string | null;
@@ -37,41 +39,45 @@ interface PaymentRow {
 
 /** One payment the citizen sent, as the history shows it. */
 export interface PaymentAttemptView {
-  label: 'Paid' | 'Pending Verification' | 'Rejected' | 'Voided' | 'Reversed' | 'Refunded' | 'Overdue';
+  /** The payment's display status key (the server's `displayStatus`; status-map family "payment"). */
+  key: string;
+  pill: StatusEntry;
   tone: Tone;
   /** The line under it: the receipt, or why it did not count. */
   detail: string;
 }
 
+/** The history icon for a map colour. */
+function toneOf(colour: StatusColour): Tone {
+  return colour === 'green' ? 'green' : colour === 'red' ? 'red' : colour === 'grey' ? 'gray' : 'amber';
+}
+
 /**
- * What one submitted payment came to, in the citizen's words. The server
- * keeps no "Rejected" status: a rejection resets the row to 'Not Yet
- * Available' and sets `rejectionReason`, so that is what marks one.
+ * What one submitted payment came to, in the citizen's words. The server's
+ * `displayStatus` (standards round, ED-34) says "Rejected" for a proof the
+ * cashier turned back, which is stored as 'Not Yet Available' with a
+ * `rejectionReason`; an API from before it is told apart the same way here.
  */
 export function paymentAttemptView(p: PaymentHistoryEntry): PaymentAttemptView {
-  if (p.rejectionReason !== null) {
-    return { label: 'Rejected', tone: 'red', detail: p.rejectionReason };
-  }
-  switch (p.status) {
+  const key = p.displayStatus ?? (p.rejectionReason !== null ? 'Rejected' : p.status);
+  const pill = statusEntry('payment', key);
+  const view = (detail: string): PaymentAttemptView => ({ key, pill, tone: toneOf(pill.colour), detail });
+  switch (key) {
+    case 'Rejected':
+      return view(p.rejectionReason ?? '');
     case 'Paid':
-      return {
-        label: 'Paid', tone: 'green',
-        detail: [
-          p.officialReceiptNumber ? `Official Receipt No. ${p.officialReceiptNumber}` : null,
-          p.verifiedAt ? `confirmed ${formatDate(p.verifiedAt)}` : null,
-        ].filter((part): part is string => part !== null).join(' · ') || `Confirmed by the ${MUNICIPAL_TREASURER.short}.`,
-      };
+      return view([
+        p.officialReceiptNumber ? `OR no. ${p.officialReceiptNumber}` : null,
+        p.verifiedAt ? `confirmed ${formatDate(p.verifiedAt)}` : null,
+      ].filter((part): part is string => part !== null).join(' · ') || `Confirmed by the ${MUNICIPAL_TREASURER.short}.`);
     case 'Voided':
     case 'Reversed':
     case 'Refunded':
-      return { label: p.status, tone: 'gray', detail: p.exceptionReason ?? '' };
+      return view(p.exceptionReason ?? '');
     case 'Overdue':
-      return { label: 'Overdue', tone: 'red', detail: 'The Order of Payment is past its due date.' };
+      return view('The Order of Payment is past its due date.');
     default:
-      return {
-        label: 'Pending Verification', tone: 'amber',
-        detail: `The ${MUNICIPAL_TREASURER.name} is checking this payment. Nothing more is needed from you.`,
-      };
+      return view(`The ${MUNICIPAL_TREASURER.name} is checking this payment. Nothing more is needed from you.`);
   }
 }
 
@@ -320,7 +326,7 @@ const HISTORY_FILTERS: ReadonlyArray<{ id: HistoryFilter; label: string }> = [
                   <div class="order-main">
                     <div class="order-title">
                       <strong>{{ row.permitType }}</strong>
-                      <app-status-pill [label]="row.label" />
+                      <app-status-pill [status]="row.pill" [phrase]="row.phrase" />
                     </div>
                     <!-- Reference numbers never break mid-number ("OP-" / "2026-000004" at 390 px). -->
                     <div class="order-meta">
@@ -330,14 +336,14 @@ const HISTORY_FILTERS: ReadonlyArray<{ id: HistoryFilter; label: string }> = [
                       @if (row.dueOn && row.canPay) { · Due {{ formatDate(row.dueOn) }} }
                     </div>
                     @if (lastPayment(row.applicationId); as last) {
-                      @if (last.view.label === 'Paid') {
+                      @if (last.view.key === 'Paid') {
                         <div class="order-receipt">
                           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
                           <span>{{ last.view.detail }}</span>
                         </div>
                       } @else {
                         <div class="order-last" [class.order-last--red]="last.view.tone === 'red'">
-                          @if (last.view.label === 'Rejected') {
+                          @if (last.view.key === 'Rejected') {
                             <span><strong>Your last payment was rejected.</strong> {{ last.view.detail }}</span>
                           } @else {
                             <span>Payment sent {{ formatDate(last.entry.submittedAt) }} (Ref. {{ last.entry.referenceNumber }}). {{ last.view.detail }}</span>
@@ -399,16 +405,18 @@ const HISTORY_FILTERS: ReadonlyArray<{ id: HistoryFilter; label: string }> = [
                   <div class="history-body">
                     <div class="history-title">
                       <strong>{{ item.permitType }}</strong>
-                      <app-status-pill [label]="item.view.label" />
+                      <app-status-pill [status]="item.view.pill" />
                     </div>
                     <div class="history-meta">
                       <span class="nowrap">{{ item.applicationNumber }}</span> ·
                       {{ item.entry.method === 'Onsite' ? 'Paid at the ' + treasurer.short : item.entry.method }} ·
                       <span class="nowrap">Ref. {{ item.entry.referenceNumber }}</span>
+                      @if (item.entry.bankReference) { · <span class="nowrap">Bank reference no. {{ item.entry.bankReference }}</span> }
+                      @if (item.entry.paidOn) { · Paid on {{ formatDate(item.entry.paidOn) }} }
                     </div>
                     @if (item.view.detail) {
                       <div class="history-detail" [class.history-detail--red]="item.view.tone === 'red'">
-                        @if (item.view.label === 'Rejected') { <strong>Why:</strong>&nbsp;}{{ item.view.detail }}
+                        @if (item.view.key === 'Rejected') { <strong>Why:</strong>&nbsp;}{{ item.view.detail }}
                       </div>
                     }
                   </div>
@@ -486,7 +494,7 @@ export class PaymentsListPage {
         // a citizen who has already sent proof must not be invited to send it
         // twice while an officer is still looking at the first one.
         const canPay = a.paymentStatus === 'Not Yet Available' || a.paymentStatus === 'Overdue';
-        const rejected = canPay && this.lastPayment(a.id)?.view.label === 'Rejected';
+        const rejected = canPay && this.lastPayment(a.id)?.view.key === 'Rejected';
         const state: OrderState = rejected ? 'rejected' : canPay ? 'awaiting' : a.paymentStatus === 'Paid' ? 'paid' : 'verifying';
         const order = this.store.orderOfPaymentFor(a.id);
         return {
@@ -498,8 +506,7 @@ export class PaymentsListPage {
           // The server says "Not Yet Available" for both "no Order yet" and
           // "Order issued, nothing paid". This list only shows rows WITH an
           // Order, so here it always means the fee is waiting to be paid.
-          label: rejected ? 'Payment Rejected' : a.paymentStatus === 'Not Yet Available' ? 'Awaiting Payment' : a.paymentStatus,
-          tone: state === 'paid' ? 'green' : state === 'rejected' || a.paymentStatus === 'Overdue' ? 'red' : 'amber',
+          ...orderPill(rejected, a.paymentStatus),
           canPay,
           orderNumber: order?.number ?? null,
           issuedOn: order?.assessedAt ?? null,
@@ -525,12 +532,12 @@ export class PaymentsListPage {
   protected visibleRows(): PaymentRow[] {
     const filter = this.orderFilter();
     return this.rows().filter((r) => (filter === 'all' || r.state === filter)
-      && this.matches(r.applicationNumber, r.permitType, r.orderNumber, r.label));
+      && this.matches(r.applicationNumber, r.permitType, r.orderNumber, r.pill.label));
   }
 
   private historyFilterOf(item: HistoryRow): HistoryFilter {
-    const label = item.view.label;
-    return label === 'Paid' || label === 'Pending Verification' || label === 'Rejected' ? label : 'Other';
+    const key = item.view.key;
+    return key === 'Paid' || key === 'Pending Verification' || key === 'Rejected' ? key : 'Other';
   }
 
   protected historyCount(filter: HistoryFilter): number {
@@ -541,7 +548,7 @@ export class PaymentsListPage {
   protected visibleHistory(): HistoryRow[] {
     const filter = this.historyFilter();
     return (this.history() ?? []).filter((h) => (filter === 'all' || this.historyFilterOf(h) === filter)
-      && this.matches(h.applicationNumber, h.permitType, h.entry.referenceNumber, h.entry.officialReceiptNumber, h.view.label));
+      && this.matches(h.applicationNumber, h.permitType, h.entry.referenceNumber, h.entry.officialReceiptNumber, h.view.pill.label));
   }
 
   /** The calendar day a payment was sent, for the history's day headings. */
@@ -562,4 +569,12 @@ export class PaymentsListPage {
   protected countLabel(n: number, noun: string, plural = `${noun}s`): string {
     return `${n} ${n === 1 ? noun : plural}`;
   }
+}
+
+/** An Order row's pill and the phrase beside it (see `PaymentRow.pill`). */
+function orderPill(rejected: boolean, status: PaymentStatus): { pill: StatusEntry; phrase: string | null } {
+  if (rejected) return { pill: statusEntry('payment', 'Rejected'), phrase: 'Send a new proof of payment' };
+  if (status === 'Not Yet Available') return { pill: applicantStatusEntry('Assessed'), phrase: 'Waiting for your payment' };
+  if (status === 'Overdue') return { pill: statusEntry('payment', 'Overdue'), phrase: 'Past the due date' };
+  return { pill: statusEntry('payment', status), phrase: null };
 }

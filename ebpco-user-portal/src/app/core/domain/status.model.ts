@@ -1,3 +1,5 @@
+import { StatusEntry, currentStatusMap, lookupStatus } from './status-map';
+
 // Canonical application status model — ported from the Admin Portal's
 // core/domain/status.model.ts so the two apps describe the same record.
 // This Citizen Portal only ever DISPLAYS the coarser citizen-facing label
@@ -80,7 +82,11 @@ export type ApplicantStatus =
   | 'Payment Verification'
   | 'Approved'
   | 'Ready for Release'
-  | 'Rejected';
+  | 'Rejected'
+  // Standards round (6 Dec 2026, EV-01): an expired application is Expired,
+  // not Rejected — nobody refused it; an Order went unpaid or a revision
+  // unanswered. The server's applicantStatus says so too.
+  | 'Expired';
 
 export const LIFECYCLE_TO_APPLICANT_STATUS: Record<ApplicationLifecycleStatus, ApplicantStatus> = {
   Draft: 'Draft',
@@ -102,7 +108,7 @@ export const LIFECYCLE_TO_APPLICANT_STATUS: Record<ApplicationLifecycleStatus, A
   Completed: 'Ready for Release',
   Rejected: 'Rejected',
   Cancelled: 'Rejected',
-  Expired: 'Rejected',
+  Expired: 'Expired',
 };
 
 /** A status this portal knows. The server may add one before the portal learns it; that must never break a screen. */
@@ -116,41 +122,61 @@ export function applicantStatusOf(status: ApplicationLifecycleStatus): Applicant
 }
 
 /**
- * The word shown ON SCREEN for a status, as distinct from `applicantStatusOf`
- * — which stays the categorization every other caller needs (My Applications'
- * own "Rejected" filter tab, the dashboard's counts) and stays identical to
- * ebpco-mobile's ApplicationStatus, per this file's own module comment. Only
- * the text a citizen reads changes: withdrawing your OWN application and
- * having the LGU refuse it are the same "nothing more to do here" bucket for
- * filtering, but they are not the same sentence — "Rejected" on an
- * application the citizen cancelled themselves reads as the Municipality
- * having turned them down, which is not what happened (found live
- * 2026-09-25). Every other status's label is unchanged.
+ * Which entry of the ONE status map (GET /public/status-map, standards round
+ * 6 Dec 2026) a citizen's pill shows for a lifecycle status. The label and
+ * colour come from the map; this only picks the key.
+ *
+ * Mostly the citizen category (`applicantStatus`: Submitted, Under Review,
+ * Payment Verification, Approved, Ready for Release, Rejected, Expired). A
+ * few statuses show their own lifecycle name, because the category's word
+ * would say something that did not happen: "Rejected" on an application the
+ * citizen withdrew (found live 2026-09-25), "Ready for Release" on one
+ * already collected (2026-09-27), "Payment Verification" on a verified
+ * payment (2026-09-28), "Under Review" / "Payment Verification" while the
+ * office waits on the citizen (2026-09-30), and a courier hand-off.
+ * Categories (filters, counts) are unchanged.
  */
-export function applicantStatusLabel(status: ApplicationLifecycleStatus): string {
-  if (status === 'Cancelled') return 'Cancelled';
-  // Collected is not "ready to collect": the category stays Ready for Release
-  // (filters and counts), but the word on screen says what happened — found
-  // live 2026-09-27, a completed application still read "Ready for Release".
-  if (status === 'Released') return 'Released';
-  if (status === 'Completed') return 'Completed';
-  // Same for a verified payment: the Cashier has recorded the Official
-  // Receipt, so "Payment Verification" read as still being checked while the
-  // Admin Portal showed For Approval (found live 2026-09-28). The category
-  // stays Payment Verification for the filter tab and counts.
-  if (status === 'Payment Verified' || status === 'For Approval') return 'Payment Verified';
-  // The two statuses that wait on the CITIZEN say so: "Under Review" on a
-  // returned application, and "Payment Verification" on an unpaid Order, read
-  // as the office still working while it waited on them (found live
-  // 2026-09-30). Categories unchanged.
-  if (status === 'Revision Required') return 'Revision Required';
-  if (status === 'Assessed') return 'Awaiting Payment';
-  // Handed to a courier (migration 070): on its way, not waiting at the
-  // office. The category stays Ready for Release.
-  if (status === 'Out for Delivery') return 'Out for Delivery';
-  // A status the portal does not know yet is shown as the server wrote it.
-  if (!isKnownStatus(status)) return String(status || 'Unknown');
-  return applicantStatusOf(status);
+const OWN_NAME_ON_PILL: ReadonlySet<string> = new Set([
+  'Revision Required', 'Assessed', 'Payment Verified', 'Out for Delivery', 'Released', 'Completed', 'Cancelled',
+]);
+
+export function citizenStatusKey(
+  status: ApplicationLifecycleStatus | string,
+  applicantStatus?: string | null,
+): { family: 'application' | 'applicantStatus'; key: string } {
+  if (status === 'For Approval') return { family: 'application', key: 'Payment Verified' };
+  if (OWN_NAME_ON_PILL.has(status)) return { family: 'application', key: status };
+  if (isKnownStatus(status)) return { family: 'applicantStatus', key: LIFECYCLE_TO_APPLICANT_STATUS[status] };
+  // A status this portal does not know yet: the server's own category when it
+  // sent one, else the status as the server wrote it (grey).
+  if (applicantStatus) return { family: 'applicantStatus', key: applicantStatus };
+  return { family: 'application', key: String(status ?? '') };
+}
+
+/** The citizen pill's label and colour for a lifecycle status, from the status map. */
+export function applicantStatusEntry(status: ApplicationLifecycleStatus | string, applicantStatus?: string | null): StatusEntry {
+  const { family, key } = citizenStatusKey(status, applicantStatus);
+  return lookupStatus(currentStatusMap(), family, key);
+}
+
+/** The word on the citizen's pill (English status name, from the status map). */
+export function applicantStatusLabel(status: ApplicationLifecycleStatus | string): string {
+  return applicantStatusEntry(status).label;
+}
+
+/**
+ * The short plain phrase that may sit beside the pill (owner ruling EV-24:
+ * the pill is the English status name; a plain phrase may sit beside it).
+ * Only where the status waits on the citizen or ended without a refusal.
+ */
+export function citizenStatusPhrase(status: ApplicationLifecycleStatus | string): string | null {
+  switch (status) {
+    case 'Revision Required': return 'Waiting for your changes';
+    case 'Assessed': return 'Waiting for your payment';
+    case 'Out for Delivery': return 'On its way to you';
+    case 'Expired': return 'Not completed in time';
+    default: return null;
+  }
 }
 
 /** Plain-language "what happens next" line for the Application Details screen, keyed by the internal lifecycle status. */

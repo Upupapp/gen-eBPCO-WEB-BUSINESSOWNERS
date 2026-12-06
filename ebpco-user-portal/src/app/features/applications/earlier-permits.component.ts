@@ -3,12 +3,13 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { EarlierPermit, RecordClaim } from '../../core/api/citizen-api.models';
 import {
-  BEFORE_EBPCO_LABEL, BEFORE_EBPCO_NOTE, CLAIM_STATUS,
+  BEFORE_EBPCO_LABEL, BEFORE_EBPCO_NOTE, claimStatusEntry,
   businessForEarlierPermit, canRenewEarlierPermit, earlierPermitStanding, manilaToday,
 } from '../../core/domain/earlier-records';
 import { BusinessStore } from '../../core/stores/business.store';
 import { EarlierRecordsStore } from '../../core/stores/earlier-records.store';
-import { formatDate } from '../../core/utils/ids';
+import { formatDate } from '../../core/utils/manila-date';
+import { colourBadgeClass } from '../../shared/ui/status-pill.component';
 
 /**
  * "Issued before eBPCO" on My Applications (ebpco-api migration 069): the
@@ -259,11 +260,11 @@ export class EarlierPermitsComponent {
   }
 
   protected claimLabel(c: RecordClaim): string {
-    return CLAIM_STATUS[c.status]?.label ?? c.status;
+    return claimStatusEntry(c.status).label;
   }
 
   protected claimBadge(c: RecordClaim): string {
-    return CLAIM_STATUS[c.status]?.badge ?? 'badge-gray';
+    return colourBadgeClass(claimStatusEntry(c.status).colour);
   }
 
   /** What the citizen gave, and when they sent it. */

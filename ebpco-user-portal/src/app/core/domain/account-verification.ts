@@ -1,3 +1,5 @@
+import { StatusEntry, statusEntry } from './status-map';
+
 /**
  * Account verification (ebpco-api migration 067, owner request 2026-10-21).
  *
@@ -63,16 +65,18 @@ export interface VerificationResult {
   verification: AccountVerification | null;
 }
 
-const STATUS_LABELS: Record<AccountVerificationStatus, string> = {
-  unsubmitted: 'No ID yet',
-  pending: 'Waiting for verification',
-  verified: 'Verified',
-  rejected: 'ID not accepted',
-};
+/**
+ * The status chip: label and colour from the ONE status map's
+ * "verification" family (standards round; owner EV-09: a refused ID reads
+ * "ID not accepted" on the staff and citizen sides alike).
+ */
+export function verificationStatusEntry(status: AccountVerificationStatus): StatusEntry {
+  return statusEntry('verification', status);
+}
 
 /** The status chip's words. */
 export function verificationStatusLabel(status: AccountVerificationStatus): string {
-  return STATUS_LABELS[status];
+  return verificationStatusEntry(status).label;
 }
 
 /**

@@ -203,6 +203,10 @@ export interface GeneratedPermit {
   standing: PermitStanding | null;
   issuedDateValue: Date;
   issuedDate: string;
+  /** The Manila day it was issued, YYYY-MM-DD: what screens show (standards round, ED-24). */
+  issuedOn: string;
+  /** The same day as papers print it, "December 6, 2026" (owner EV-21). */
+  issuedOnText: string;
   expiryDateValue: Date | null;
   expiryDate: string | null;
   /**

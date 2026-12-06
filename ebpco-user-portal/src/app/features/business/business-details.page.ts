@@ -3,8 +3,9 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { BusinessStore } from '../../core/stores/business.store';
 import { ApplicationStore } from '../../core/stores/application.store';
 import { StatusPillComponent } from '../../shared/ui/status-pill.component';
-import { applicantStatusLabel, applicantStatusOf } from '../../core/domain/status.model';
-import { formatDate } from '../../core/utils/ids';
+import { applicantStatusEntry, applicantStatusLabel, applicantStatusOf } from '../../core/domain/status.model';
+import { statusEntry } from '../../core/domain/status-map';
+import { formatDate } from '../../core/utils/manila-date';
 import { ToastService } from '../../shared/ui/toast.service';
 import { BackLinkComponent } from '../../shared/ui/back-link.component';
 import { REGISTERED_BEFORE_EBPCO_LABEL } from '../../core/domain/earlier-records';
@@ -21,7 +22,7 @@ import { REGISTERED_BEFORE_EBPCO_LABEL } from '../../core/domain/earlier-records
             <!-- The business's status beside its name (it sat inside the address card). -->
             <div class="page-title-row">
               <h1>{{ b.name }}</h1>
-              <app-status-pill [label]="b.status" />
+              <app-status-pill [status]="businessStatus(b.status)" />
               @if (b.importedBeforeEbpco) {
                 <span class="badge badge-violet business-before-ebpco"
                       title="Registered in the Municipality's registry before eBPCO">{{ beforeEbpco }}</span>
@@ -83,7 +84,7 @@ import { REGISTERED_BEFORE_EBPCO_LABEL } from '../../core/domain/earlier-records
                       <a [routerLink]="['/applications', app.id]" class="table-cell-clip" [title]="app.applicationNumber">{{ app.applicationNumber }}</a>
                     </td>
                     <td><span class="table-cell-clip" [title]="app.permitType">{{ app.permitType }}</span></td>
-                    <td><app-status-pill [label]="applicantStatusLabel(app.lifecycleStatus)" /></td>
+                    <td><app-status-pill [status]="applicantStatusEntry(app.lifecycleStatus, app.applicantStatus)" /></td>
                     <td>{{ formatDate(app.dateSubmitted) }}</td>
                   </tr>
                 }
@@ -112,6 +113,8 @@ export class BusinessDetailsPage {
   protected readonly beforeEbpco = REGISTERED_BEFORE_EBPCO_LABEL;
   protected readonly applicantStatusOf = applicantStatusOf;
   protected readonly applicantStatusLabel = applicantStatusLabel;
+  protected readonly applicantStatusEntry = applicantStatusEntry;
+  protected businessStatus(status: string) { return statusEntry('business', status); }
 
   protected readonly changingStatus = signal(false);
   protected readonly statusError = signal<string | null>(null);

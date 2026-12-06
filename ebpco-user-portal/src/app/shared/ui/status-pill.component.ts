@@ -1,105 +1,47 @@
 import { Component, Input } from '@angular/core';
-
-/** The tones a status can take (house style 2026-11-03, the same in both portals). */
-export type StatusTone = 'neutral' | 'info' | 'progress' | 'warning' | 'success' | 'violet' | 'danger';
+import { COLOUR_CLASS, StatusColour, StatusEntry } from '../../core/domain/status-map';
 
 /**
- * Every status word the portal shows, and its tone: ONE map, for applications
- * and documents alike (they used to have a map each, plus a hand-made one on
- * several pages, and "Under Review" wore the same red as "Rejected").
+ * A status pill: the label and colour come from the ONE status map
+ * (GET /public/status-map, standards round 6 Dec 2026; bundled copy when the
+ * call fails), so this portal, the Admin Portal and the app say and colour a
+ * status the same way. The pill shows the English status name; a short plain
+ * phrase may sit beside it (owner ruling EV-24).
  *
- * Keyed by the label TEXT, not the `ApplicantStatus` categorization —
- * `applicantStatusLabel()` (status.model.ts) shows "Cancelled" for a
- * citizen's own withdrawal even though it categorizes as `'Rejected'` for
- * filtering. A word not listed here is neutral.
+ * The portal used to keep its own word -> tone map here, with seven tones;
+ * "Payment Verification" was indigo on the portal and amber in the app.
  */
-const STATUS_TONE: Readonly<Record<string, StatusTone>> = {
-  // Nothing is happening, or it ended without a decision against anyone.
-  Draft: 'neutral',
-  Withdrawn: 'neutral',
-  Cancelled: 'neutral',
-  Archived: 'neutral',
-  Inactive: 'neutral',
-  Missing: 'neutral',
-  'Not yet reviewed': 'neutral',
-  Voided: 'neutral',
-  Reversed: 'neutral',
-  Refunded: 'neutral',
-  // With the office, not yet taken up.
-  Submitted: 'info',
-  Received: 'info',
-  Uploaded: 'info',
-  // The office is working on it.
-  'Document Verification': 'progress',
-  'Under Evaluation': 'progress',
-  'Under Review': 'progress',
-  'For Approval': 'progress',
-  'Payment Under Verification': 'progress',
-  'Payment Verification': 'progress',
-  'Awaiting Preparation': 'progress',
-  // Waiting on the citizen.
-  'Revision Required': 'warning',
-  Assessed: 'warning',
-  'Awaiting Payment': 'warning',
-  'Payment Submitted': 'warning',
-  'Pending Verification': 'warning',
-  Pending: 'warning',
-  // Done, or good to go.
-  'Payment Verified': 'success',
-  Paid: 'success',
-  Approved: 'success',
-  'Permit Generated': 'success',
-  'Ready for Release': 'success',
-  Released: 'success',
-  Completed: 'success',
-  Accepted: 'success',
-  Active: 'success',
-  Verified: 'success',
-  // On its way by courier (migration 070).
-  'Out for Delivery': 'violet',
-  // Ended against the citizen, or late.
-  Rejected: 'danger',
-  'Payment Rejected': 'danger',
-  Expired: 'danger',
-  Overdue: 'danger',
-  Disabled: 'danger',
-  'Not accepted': 'danger',
-};
 
-/** The badge class for each tone (styles.scss). */
-const TONE_CLASS: Readonly<Record<StatusTone, string>> = {
-  neutral: 'badge-gray',
-  info: 'badge-blue',
-  progress: 'badge-indigo',
-  warning: 'badge-amber',
-  success: 'badge-green',
-  violet: 'badge-violet',
-  danger: 'badge-red',
-};
-
-/** The tone of a status word; neutral for one this map does not know. */
-export function statusTone(label: string): StatusTone {
-  return Object.prototype.hasOwnProperty.call(STATUS_TONE, label) ? (STATUS_TONE[label] ?? 'neutral') : 'neutral';
+/** The badge class for a map colour (styles.scss). */
+export function colourBadgeClass(colour: StatusColour): string {
+  return COLOUR_CLASS[colour] ?? COLOUR_CLASS.grey;
 }
 
-/** The badge class for a status word, for a status shown without the pill component. */
-export function statusBadgeClass(label: string): string {
-  return TONE_CLASS[statusTone(label)];
+/** The callout class for a map colour, so a "Next step" box takes its status pill's colour. */
+export function colourCalloutClass(colour: StatusColour): string {
+  switch (colour) {
+    case 'blue': return 'callout-info';
+    case 'amber': return 'callout-warning';
+    case 'green': return 'callout-success';
+    case 'red': return 'callout-danger';
+    default: return 'callout-neutral';
+  }
 }
 
 @Component({
   selector: 'app-status-pill',
-  template: `<span class="badge badge-dot" [class]="cssClass">{{ label }}</span>`,
+  template: `<span class="badge badge-dot" [class]="cssClass">{{ status.label }}</span>@if (phrase) {<span class="status-phrase">{{ phrase }}</span>}`,
+  styles: [`
+    :host { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
+    .status-phrase { font-size: 0.8125rem; color: var(--gray-600); }
+  `],
 })
 export class StatusPillComponent {
-  @Input({ required: true }) label!: string;
-  /**
-   * Whose status it is. One tone map now serves both, so this no longer
-   * changes the colour; kept so every existing use still compiles.
-   */
-  @Input() kind: 'applicant' | 'document' = 'applicant';
+  @Input({ required: true }) status!: StatusEntry;
+  /** A short plain phrase beside the pill ("Waiting for your payment"); none by default. */
+  @Input() phrase: string | null = null;
 
   get cssClass(): string {
-    return statusBadgeClass(this.label);
+    return colourBadgeClass(this.status?.colour ?? 'grey');
   }
 }

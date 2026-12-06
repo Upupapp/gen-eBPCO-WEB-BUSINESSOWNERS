@@ -37,9 +37,8 @@ export interface Assessment {
   issuedAt: string | null;
 }
 
-export function pesos(centavos: number): string {
-  return (centavos / 100).toLocaleString('en-PH', { style: 'currency', currency: 'PHP' });
-}
+/** "₱1,234.00": the one money formatter (core/utils/format.ts), re-exported where it always lived. */
+export { pesos } from '../utils/format';
 
 
 /**

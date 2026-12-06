@@ -7,7 +7,7 @@ import { GcashCheckoutView } from '../../core/api/citizen-api.models';
 import { ApiError } from '../../core/api/problem';
 import { AuthService } from '../../core/session/auth.service';
 import { pesos } from '../../core/domain/assessment.model';
-import { formatDateTime } from '../../core/utils/ids';
+import { formatDateTime } from '../../core/utils/manila-date';
 
 type LoadState = 'loading' | 'ready' | 'not-found' | 'unavailable';
 type Outcome = 'paid' | 'failed' | 'cancelled';

@@ -2,9 +2,10 @@ import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { BusinessStore } from '../../core/stores/business.store';
 import { BusinessCategory } from '../../core/domain/business.model';
-import { formatDate } from '../../core/utils/ids';
+import { formatDate } from '../../core/utils/manila-date';
 import { REGISTERED_BEFORE_EBPCO_LABEL } from '../../core/domain/earlier-records';
-import { statusBadgeClass } from '../../shared/ui/status-pill.component';
+import { colourBadgeClass } from '../../shared/ui/status-pill.component';
+import { statusEntry } from '../../core/domain/status-map';
 
 /** Small outline-icon path set, drawn in the Lucide visual style (24x24, round caps/joins) — same convention as the dashboard's ICONS, so this page doesn't need an extra icon-library dependency (lucide-angular doesn't support this app's Angular version yet). */
 const ICONS = {
@@ -92,7 +93,7 @@ const ICONS = {
                       <span class="badge badge-violet business-before-ebpco" title="Registered in the Municipality's registry before eBPCO">{{ beforeEbpco }}</span>
                     }
                   </div>
-                  <span class="badge badge-dot business-status" [class]="statusClass(b.status)">{{ b.status }}</span>
+                  <span class="badge badge-dot business-status" [class]="statusClass(b.status)">{{ statusLabel(b.status) }}</span>
                 </div>
 
                 <hr class="business-card__divider" />
@@ -252,7 +253,9 @@ export class BusinessListPage {
   protected readonly icons = ICONS;
   protected readonly beforeEbpco = REGISTERED_BEFORE_EBPCO_LABEL;
   /** The business's status in the portal's one status palette (Active green, Inactive grey). */
-  protected readonly statusClass = statusBadgeClass;
+  /** The business's status as the ONE status map labels and colours it. */
+  protected statusClass(status: string): string { return colourBadgeClass(statusEntry('business', status).colour); }
+  protected statusLabel(status: string): string { return statusEntry('business', status).label; }
 
   businessIcon(category: BusinessCategory): readonly string[] {
     switch (category) {

@@ -13,7 +13,7 @@ import { businessNameOnDocument } from '../../core/domain/application.model';
 import { pesos } from '../../core/domain/assessment.model';
 import { TOTAL_AMOUNT_DUE } from '../../core/domain/assessment-view';
 import { MUNICIPAL_TREASURER } from '../../core/domain/lgu-contact';
-import { formatDate, formatDateTime } from '../../core/utils/ids';
+import { formatDate, formatDateTime } from '../../core/utils/manila-date';
 import { BackLinkComponent } from '../../shared/ui/back-link.component';
 
 type Order = NonNullable<ApplicationSummary['payment']['orderOfPayment']>;

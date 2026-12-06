@@ -1,6 +1,7 @@
 import { EarlierPermit, RecordClaim } from '../api/citizen-api.models';
 import { Business } from './business.model';
 import { FILEABLE_PERMIT_TYPES, PermitType } from './permit.model';
+import { StatusEntry, statusEntry } from './status-map';
 
 /**
  * Records before eBPCO (ebpco-api migration 069): the permits the
@@ -17,14 +18,8 @@ export const REGISTERED_BEFORE_EBPCO_LABEL = 'Registered before eBPCO';
 export const BEFORE_EBPCO_NOTE =
   "Issued on paper before eBPCO. Keep your paper permit; this is the Municipality's register record.";
 
-/** Today's date in Castilla (Asia/Manila), YYYY-MM-DD, whatever the device's own time zone. */
-export function manilaToday(now: Date = new Date()): string {
-  const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone: 'Asia/Manila', year: 'numeric', month: '2-digit', day: '2-digit',
-  }).formatToParts(now);
-  const part = (type: string) => parts.find((p) => p.type === type)?.value ?? '';
-  return `${part('year')}-${part('month')}-${part('day')}`;
-}
+/** Today's date in Manila (Asia/Manila), YYYY-MM-DD: the portal's one date module, re-exported here for its callers. */
+export { manilaToday } from '../utils/manila-date';
 
 /**
  * Valid or Expired by the date the register gives; null when it gives none.
@@ -56,9 +51,7 @@ export function businessForEarlierPermit(
   return matches.length === 1 ? matches[0].id : null;
 }
 
-/** The chip on a "Find my earlier permits" request. */
-export const CLAIM_STATUS: Readonly<Record<RecordClaim['status'], { label: string; badge: string }>> = {
-  pending: { label: 'Waiting', badge: 'badge-amber' },
-  confirmed: { label: 'Confirmed', badge: 'badge-green' },
-  rejected: { label: 'Not confirmed', badge: 'badge-gray' },
-};
+/** The chip on a "Find my earlier permits" request: the ONE status map's "recordClaim" family (standards round). */
+export function claimStatusEntry(status: RecordClaim['status'] | string): StatusEntry {
+  return statusEntry('recordClaim', status);
+}

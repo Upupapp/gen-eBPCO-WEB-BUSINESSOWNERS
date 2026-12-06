@@ -1,4 +1,5 @@
 import { UserAccount, fullName } from './user.model';
+import { formatDate } from '../utils/manila-date';
 
 /**
  * Permit delivery (server migration 070, owner request 2026-11-03).
@@ -167,11 +168,7 @@ export function deliveryChoiceRequest(draft: DeliveryChoiceDraft): DeliveryChoic
 
 /** A YYYY-MM-DD date as the portal writes dates, read as a calendar day (not midnight UTC). */
 export function formatDay(day: string | null): string {
-  if (!day) return '—';
-  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(day);
-  if (!m) return day;
-  return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]))
-    .toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' });
+  return formatDate(day ? day.slice(0, 10) : null);
 }
 
 /** The address on one line: street, barangay, city, province, ZIP. */
@@ -219,7 +216,5 @@ export function deliveryStatusText(delivery: DeliveryView): { title: string; det
 }
 
 function formatInstant(iso: string): string {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return iso;
-  return d.toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' });
+  return formatDate(iso);
 }

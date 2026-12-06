@@ -1,4 +1,6 @@
 import { ApplicationDocumentResponse, DocumentReviewStatus } from './citizen-api.models';
+import { daysFromToday, isRealDay } from '../utils/manila-date';
+import { StatusEntry, statusEntry } from '../domain/status-map';
 
 /**
  * Turning the server's flat document list into what a citizen needs to act on.
@@ -67,7 +69,12 @@ export function groupDocumentChains(docs: readonly ApplicationDocumentResponse[]
  * their document passed when it has not been opened."*
  */
 export function reviewLabel(status: DocumentReviewStatus | null): string {
-  return status ?? 'Not yet reviewed';
+  return reviewEntry(status).label;
+}
+
+/** The review state's label and colour, from the status map's documentReview family. */
+export function reviewEntry(status: DocumentReviewStatus | null): StatusEntry {
+  return statusEntry('documentReview', status ?? '');
 }
 
 /** Whether the review state is one the citizen must act on. */
@@ -144,21 +151,21 @@ export type DocumentValidity =
 /** Inside this many days, a citizen still has time to act. Beyond it, saying "expiring" is noise. */
 export const EXPIRY_WARNING_DAYS = 60;
 
-const DAY = 86_400_000;
-
 export function documentValidity(
   expiresOn: string | null,
   now: Date = new Date(),
 ): DocumentValidity {
   if (!expiresOn) return { state: 'no-expiry' };
-  const due = new Date(expiresOn);
-  if (Number.isNaN(due.getTime())) return { state: 'no-expiry' };
+  // `expiresOn` is a calendar day (a DATE, sent as YYYY-MM-DD or that day's
+  // UTC midnight): its first ten characters ARE the day.
+  const dueDay = expiresOn.slice(0, 10);
+  if (!isRealDay(dueDay)) return { state: 'no-expiry' };
 
   // Compare whole days, not instants. A clearance valid "until 5 August" is
   // valid THROUGH the 5th — treating it as expired at 00:00 that morning would
   // tell a citizen their document is dead on a day the office still accepts it.
-  const startOfDay = (d: Date) => Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
-  const days = Math.round((startOfDay(due) - startOfDay(now)) / DAY);
+  // Today is the Manila day (standards round, ED-23), not the UTC day.
+  const days = daysFromToday(dueDay, now)!;
 
   if (days < 0) return { state: 'expired', on: expiresOn, daysAgo: -days };
   if (days <= EXPIRY_WARNING_DAYS) return { state: 'expiring', on: expiresOn, daysLeft: days };

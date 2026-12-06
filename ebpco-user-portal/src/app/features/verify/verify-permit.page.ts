@@ -8,7 +8,7 @@ import { PublicPermitRecord } from '../../core/api/citizen-api.models';
 import { requirementsFor, REQUIREMENTS_CATALOG } from '../../core/domain/requirements-catalog';
 import { PermitType } from '../../core/domain/permit.model';
 import { MUNICIPAL_ENGINEER } from '../../core/domain/lgu-contact';
-import { formatDate } from '../../core/utils/ids';
+import { formatDate } from '../../core/utils/manila-date';
 
 type LookupState = 'idle' | 'loading' | 'found' | 'not-found' | 'unavailable';
 
@@ -81,7 +81,7 @@ type LookupState = 'idle' | 'loading' | 'found' | 'not-found' | 'unavailable';
                 </div>
                 <div style="display:flex; justify-content:space-between; gap:12px; border-bottom:1px solid var(--border-light); padding-bottom:6px;">
                   <dt class="small muted">Issue date</dt>
-                  <dd style="margin:0; font-weight:700; font-size:14px;">{{ formatDate(r.issuedDate) }}</dd>
+                  <dd style="margin:0; font-weight:700; font-size:14px;">{{ formatDate(r.issuedOn ?? r.issuedDate) }}</dd>
                 </div>
                 <div style="display:flex; justify-content:space-between; gap:12px; border-bottom:1px solid var(--border-light); padding-bottom:6px;">
                   <dt class="small muted">Issuing office</dt>

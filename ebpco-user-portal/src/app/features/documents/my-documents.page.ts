@@ -5,7 +5,7 @@ import { SAVED_DOCUMENT_CATEGORY_LABELS, SavedDocument, SavedDocumentCategory, S
 import { DocumentPreviewComponent } from '../../shared/ui/document-preview.component';
 import { DocumentThumbnailComponent } from '../../shared/ui/document-thumbnail.component';
 import { ConfirmModalComponent } from '../../shared/ui/confirm-modal.component';
-import { formatDate } from '../../core/utils/ids';
+import { formatDate } from '../../core/utils/manila-date';
 import { ToastService } from '../../shared/ui/toast.service';
 import { CitizenApiClient } from '../../core/api/citizen-api.client';
 import { DocumentHistoryEntry } from '../../core/api/citizen-api.models';

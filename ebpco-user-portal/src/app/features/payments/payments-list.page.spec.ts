@@ -62,8 +62,11 @@ describe('The payments list never invites a second payment', () => {
     const id = payable();
     const row = page.rows().find((r) => r.applicationId === id)!;
     expect(row.canPay).toBe(true);
-    // An issued Order with nothing paid reads as what it is (found live 2026-09-27).
-    expect(row.label).toBe('Awaiting Payment');
+    // An issued Order with nothing paid reads as what it is (found live
+    // 2026-09-27): the application's "Assessed" from the one status map, with
+    // the plain phrase beside it (owner ruling EV-24).
+    expect(row.pill).toEqual({ label: 'Assessed', colour: 'amber' });
+    expect(row.phrase).toBe('Waiting for your payment');
   });
 
   it('STOPS offering Pay Now once a payment is awaiting verification', () => {
@@ -75,13 +78,13 @@ describe('The payments list never invites a second payment', () => {
     // by itself, the old code — which derived this from balance alone —
     // offered Pay Now here anyway.
     expect(row.canPay).toBe(false);
-    expect(row.label).toBe('Pending Verification');
+    expect(row.pill.label).toBe('Pending Verification');
   });
 
   it('says "Pending Verification", not "Not Yet Available", to someone who has paid', () => {
     const id = payable();
     store.submitPayment(id, 'Onsite', 'ONSITE-TEST');
     const row = page.rows().find((r) => r.applicationId === id)!;
-    expect(row.label).not.toBe('Not Yet Available');
+    expect(row.pill.label).not.toBe('Not Yet Available');
   });
 });

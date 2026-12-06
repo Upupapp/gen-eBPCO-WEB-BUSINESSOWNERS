@@ -602,6 +602,16 @@ export class CitizenApiClient {
   }
 
   /**
+   * `GET /public/status-map` (standards round, 6 Dec 2026): the one key ->
+   * label -> colour map per status family, and the choice lists. Public. An
+   * API from before the round answers 404; `StatusMapService` then keeps the
+   * bundled copy.
+   */
+  getStatusMap(): Observable<unknown> {
+    return this.get<unknown>('/public/status-map');
+  }
+
+  /**
    * `POST /documents` — upload a file, optionally attached to an
    * application/requirement directly. No Idempotency-Key: unlike the
    * applicant-write routes, this one is not in `applicant-write.controller

@@ -6,10 +6,10 @@ import { NotificationStore } from '../../core/stores/notification.store';
 import { AuthService } from '../../core/session/auth.service';
 import { StatusPillComponent } from '../../shared/ui/status-pill.component';
 import { VerificationBannerComponent } from '../../shared/ui/verification-banner.component';
-import { applicantStatusLabel, applicantStatusOf, isTerminalStatus } from '../../core/domain/status.model';
-import { fullName } from '../../core/domain/user.model';
-import { applicantLabel } from '../../core/domain/application.model';
-import { formatDate } from '../../core/utils/ids';
+import { applicantStatusEntry, isTerminalStatus } from '../../core/domain/status.model';
+import { StatusEntry } from '../../core/domain/status-map';
+import { ApplicationRecord, applicantLabel } from '../../core/domain/application.model';
+import { formatDate } from '../../core/utils/manila-date';
 import { permitVisual } from '../../core/domain/permit-visual';
 
 /** Small outline-icon path set, drawn in the Lucide visual style (24x24, round caps/joins) so the dashboard doesn't need an extra icon-library dependency — lucide-angular's latest release only supports Angular up to 21.x, and this app is on 22.1. Per-permit-type icon/color mapping lives in core/domain/permit-visual.ts, shared with the Permit Services catalog. */
@@ -59,13 +59,13 @@ export class DashboardPage {
   /** "Private individual", or the business's name, where a row used to show only the business. */
   protected readonly applicantLabel = applicantLabel;
 
+  /** The first name as saved (never a piece cut off a joined name: standards round, names are not split on a client). */
   firstName(): string {
-    const u = this.auth.currentUser();
-    return u ? fullName(u).split(' ')[0] : '';
+    return this.auth.currentUser()?.firstName ?? '';
   }
 
-  statusLabel(status: Parameters<typeof applicantStatusOf>[0]): string {
-    return applicantStatusLabel(status);
+  statusOf(app: ApplicationRecord): StatusEntry {
+    return applicantStatusEntry(app.lifecycleStatus, app.applicantStatus);
   }
 
   /**

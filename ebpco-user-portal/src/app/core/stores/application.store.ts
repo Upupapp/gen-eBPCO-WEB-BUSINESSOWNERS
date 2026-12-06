@@ -20,6 +20,7 @@ import {
   GENERIC_APPLICATION_DOCUMENTS, RequirementDocument, documentsFor, requirementFromApi, requirementsFor,
 } from '../domain/requirements-catalog';
 import { nextId, todayIso } from '../utils/ids';
+import { pesos } from '../utils/format';
 import { MUNICIPAL_ENGINEER, MUNICIPAL_TREASURER, OFFICES } from '../domain/lgu-contact';
 import { CitizenApiClient, newIdempotencyKey } from '../api/citizen-api.client';
 import {
@@ -32,6 +33,7 @@ import {
   SubmitPaymentRequest,
 } from '../api/citizen-api.models';
 import { ApiError } from '../api/problem';
+import { manilaDay, paperDate } from '../utils/manila-date';
 
 export interface CreateApplicationInput {
   /** '' (with businessName '') for a residential application, which names no business. */
@@ -338,6 +340,7 @@ export class ApplicationStore {
           conditions: [],   // ditto
         issuedDateValue: new Date(app2.issuedDate!),
         issuedDate: app2.issuedDate!,
+        ...issuedDay(app2.issuedDate!),
         expiryDateValue: new Date(app2.expiryDate!),
         expiryDate: app2.expiryDate!,
         approvingOfficial: 'Zoning Administrator',
@@ -470,6 +473,9 @@ export class ApplicationStore {
         standing: null,
         issuedDateValue: new Date(real.issuedDate),
         issuedDate: real.issuedDate,
+        // The server's Manila day and paper text (standards round); an older
+        // server sent only the instant, so both are derived from it then.
+        ...issuedDay(real.issuedDate, real.issuedOn, real.issuedOnText),
         expiryDateValue: real.expiresOn ? new Date(real.expiresOn) : null,
         expiryDate: real.expiresOn ?? null,
         approvingOfficial: real.approvingOfficial ?? null,
@@ -1035,7 +1041,7 @@ export class ApplicationStore {
     this.updateApplication(applicationId, { assessedAmountCentavos: total, paymentStatus: 'Not Yet Available' });
     this.notifications.push(
       'Order of Payment issued',
-      `An assessment of ${(total / 100).toLocaleString('en-PH', { style: 'currency', currency: 'PHP' })} is ready for ${app.applicationNumber}.`,
+      `An assessment of ${pesos(total)} is ready for ${app.applicationNumber}.`,
       'payment',
       applicationId,
     );
@@ -1191,6 +1197,7 @@ export class ApplicationStore {
           conditions: [],   // advanceForDemo mints this; no office attached conditions
           issuedDateValue: new Date(issued),
           issuedDate: issued,
+          ...issuedDay(issued),
           expiryDateValue: expiry ? new Date(expiry) : null,
           expiryDate: expiry,
           approvingOfficial: 'Engr. Municipal Building Official',
@@ -1225,4 +1232,10 @@ export class ApplicationStore {
     const app = this.applicationById(applicationId);
     return app ? applicantStatusOf(app.lifecycleStatus) : undefined;
   }
+}
+
+/** A permit's issue day: the server's `issuedOn`/`issuedOnText` when sent, else derived from the instant in Manila. */
+function issuedDay(issuedDate: string, issuedOn?: string, issuedOnText?: string): { issuedOn: string; issuedOnText: string } {
+  const day = issuedOn || manilaDay(issuedDate) || issuedDate.slice(0, 10);
+  return { issuedOn: day, issuedOnText: issuedOnText || paperDate(day) };
 }

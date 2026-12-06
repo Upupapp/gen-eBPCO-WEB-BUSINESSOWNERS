@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { NotificationStore } from '../../core/stores/notification.store';
-import { formatDateTime } from '../../core/utils/ids';
+import { formatDateTime } from '../../core/utils/manila-date';
 
 type Filter = 'All' | 'Unread';
 

@@ -4,10 +4,12 @@ import { blankFormFor } from '../../core/domain/permit-form-assets';
 import { Subscription, firstValueFrom } from 'rxjs';
 import { ApplicationStore } from '../../core/stores/application.store';
 import { onLiveChange } from '../../core/utils/live-changes';
-import { StatusPillComponent, statusTone } from '../../shared/ui/status-pill.component';
-import { ApplicationLifecycleStatus, applicantStatusLabel, applicantStatusOf, isTerminalStatus } from '../../core/domain/status.model';
+import { StatusPillComponent, colourCalloutClass } from '../../shared/ui/status-pill.component';
+import {
+  ApplicationLifecycleStatus, applicantStatusEntry, applicantStatusLabel, applicantStatusOf, citizenStatusPhrase, isTerminalStatus,
+} from '../../core/domain/status.model';
 import { pesos } from '../../core/domain/assessment.model';
-import { formatDate, formatDateTime } from '../../core/utils/ids';
+import { formatDate, formatDateTime } from '../../core/utils/manila-date';
 import { ToastService } from '../../shared/ui/toast.service';
 import { ApplicationDocumentsComponent } from './application-documents.component';
 import { PermitReleaseComponent } from './permit-release.component';
@@ -167,7 +169,7 @@ const STAGE_OF: Partial<Record<ApplicationLifecycleStatus, number>> = {
           <div>
             <div class="page-title-row">
               <h1>{{ a.permitType }}</h1>
-              <app-status-pill [label]="applicantStatusLabel(a.lifecycleStatus)" />
+              <app-status-pill [status]="applicantStatusEntry(a.lifecycleStatus, a.applicantStatus)" [phrase]="citizenStatusPhrase(a.lifecycleStatus)" />
             </div>
             <div class="subtitle">{{ a.applicationNumber }} · {{ applicantLabel(a) }} · {{ a.applicationAction }}</div>
             @if (a.relatedPermitNumber) {
@@ -476,7 +478,7 @@ const STAGE_OF: Partial<Record<ApplicationLifecycleStatus, number>> = {
                 <app-permit-release
                   id="your-permit"
                   [permitNumber]="permit()?.permitNumber ?? null"
-                  [issuedDate]="permit() ? formatDate(permit()!.issuedDate) : null"
+                  [issuedDate]="permit() ? formatDate(permit()!.issuedOn) : null"
                   [release]="release()"
                   [byCourier]="byCourier()"
                   [loading]="permitLoading()"
@@ -558,6 +560,8 @@ export class ApplicationDetailsPage {
 
   protected readonly applicantStatusOf = applicantStatusOf;
   protected readonly applicantStatusLabel = applicantStatusLabel;
+  protected readonly applicantStatusEntry = applicantStatusEntry;
+  protected readonly citizenStatusPhrase = citizenStatusPhrase;
   /** "Private individual", or the business's name (migration 067). */
   protected readonly applicantLabel = applicantLabel;
   protected readonly formatDate = formatDate;
@@ -1127,7 +1131,7 @@ export class ApplicationDetailsPage {
 
   /** The plain Next step callout takes the status pill's tone. */
   protected nextTone(status: ApplicationLifecycleStatus): string {
-    return `callout-${statusTone(applicantStatusLabel(status))}`;
+    return colourCalloutClass(applicantStatusEntry(status).colour);
   }
 
   /** "Your permit" shows once a permit can exist, not from the day of filing. */
@@ -1151,7 +1155,7 @@ export class ApplicationDetailsPage {
   advance(id: string): void {
     this.store.advanceForDemo(id);
     const updated = this.store.applicationById(id);
-    if (updated) this.toast.success(`Status updated: ${applicantStatusOf(updated.lifecycleStatus)}.`);
+    if (updated) this.toast.success(`Status updated: ${applicantStatusLabel(updated.lifecycleStatus)}.`);
   }
 
   /**

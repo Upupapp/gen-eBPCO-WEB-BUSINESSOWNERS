@@ -1,3 +1,4 @@
+import { isRealDay, manilaToday } from '../utils/manila-date';
 /**
  * A business's DTI / SEC / CDA registration number, checked the way the
  * server checks it (`businesses/registration-number.ts`, QA finding TC-24,
@@ -24,12 +25,8 @@ export function registrationNumberProblem(value: string): string | null {
 
 /** Registered on a real day (YYYY-MM-DD), and not in the future. */
 export function registrationDateProblem(value: string, today: Date = new Date()): string | null {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return 'Enter the registration date as it appears on the certificate.';
-  const day = new Date(`${value}T00:00:00Z`);
-  if (Number.isNaN(day.getTime()) || day.toISOString().slice(0, 10) !== value) {
-    return 'Enter the registration date as it appears on the certificate.';
-  }
-  const local = new Date(today.getTime() - today.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
-  if (value > local) return 'The registration date cannot be in the future.';
+  if (!isRealDay(value)) return 'Enter the registration date as it appears on the certificate.';
+  // Today in Manila, as the server checks it (EV-04): not the device's day.
+  if (value > manilaToday(today)) return 'The registration date cannot be in the future.';
   return null;
 }

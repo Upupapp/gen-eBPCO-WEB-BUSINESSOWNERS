@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { LguSeal } from '../../shared/ui/lgu-seal';
 import { RouterLink } from '@angular/router';
 import { StatusPillComponent } from '../../shared/ui/status-pill.component';
+import { StatusEntry, statusEntry } from '../../core/domain/status-map';
 
 interface ProcessStep {
   label: string;
@@ -78,7 +79,7 @@ const STEPS: ProcessStep[] = [
               <div class="hiw-step-number anim-flip-in" [style.animation-delay]="i * 0.08 + 0.1 + 's'">{{ i + 1 }}</div>
               <div style="flex:1;">
                 <!-- The status a citizen will see at this step, in its own colour (they were all gold). -->
-                <div style="margin-bottom:6px;"><app-status-pill [label]="step.label" /></div>
+                <div style="margin-bottom:6px;"><app-status-pill [status]="pill(step.label)" /></div>
                 <h3 style="margin-bottom:4px;">{{ step.title }}</h3>
                 <p class="muted small" style="margin:0;">{{ step.description }}</p>
               </div>
@@ -102,5 +103,9 @@ const STEPS: ProcessStep[] = [
   `,
 })
 export class HowItWorksPage {
+  /** The step's status as the ONE status map labels and colours it (citizen statuses). */
+  protected pill(label: string): StatusEntry {
+    return statusEntry('applicantStatus', label);
+  }
   readonly steps = STEPS;
 }

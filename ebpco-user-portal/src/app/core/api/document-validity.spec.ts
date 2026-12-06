@@ -60,7 +60,8 @@ describe('Document validity', () => {
 
   it('does not drift across a month or year boundary', () => {
     // Day arithmetic done with getDate() rather than UTC days breaks here.
-    const nyEve = at('2026-12-31T23:00:00.000Z');
+    // 11 PM on 31 December in Manila (the day is the Manila day, standards round).
+    const nyEve = at('2026-12-31T15:00:00.000Z');
     const jan1 = documentValidity('2027-01-01T00:00:00.000Z', nyEve);
     expect(jan1.state).toBe('expiring');
     if (jan1.state === 'expiring') expect(jan1.daysLeft).toBe(1);
@@ -68,5 +69,15 @@ describe('Document validity', () => {
     const dec31 = documentValidity('2026-12-31T00:00:00.000Z', nyEve);
     expect(dec31.state).toBe('expiring');
     if (dec31.state === 'expiring') expect(dec31.daysLeft).toBe(0);
+  });
+
+  it("counts from the Manila day, not the UTC day (standards round, ED-23)", () => {
+    // 7 AM on 1 January in Manila is still 31 December in UTC.
+    const morning = at('2026-12-31T23:00:00.000Z');
+    const dec31 = documentValidity('2026-12-31', morning);
+    expect(dec31.state).toBe('expired');
+    const jan1 = documentValidity('2027-01-01', morning);
+    if (jan1.state === 'expiring') expect(jan1.daysLeft).toBe(0);
+    else throw new Error(`expected expiring, got ${jan1.state}`);
   });
 });

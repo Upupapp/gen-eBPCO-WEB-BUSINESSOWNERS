@@ -7,6 +7,7 @@ import { citizenAuthInterceptor } from './core/api/citizen-auth.interceptor';
 import { AuthService } from './core/session/auth.service';
 import { LguSettings } from './core/lgu/lgu-settings';
 import { UploadLimitsService } from './core/api/upload-limits.service';
+import { StatusMapService } from './core/api/status-map.service';
 import { NavigationHistory } from './core/utils/navigation-history';
 import { LiveRefresh } from './core/utils/live-refresh';
 
@@ -39,6 +40,8 @@ export const appConfig: ApplicationConfig = {
     // old 750,000-byte default costs nothing (the server's own 413 still
     // governs regardless) — see UploadLimitsService's doc comment.
     provideAppInitializer(() => void inject(UploadLimitsService).refresh()),
+    // The one status map (standards round): bundled copy until the server's arrives.
+    provideAppInitializer(() => void inject(StatusMapService).load()),
     // From the first navigation on, so a Back link knows the screen before.
     provideAppInitializer(() => {
       inject(NavigationHistory);

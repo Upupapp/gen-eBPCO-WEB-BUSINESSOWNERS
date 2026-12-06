@@ -7,6 +7,7 @@ import { lguBarangays } from '../../core/domain/ph-reference-data';
 import { ToastService } from '../../shared/ui/toast.service';
 import { CitizenApiClient } from '../../core/api/citizen-api.client';
 import { registrationDateProblem, registrationNumberProblem } from '../../core/domain/registration-number';
+import { manilaToday } from '../../core/utils/manila-date';
 
 @Component({
   selector: 'app-register-business',
@@ -102,7 +103,7 @@ export class RegisterBusinessPage {
   /** Required only for a real submission — see class doc and the server's `businessShape`. */
   registrationNumber = '';
   dateRegistered = '';
-  protected readonly today = localToday();
+  protected readonly today = manilaToday();
 
   async submit(): Promise<void> {
     if (!this.name || !this.street || !this.barangay || !this.city || !this.province) {
@@ -165,8 +166,3 @@ export class RegisterBusinessPage {
   }
 }
 
-/** Today in the citizen's own calendar, as YYYY-MM-DD, for a date input's max. */
-function localToday(): string {
-  const now = new Date();
-  return new Date(now.getTime() - now.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
-}

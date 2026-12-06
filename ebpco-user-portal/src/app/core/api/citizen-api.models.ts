@@ -53,6 +53,8 @@ export interface PublicPermitRecord {
   permitType: string;
   businessName: string | null;
   issuedDate: string;
+  /** The Manila day it was issued (YYYY-MM-DD; standards round, 6 Dec 2026). Show this; absent from an older server. */
+  issuedOn?: string;
   released: boolean;
   releasedAt: string | null;
   /** As printed on the permit, since server migration 064 (QA TC-04); null on a permit issued without them. Absent from an older server. */
@@ -70,6 +72,14 @@ export interface PublicPermitRecord {
 export interface PermitResponse {
   permitNumber: string;
   issuedDate: string;
+  /**
+   * Standards round (6 Dec 2026): the Manila day it was issued (YYYY-MM-DD),
+   * shown on screens, and the same day as papers print it ("December 6,
+   * 2026", owner EV-21). Absent from an older server: derived from
+   * `issuedDate` then.
+   */
+  issuedOn?: string;
+  issuedOnText?: string;
   /** Null when the officer recorded none. */
   scope: string | null;
   /**
@@ -432,6 +442,14 @@ export interface SubmitApplicationRequest {
   /** A real business UUID, or null for a residential application (`form.applyingAs: 'residential'`). */
   businessId?: string | null;
   location?: string | null;
+  /**
+   * Standards round (6 Dec 2026, ED-12): the site's barangay (one of the LGU's barangays)
+   * and its street/purok; the server builds `location` from them. Sent only
+   * to the new API (its status map answered): an older one's `.strict()`
+   * refuses them, and takes `location` alone.
+   */
+  siteBarangay?: string | null;
+  siteStreet?: string | null;
   /** Real, already-uploaded document ids. Empty until document upload is wired (Stage 6). */
   documentIds?: string[];
   form?: Record<string, unknown>;
@@ -454,6 +472,8 @@ export interface DraftPatchRequest {
   priorPermitClaim?: string | null;
   businessId?: string | null;
   location?: string | null;
+  siteBarangay?: string | null;
+  siteStreet?: string | null;
   form?: Record<string, unknown>;
   documentIds?: string[];
 }
@@ -494,6 +514,16 @@ export interface PaymentHistoryEntry {
   /** Set only for a settled payment later Voided/Reversed/Refunded — a different, later kind of undo than a rejection. */
   exceptionReason: string | null;
   exceptionAt: string | null;
+  /**
+   * Standards round (6 Dec 2026, ED-34): what to SHOW — "Rejected" for a
+   * rejected proof (stored 'Not Yet Available'), otherwise `status`. Keep
+   * filtering on `status`. Absent from an API before the round.
+   */
+  displayStatus?: string;
+  /** The day the citizen said they paid (YYYY-MM-DD, Manila; owner ED-25). Null for older payments; absent before the round. */
+  paidOn?: string | null;
+  /** The bank's own reference number on a bank transfer (owner ED-30). Absent before the round. */
+  bankReference?: string | null;
 }
 
 /**
@@ -561,7 +591,7 @@ export interface RequirementsChecklistResponse {
 export type RenewalCheckResponse =
   | {
       valid: true;
-      permit: { permitNumber: string; permitType: string; businessName: string | null; issuedDate: string };
+      permit: { permitNumber: string; permitType: string; businessName: string | null; issuedDate: string; issuedOn?: string };
     }
   | {
       valid: false;

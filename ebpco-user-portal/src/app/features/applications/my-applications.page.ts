@@ -3,9 +3,9 @@ import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { ApplicationStore } from '../../core/stores/application.store';
 import { StatusPillComponent } from '../../shared/ui/status-pill.component';
-import { ApplicationLifecycleStatus, applicantStatusLabel, applicantStatusOf } from '../../core/domain/status.model';
+import { ApplicationLifecycleStatus, applicantStatusEntry, applicantStatusLabel, applicantStatusOf } from '../../core/domain/status.model';
 import { ApplicationRecord, applicantLabel } from '../../core/domain/application.model';
-import { formatDate } from '../../core/utils/ids';
+import { formatDate } from '../../core/utils/manila-date';
 import { EarlierPermitsComponent } from './earlier-permits.component';
 
 interface ApplicationFilter {
@@ -106,7 +106,7 @@ const FILTERS: readonly ApplicationFilter[] = [
                   <td>{{ app.permitType }}</td>
                   <!-- "Private individual", or the business's name (migration 067). -->
                   <td>{{ applicantLabel(app) }}</td>
-                  <td><app-status-pill [label]="applicantStatusLabel(app.lifecycleStatus)" /></td>
+                  <td><app-status-pill [status]="applicantStatusEntry(app.lifecycleStatus, app.applicantStatus)" /></td>
                   <td>
                     @if (app.lifecycleStatus === 'Draft') {
                       Started {{ formatDate(app.updatedAt) }}
@@ -147,7 +147,7 @@ const FILTERS: readonly ApplicationFilter[] = [
           <span class="app-card-main">
             <span class="app-card-title">
               <strong>{{ app.permitType }}</strong>
-              <app-status-pill [label]="applicantStatusLabel(app.lifecycleStatus)" />
+              <app-status-pill [status]="applicantStatusEntry(app.lifecycleStatus, app.applicantStatus)" />
             </span>
             <span class="app-card-meta">
               <span class="nowrap">{{ app.applicationNumber }}</span> ·
@@ -172,6 +172,7 @@ export class MyApplicationsPage {
   protected readonly formatDate = formatDate;
   protected readonly applicantStatusOf = applicantStatusOf;
   protected readonly applicantStatusLabel = applicantStatusLabel;
+  protected readonly applicantStatusEntry = applicantStatusEntry;
   protected readonly applicantLabel = applicantLabel;
   readonly filter = signal<string>('All');
 

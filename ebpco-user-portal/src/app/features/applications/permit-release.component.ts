@@ -1,7 +1,7 @@
 import { Component, computed, input } from '@angular/core';
 import { PermitRelease } from '../../core/api/citizen-api.models';
 import { MUNICIPAL_ENGINEER, municipalHallAddress } from '../../core/domain/lgu-contact';
-import { formatDate } from '../../core/utils/ids';
+import { formatDate } from '../../core/utils/manila-date';
 
 /**
  * The permit number, and whether it can be collected.

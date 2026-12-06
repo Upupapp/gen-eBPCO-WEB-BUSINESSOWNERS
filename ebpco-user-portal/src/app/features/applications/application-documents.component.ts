@@ -2,9 +2,9 @@ import { Component, computed, input, output } from '@angular/core';
 import { ApplicationDocumentResponse } from '../../core/api/citizen-api.models';
 import {
   DocumentChain, DocumentValidity, canResubmit, documentValidity, groupDocumentChains,
-  rejectionExplanation, reviewLabel, securityState,
+  rejectionExplanation, reviewEntry, reviewLabel, securityState,
 } from '../../core/api/document-chains';
-import { formatDate } from '../../core/utils/ids';
+import { formatDate } from '../../core/utils/manila-date';
 import { StatusPillComponent } from '../../shared/ui/status-pill.component';
 
 /**
@@ -38,7 +38,7 @@ import { StatusPillComponent } from '../../shared/ui/status-pill.component';
               <div class="doc-file" [title]="chain.current.fileName">{{ chain.current.fileName }}</div>
             </div>
             <!-- The portal's one status palette: "Not yet reviewed" is grey, never the green of done. -->
-            <app-status-pill [label]="label(chain.current.reviewStatus)" kind="document" />
+            <app-status-pill [status]="entry(chain.current.reviewStatus)" />
             <div class="doc-actions">
               <button class="btn btn-secondary btn-sm" type="button" data-action="preview" (click)="preview.emit(chain.current)">
                 Preview
@@ -144,6 +144,7 @@ export class ApplicationDocumentsComponent {
 
   protected readonly chains = computed(() => groupDocumentChains(this.documents()));
   protected readonly label = reviewLabel;
+  protected readonly entry = reviewEntry;
   protected readonly explain = rejectionExplanation;
   protected readonly security = securityState;
   protected readonly canReplace = (c: DocumentChain) =>

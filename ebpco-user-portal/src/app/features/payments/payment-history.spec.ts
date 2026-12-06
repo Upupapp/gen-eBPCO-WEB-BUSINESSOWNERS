@@ -15,7 +15,8 @@ function entry(overrides: Partial<PaymentHistoryEntry> = {}): PaymentHistoryEntr
 describe('paymentAttemptView', () => {
   it('a payment still being checked says so, and that nothing more is needed', () => {
     const view = paymentAttemptView(entry());
-    expect(view.label).toBe('Pending Verification');
+    expect(view.key).toBe('Pending Verification');
+    expect(view.pill.label).toBe('Pending Verification');
     expect(view.tone).toBe('amber');
   });
 
@@ -23,7 +24,7 @@ describe('paymentAttemptView', () => {
     const view = paymentAttemptView(entry({
       status: 'Paid', officialReceiptNumber: 'OR-2026-123456', verifiedAt: '2026-10-01T05:00:00.000Z',
     }));
-    expect(view.label).toBe('Paid');
+    expect(view.key).toBe('Paid');
     expect(view.tone).toBe('green');
     expect(view.detail).toContain('OR-2026-123456');
   });
@@ -33,7 +34,8 @@ describe('paymentAttemptView', () => {
       status: 'Not Yet Available', rejectionReason: 'The reference number does not match.',
       rejectedAt: '2026-10-01T04:00:00.000Z',
     }));
-    expect(view.label).toBe('Rejected');
+    expect(view.key).toBe('Rejected');
+    expect(view.pill).toEqual({ label: 'Rejected', colour: 'red' });
     expect(view.tone).toBe('red');
     expect(view.detail).toBe('The reference number does not match.');
   });
@@ -43,7 +45,14 @@ describe('paymentAttemptView', () => {
       status: 'Refunded', exceptionReason: 'Paid twice; the second payment was returned.',
       exceptionAt: '2026-10-01T06:00:00.000Z', officialReceiptNumber: 'OR-1', verifiedAt: '2026-10-01T05:00:00.000Z',
     }));
-    expect(view.label).toBe('Refunded');
+    expect(view.key).toBe('Refunded');
     expect(view.detail).toContain('returned');
+  });
+
+  it("shows the server's displayStatus (standards round, ED-34) and the OR as \"OR no.\"", () => {
+    const rejected = paymentAttemptView(entry({ status: 'Not Yet Available', displayStatus: 'Rejected', rejectionReason: null }));
+    expect(rejected.key).toBe('Rejected');
+    const paid = paymentAttemptView(entry({ status: 'Paid', displayStatus: 'Paid', officialReceiptNumber: 'OR-9', verifiedAt: null }));
+    expect(paid.detail).toBe('OR no. OR-9');
   });
 });

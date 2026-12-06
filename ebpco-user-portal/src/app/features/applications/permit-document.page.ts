@@ -13,7 +13,7 @@ import { businessNameOnDocument } from '../../core/domain/application.model';
 import { pesos } from '../../core/domain/assessment.model';
 import { AssessmentView, assessmentViewOf } from '../../core/domain/assessment-view';
 import { NO_CONDITIONS_NOTE, PERMIT_LABELS } from '../../core/domain/permit-fields';
-import { formatDate, formatDateTime } from '../../core/utils/ids';
+import { formatDate, formatDateTime, paperDate } from '../../core/utils/manila-date';
 import { occupancyLabelOf } from '../../core/domain/occupancy';
 import { CitizenApiClient } from '../../core/api/citizen-api.client';
 import { BackLinkComponent } from '../../shared/ui/back-link.component';
@@ -85,7 +85,7 @@ interface QrCell {
               </div>
               <div class="num-dates">
                 <span>{{ L.applicationNo }}: <strong>{{ a.applicationNumber }}</strong></span>
-                <span>{{ L.dateIssued }}: <strong>{{ permit()?.issuedDate ? formatDate(permit()!.issuedDate) : 'Not yet assigned' }}</strong></span>
+                <span>{{ L.dateIssued }}: <strong>{{ permit()?.issuedOnText || 'Not yet assigned' }}</strong></span>
                 <span>{{ L.validUntil }}: <strong data-testid="permit-valid-until">{{ permit() ? validUntil(a.permitType, permit()!.expiryDate) : 'Not yet assigned' }}</strong></span>
               </div>
             </div>
@@ -157,7 +157,7 @@ interface QrCell {
                 </div>
                 <div>
                   <dt>{{ L.dateApplied }}</dt>
-                  <dd>{{ a.dateSubmitted ? formatDate(a.dateSubmitted) : 'Pending' }}</dd>
+                  <dd>{{ a.dateSubmitted ? paperDate(a.dateSubmitted) : 'Pending' }}</dd>
                 </div>
                 <!-- As filed (ebpco-api 071): a Building Permit or Certificate of Occupancy; left out when absent. -->
                 @if (occupancy(); as use) {
@@ -302,11 +302,13 @@ export class PermitDocumentPage {
   }
 
   protected readonly formatDate = formatDate;
+  protected readonly paperDate = paperDate;
   protected readonly notRecorded = NOT_RECORDED;
 
   /** "Valid until": the date; a Certificate of Occupancy's "No fixed expiry (…)"; otherwise "Not recorded". */
   protected validUntil(permitType: string | null | undefined, expiryDate: string | null | undefined): string {
-    return permitValidityText(permitType, expiryDate, (date) => formatDate(date));
+    // A paper prints its dates as "December 6, 2026" (owner, EV-21).
+    return permitValidityText(permitType, expiryDate, (date) => paperDate(date));
   }
   protected readonly pesos = pesos;
   protected readonly L = PERMIT_LABELS;

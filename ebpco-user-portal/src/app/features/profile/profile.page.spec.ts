@@ -412,9 +412,9 @@ describe('ProfilePage (account verification)', () => {
     expect(section(el)?.querySelector('input[type="file"]')).toBeNull();
   });
 
-  it('an account with no ID yet shows "No ID yet" and the upload form', async () => {
+  it('an account with no ID yet shows "Not Submitted" (the status map) and the upload form', async () => {
     const { el } = await setup('unsubmitted');
-    expect(section(el)?.textContent).toContain('No ID yet');
+    expect(section(el)?.textContent).toContain('Not Submitted');
     expect(section(el)?.querySelectorAll('input[type="file"]').length).toBe(2);
     expect(section(el)?.textContent).toContain('Send ID for verification');
   });
@@ -457,7 +457,7 @@ describe('ProfilePage (account verification)', () => {
     await fixture.whenStable();
     fixture.detectChanges();
 
-    expect(section(el)?.textContent).toContain('Waiting for verification');
+    expect(section(el)?.textContent).toContain('Pending');
     expect(section(el)?.querySelector('input[type="file"]')).toBeNull();
     http.verify();
   });
