@@ -47,8 +47,18 @@ export class LguSettings {
   readonly systemName = computed(() => this.settings().systemName);
   readonly tagline = computed(() => this.settings().tagline);
   readonly colours = computed(() => this.settings().colours);
-  readonly sealUrl = computed(() => this.settings().seal?.url ?? null);
-  readonly photoUrl = computed(() => this.settings().photo?.url ?? null);
+  // GET /lgu gives the seal and photo as API paths ("/lgu/seal?v=…"). The page
+  // cannot use those directly: they are relative to the API, not the portal,
+  // and the CSP allows images only from 'self', data: and blob:. So each file
+  // is fetched once per version and shown as a blob: URL, as the Admin Portal does.
+  private readonly _sealUrl = signal<string | null>(null);
+  private readonly _photoUrl = signal<string | null>(null);
+  private sealSource: string | null = null;
+  private photoSource: string | null = null;
+  /** The seal as a `blob:` URL, or null when none is set or it could not be fetched. */
+  readonly sealUrl = this._sealUrl.asReadonly();
+  /** The photo as a `blob:` URL, or null. */
+  readonly photoUrl = this._photoUrl.asReadonly();
   readonly lgu = computed(() => this.settings().lgu);
 
   /** "Municipality of San Jose", or the system name when no LGU is set. */
@@ -108,6 +118,45 @@ export class LguSettings {
     setLguState(settings);
     this.status.set('ready');
     this.applyToPage(settings);
+    void this.syncImage('seal');
+    void this.syncImage('photo');
+  }
+
+  private async syncImage(which: 'seal' | 'photo'): Promise<void> {
+    const source = this.settings()[which]?.url ?? null;
+    if (source === (which === 'seal' ? this.sealSource : this.photoSource)) return;
+    if (which === 'seal') this.sealSource = source;
+    else this.photoSource = source;
+    const url = source === null ? null : await this.blobUrl(source);
+    // A newer settings document may have arrived while this one was fetched.
+    if ((which === 'seal' ? this.sealSource : this.photoSource) !== source) {
+      if (url !== null) URL.revokeObjectURL(url);
+      return;
+    }
+    const target = which === 'seal' ? this._sealUrl : this._photoUrl;
+    const old = target();
+    target.set(url);
+    if (old !== null && old !== url) URL.revokeObjectURL(old);
+    // The tab, too. A citizen with the portal open in one of fifteen tabs finds
+    // it by its seal and its name, not by a generic icon.
+    if (which === 'seal' && url !== null) {
+      const icon = globalThis.document?.querySelector<HTMLLinkElement>('link[rel~="icon"]');
+      if (icon) icon.href = url;
+    }
+  }
+
+  private async blobUrl(path: string): Promise<string | null> {
+    if (this.base === null) return null;
+    const href = /^https?:\/\//.test(path)
+      ? path
+      : `${this.base}${path.startsWith('/') ? '' : '/'}${path}`;
+    try {
+      const blob = await firstValueFrom(this.http.get(href, { responseType: 'blob' }));
+      return URL.createObjectURL(blob);
+    } catch {
+      // No seal is honest; a broken-image icon is not.
+      return null;
+    }
   }
 
   /**
@@ -135,15 +184,9 @@ export class LguSettings {
     root.style.setProperty('--gold-500', accent);
     root.style.setProperty('--gold-600', `color-mix(in srgb, ${accent} 70%, #000)`);
 
-    // The tab, too. A citizen with the portal open in one of fifteen tabs finds
-    // it by its seal and its name, not by a generic icon.
+    // The tab's title names the LGU; its icon is set once the seal is fetched (syncImage).
     if (settings.lgu !== null) {
       globalThis.document.title = `${settings.systemName} — ${settings.lgu.officialName}`;
-    }
-    const seal = settings.seal?.url;
-    if (seal !== undefined) {
-      const icon = globalThis.document.querySelector<HTMLLinkElement>('link[rel~="icon"]');
-      if (icon !== null) icon.href = seal;
     }
   }
 }
